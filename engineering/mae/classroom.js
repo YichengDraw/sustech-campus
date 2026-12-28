@@ -1,42 +1,54 @@
-import {makeCar} from '../../hui/vehicles.js';
+import {letters} from '../../src/entrance.js';
 import {seat,indoorBromeliads,pad,machine,sound} from '../furnishings.js';
 import {panel,canvas,ground as Y,graphite,satin,milk,PI,TAU,rand,print,stroke,disc,workstation} from './hardware.js';
 
-// A shared live design object feeds the curved screen and classroom display.
-// The secondary camera sees the actual paint, window, tyre and hub meshes.
+// A relief of the campus seal, shared by both classroom displays.
 export function studio(k,actions){
  const {T}=k;
- const raster=new T.WebGLRenderTarget(1344,432,{depthBuffer:true,samples:2,anisotropy:4});
- const scene=new T.Scene(),camera=new T.OrthographicCamera(-7.06,7.06,2.29,-2.29,.18,42);
- camera.position.set(3.6,2.916,10.21);camera.lookAt(0,.481,0);
+ const raster=new T.WebGLRenderTarget(1920,608,{depthBuffer:true,samples:2,anisotropy:4});
+ const scene=new T.Scene(),camera=new T.OrthographicCamera(-8.56,8.56,2.29,-2.29,.18,42);
+ camera.position.set(0,2.08,10.21);camera.lookAt(0,1.86,0);
  scene.background=new T.Color(0xe4ecf0);
- const car=makeCar('sedan',0x495868,2);
- car.rotation.y=-.962;
- const parts=car.getObjectByName('bodywork'),wheels=car.children.filter(o=>o.name.startsWith('wheel')).map(o=>[o,o.position.x,o.position.y]);
+ const seal=new T.Group();
+ seal.position.y=1.87;
+ const gold=new T.MeshStandardMaterial({color:0xed6c00,metalness:.26,roughness:.39});
+ const porcelain=new T.MeshStandardMaterial({color:0xfffdf4,roughness:.42});
+ const jade=new T.MeshStandardMaterial({color:0x003f43,roughness:.3,metalness:.31});
+ function discLayer(r,thickness,material){
+  const layer=new T.Mesh(new T.CylinderGeometry(r,r,thickness,144),material);
+  layer.rotation.x=Math.PI/2;seal.add(layer);return layer;
+ }
+ const back=discLayer(1.81,.16,jade),face=discLayer(1.765,.09,porcelain);
+ const relief=letters('emblem',3.39,0,-1.695,.124,0,gold,.069);
+ seal.add(relief);
+ function layers(){
+  back.position.z=-.048-1.06*separate;
+  face.position.z=.077;
+  relief.position.z=.124+1.06*separate;
+  seal.rotation.y=-.035-1.03*separate+angle;
+ }
  const grid=new T.GridHelper(36,94,0x82b2c3,0xb8ccd8);
  const lamps=[new T.HemisphereLight(0xf7ffff,0xc4c2bc,1.747),new T.DirectionalLight(0xfff5ee,3.05),new T.DirectionalLight(0xaddbff,1.97)];
  lamps[1].position.set(-2.312,6.034,2.487);lamps[2].position.set(4.117,1.238,-2.37);
  const shadow=new T.Mesh(new T.CircleGeometry(1,32),new T.MeshBasicMaterial({color:0x4a7393,transparent:true,opacity:.141,depthWrite:false}));
- shadow.rotation.x=-PI*.5;shadow.scale.set(1.157,2.589,1);shadow.position.y=.002;
- car.add(shadow);scene.add(grid,car,...lamps);
- let spin=false,mode=0,separate=0,dirty=true,base=0,draws=0,available=true,guard=false;
+ shadow.rotation.x=-PI*.5;shadow.scale.set(1.87,.45,1);shadow.position.y=.002;
+ scene.add(grid,seal,shadow,...lamps);
+ let angle=0,spin=false,mode=0,separate=0,dirty=true,base=0,draws=0,available=true,guard=false;
  const view=k.mat.maeView=new T.MeshBasicMaterial({map:raster.texture,toneMapped:false});
  view.name='立体放映 · 工业设计';
  const wire=new T.MeshBasicMaterial({color:0x164460,wireframe:true});
  const glass=new T.MeshStandardMaterial({color:0x5ba6c5,roughness:.385,metalness:.24,transparent:true,depthWrite:false,opacity:.215,side:T.DoubleSide});
- const paint=car.getObjectByName('paint'),main=paint.material;
+ layers();
  function next(){
   mode=(mode+1)%4;dirty=true;
-  paint.material=mode===1?glass:main;
-  for(let p of parts.children){
-   const kind=p.name;p.visible=mode!==1||!['body','detail','tint'].includes(kind);
-  }
+  face.material=mode===1?glass:porcelain;
+  back.visible=mode!==1;
   scene.overrideMaterial=mode===3?wire:null;
   grid.visible=mode!==3;shadow.visible=mode!==3;
-  return ['整车模型','透明外壳，观察座椅与底盘','轮组从车身分离','显示三角网格'][mode];
+  return ['校徽浮雕','透明底板','分层观察校徽','显示三角网格'][mode];
  }
  function toggle(){
-  spin=!spin;return spin?'开始绕竖轴旋转':'车辆视角固定';
+  spin=!spin;return spin?'开始绕竖轴旋转':'校徽视角固定';
  }
  actions.push((dt,t,x,y,z)=>{
   available=x>80&&x<112&&y<7.3&&z>-.01&&z<22.391;
@@ -44,14 +56,13 @@ export function studio(k,actions){
   const separation=mode===2?1:0;
   if(!spin&&Math.abs(separation-separate)<.001)return;
   separate+=(separation-separate)*(1-Math.exp(-dt*4.62));
-  for(let [o,a,h]of wheels){o.position.x=a+.697*separate*Math.sign(a);o.position.y=h*(1-.397*separate);}
-  parts.position.y=.232*separate;
-  if(spin)car.rotation.y+=dt*.2927;
+  if(spin)angle+=dt*.43;
+  layers();
   base+=dt;if(base>1/36){dirty=true;base=0;}
  });
  const prior=k.materials.dispose;
  k.materials.dispose=()=>{
-  raster.dispose();grid.dispose();wire.dispose();glass.dispose();shadow.geometry.dispose();shadow.material.dispose();prior();
+  back.geometry.dispose();face.geometry.dispose();gold.dispose();jade.dispose();porcelain.dispose();raster.dispose();grid.dispose();wire.dispose();glass.dispose();shadow.geometry.dispose();shadow.material.dispose();prior();
  };
  function draw(renderer){
   if(guard||!dirty||!available)return;
@@ -70,7 +81,7 @@ export function studio(k,actions){
   const mesh=new T.Mesh(geo,view);mesh.name=title;mesh.onBeforeRender=draw;g.add(mesh);
   return mesh;
  }
- return {next,toggle,screenGeometry,spin:()=>spin,snapshot:()=>({draws,spin,separate,mode,angle:car.rotation.y})};
+ return {next,toggle,screenGeometry,spin:()=>spin,snapshot:()=>({draws,spin,separate,mode,angle:seal.rotation.y})};
 }
 function diagram(ink){
  return ink.add('computer chart',326,185,(c,w,h)=>{
@@ -135,7 +146,7 @@ export function visual({k,actions,ink,g,studio}){
  full.position.fromArray(f.at(0,0,.131));full.rotation.y=f.yaw;full.visible=false;
  f.box(1.116,1.09,.132,.121,.041,.033,0x444343);
  f.box(1.123,1.096,.151,.017,.016,.009,0xd05838,'strip');
- f.control(.011,1.502,.16,()=>full.visible?'关闭教学屏':'同步弧幕演示',()=>{full.visible=!full.visible;return full.visible?'显示车辆结构':'教学屏已关';},3.05);
+ f.control(.011,1.502,.16,()=>full.visible?'关闭教学屏':'同步弧幕演示',()=>{full.visible=!full.visible;return full.visible?'显示校徽浮雕':'教学屏已关';},3.05);
  desk.box(0,Y+.744,0,1.699,.056,.727,0xdad9cf);
  desk.solid(0,Y+.386,0,1.699,.776,.726);
  desk.box(0,Y+.414,-.295,1.523,.583,.057,0xc2c0ba);
@@ -212,7 +223,7 @@ export function panorama({k,ink,g,studio}){
   }
   previous=[u,v];
  }
- studio.screenGeometry(g,coords,uvs,ind,'曲面车辆设计演示');
+ studio.screenGeometry(g,coords,uvs,ind,'曲面校徽浮雕演示');
  for(let s of [-1,1]){
   const u=s*R*Math.sin(halfArc),v=R*(1-Math.cos(halfArc));
   f.box(u,1.695,v,.095,3.157,.092,0x22262a,'seatBase');
@@ -228,12 +239,12 @@ export function panorama({k,ink,g,studio}){
  for(let sign of [-1,1]){
   const u=.119*sign;
   d.box(u,.978,.048,.193,.068,.151,sign===1?0xc27746:0x318d7f,'seatBase');
-  k.face('maeLabels',d.at(u-.084,1.0135,.07),d.at(u+.084,1.0135,.07),d.at(u+.084,1.0135,.026),d.at(u-.084,1.0135,.026),0xffffff,ink.badge(sign===1?'切换结构':'旋转整车'));
+  k.face('maeLabels',d.at(u-.084,1.0135,.07),d.at(u+.084,1.0135,.07),d.at(u+.084,1.0135,.026),d.at(u-.084,1.0135,.026),0xffffff,ink.badge(sign===1?'切换结构':'旋转校徽'));
  }
- d.control(.119,1.025,.062,'切换车身展示',studio.next,1.69);
- d.control(-.119,1.025,.062,()=>studio.spin()?'固定车辆视角':'旋转整车',studio.toggle,1.69);
- f.control(0,1.851,1.72,'切换车身展示',studio.next,4.096);
- k.spawn('力航 · 弧幕体验室',[102.332,Y+1.65,11.929],[97.202,1.742,14.73],'弧幕上显示可旋转的三维轿车。右侧控制台能分离车轮、切换车身与线框。','室内');
+ d.control(.119,1.025,.062,'切换校徽展示',studio.next,1.69);
+ d.control(-.119,1.025,.062,()=>studio.spin()?'固定校徽视角':'旋转校徽',studio.toggle,1.69);
+ f.control(0,1.712,.21,'切换校徽展示',studio.next,4.096);
+ k.spawn('力航 · 弧幕体验室',[97.671,Y+1.65,11.66],[97.671,1.712,15.412],'按 E 分层观察校徽。在弧幕旁的控制台上可以旋转校徽。','室内');
  return {control:d};
 }
 

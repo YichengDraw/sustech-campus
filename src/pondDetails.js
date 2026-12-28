@@ -1,4 +1,3 @@
-import {southParking} from './pondShuttle.js';
 // Survey from the two northern walks and the western entrance of Lynn.
 // Existing root centres are retained so the soil, grate, collision shape and
 // reflected tree meet at the same point. Widths are single-view estimates.
@@ -111,7 +110,6 @@ function hatch(b,x,y,z,r){
  for(let k of [-1,1])b.box('tint',x+r*.771*k,y+.023,z,.027,.004,.093,0,0x232220,false,false)
 }
 export function pondAccents(own,trees){
- southParking(own);
  const g=new T.Group();own.add(g);landmarkGroup(g,-190,201,112);
  const b=new Batch('琳恩 · 北池灯、树牌与西桥榕根',g),r=rng(103105),roots=new Soup();
  const rootBark=D.mats.trunk.clone();rootBark.name='西桥 · 树皮';rootBark.vertexColors=true;rootBark.color.set(0xcac1ad);

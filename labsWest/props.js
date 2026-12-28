@@ -1,4 +1,3 @@
-import {scooters} from './scooters.js';
 import {objects} from '../academic/objects.js';
 import {A,B,C,D,G,tiers,oriented} from './frame.js';
 const letters=(a,t,x,y,size,w,font,fill,weight)=>{
@@ -41,7 +40,6 @@ export function amenities(K){
    K.out.bikeBays.push({x,z:v,y:K.elevation+K.Y(x,v)+.101,a:A.a+Math.PI*.5+.193*Math.cos(i*2.411),t:[0,0,0,1,3,0,0,2,0,0,4,0,0][i]})
  }
  let J=oriented(K,B);
- scooters(J);
  for(let z of [4.712,26.37,32.032]){
     for(let r of [1,-1])J.box('trim',78.525,G+.277,z+r*1.617,.066,.566,.066,0x989a97);
     J.box('trim',78.525,G+.545,z,.062,.067,3.329,0x9ba7a3,0,true)

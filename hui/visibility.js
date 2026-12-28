@@ -98,14 +98,12 @@ export function districtVisibility(k,site,By){
   const far=dist>183*quality;
   if(far){
    if(!wasFar||!z.longview.visible||z.main.visible)for(const [name,g]of groups)g.visible=name==='longview';
-   if(k.fleetGroup)k.fleetGroup.visible=false;
    wasFar=true;
    return;
   }
   if(wasFar)for(const [name,g]of groups)g.visible=name!=='longview';
   wasFar=false;z.longview.visible=false;
   const street=h<9.534,facade=dist<89*quality,foot=street&&dist<41*quality;
-  if(k.fleetGroup)k.fleetGroup.visible=h<89&&dist<122*quality;
   set('pickets',dist<88*quality);
   set('lanterns',dist<98*quality&&h<76);
   set('kiosk',street&&kiosk.some(f=>rectDistance(f,p)<26.9*quality));

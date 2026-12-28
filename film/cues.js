@@ -73,7 +73,7 @@ export const edit=[
  [325,'dorm','书院','grove',17.53,0],
  [330,'stadium','绿茵场','grove',17.91,0],
  [335,'sunRay','暮光透叶','grove',18.071,0],
- [338,'street','校巴末段','night',18.37,0],
+ [338,'street','暮色街角','night',18.37,0],
  [343,'windows','亮起的书窗','night',18.86,0],
  [346.5,'row','阅览室的灯火','hallway',18.778,0],
  [350,'departure','九山一水','night',19.08,0]

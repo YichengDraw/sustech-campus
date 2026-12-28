@@ -80,10 +80,11 @@ if(process.env.CAMPUS_INPUTS){
  write(process.env.CAMPUS_INPUTS,JSON.stringify({list,assetPaths,active},null,1))
 }
 let js=build.outputFiles[0].text;
-const template=read('src/shell.html','utf8').replace('/*style*/',()=>(read('src/style.css','utf8')+read('src/lens.css','utf8')).replace('@@MIRROR@@',()=>read('src/lakeshore.webp').toString('base64')));
+const brand=name=>'data:image/png;base64,'+read('docs/'+name+'.png').toString('base64');
+const template=read('src/shell.html','utf8').replace('@@SEAL@@',brand('seal')).replace('@@LOCKUP@@',brand('sustech')).replace('/*style*/',()=>(read('src/style.css','utf8')+read('src/lens.css','utf8')).replace('@@MIRROR@@',()=>read('src/lakeshore.webp').toString('base64')));
 if(web){
- const launcher='<script src="load.js" defer></script>';
- const page=template.replace('<!--app-->',launcher).replace('<head>', '<head><link rel="preload" href="program.js" as="script">');
+ const launcher='<script src="load.js?v=4" defer></script>';
+ const page=template.replace('<!--app-->',launcher).replace('<head>', '<head><link rel="preload" href="program.js?v=4" as="script">');
  write('docs/play.html',page);write('docs/program.js',js);
 }else if(dev){
  write(dir+'/program.js',js);write(dir+'/index.html',template.replace('<!--app-->','<script src="pack.js"></script><script src="program.js"></script>'))

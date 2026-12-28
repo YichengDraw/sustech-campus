@@ -5,7 +5,6 @@ import {frame} from '../gym/frame.js';
 import {parking} from '../lakeside/parking.js';
 import {tuft} from '../lakeside/planting.js';
 import {mark,yellow,road,paving,edge,tree,bed,lamp,ballplant,vending,stalls,drain,stripe,pave,blendPaving,arrow} from './street.js';
-import {car} from './fleet.js';
 import {windowBay} from './exterior.js';
 import {sheet} from './finishes.js';
 import {route} from './body.js';
@@ -59,8 +58,6 @@ function crossing(q,b){
  stalls(n,3.211,1.324,6.11,9,2.564,b,6811,{skip:[2,4,5,8]});
  stalls(unit,5.832,1.377,6.121,5,2.517,b,6812,{skip:[3]});
  stalls(unit,26.511,.939,5.763,3,2.563,b,6813,{skip:[0,1]});
- for(let x of [6.917,20.775,29.375])car(c,x,2.311,PI*.5,b,276+x);
- car(unit,23.28,2.233,-PI/2,b,321);
  parking(n,15.126,2.738,0,76,5,b+.014);
  vending(unit,35.437,.651,b);
  for(let x of [4.829,25.42]){
@@ -149,7 +146,6 @@ function southParking(q,y){
   front(57.341,v-(i?.326:.041),57.436,v+.367,.025);
   if(i!==6&&i!==2){
    const a=59.809,j=136+i;
-   car(q,a,v+1.252,PI*.5+.017*Math.sin(i),grade(a)+.028,j,{dx:slope});
   }
  }
  q.ctr(61.996,grade(61.996)+.182,1.951,.522,.356,16.842,0xb3b3ae,'render',0,false,true);
@@ -192,7 +188,7 @@ function southParking(q,y){
   const p=q.pt(x,top(...q.p(x,v+.563))+.009,v+.563),P=q.pt(X,top(...q.p(X,v+.563))+.009,v+.563);
   k.rod(p,P,.03,0x737974,'pole');
  }
- route(q,'慧园1栋 · 校巴车位到公路',[48.328,5.572,y],[[55.488,5.561],[55.546,13.373],[55.53,15.493]],-.594);
+ route(q,'慧园1栋 · 南侧步道',[48.328,5.572,y],[[55.488,5.561],[55.546,13.373],[55.53,15.493]],-.594);
 }
 function annex(q,b){
  const {k,w,d}=q;
@@ -232,7 +228,7 @@ function annex(q,b){
  stopLeaves(q,y+.061);
  lamp(q,50.371,11.571,y+.013);placard(q,y);
  for(let x of [40.347,51.739])tree(q,x,-6.64,y+.072,6.339,2,.926);
- route(q,'慧园1栋 · 校巴周边',[40.608,6.911,y],[[51.021,6.911],[51.071,10.654],[40.608,10.571],[40.608,6.911]],y);
+ route(q,'慧园1栋 · 路口步道',[40.608,6.911,y],[[51.021,6.911],[51.071,10.654],[40.608,10.571],[40.608,6.911]],y);
  // A narrow north side passage remains accessible from the main gable.
  route(q,'慧园1栋 · 南口通道',[28.573,.03,q.b],[[32.139,0],[32.145,13.094],[33.427,14.885]],b);
 }

@@ -5932,53 +5932,6 @@ ${directional?transportGLSL('hanyong',true):`
     hedge([8.124,36.533],[21.764,36.426],hl,.818,{height:.388});
   }
 
-  function bicycle(x,y,z,yaw,col){
-    const p=(d,h,w=0)=>to3(local(x,z,yaw,d,w),y+h);
-    const tube=(a,b,r=.013,shade=col)=>bar(p(...a),p(...b),r,'metal',shade,7);
-    const dark='#454a4d';
-    for(const s of [-1,1]){
-      const k=.514*s;
-      const q=p(k,.325);
-      stamp('rubber','inside','#323232',...q,.323,.323,.404,yaw);
-      stamp('rim','metal','#a8a8a3',...q,.288,.288,.376,yaw);
-      bar(p(k,.325,-.069),p(k,.325,.069),.034,'metal','#656b6d',9);
-      for(let j=0;j<7;j++){
-        const a=j*PI/7,t=.286*Math.cos(a),v=.286*Math.sin(a);
-        tube([k-t,.325-v],[k+t,.325+v],.0017,'#929895');
-      }
-    }
-    const saddle=[-.17,.833],front=[.412,.724],low=[.023,.279];
-    tube([-.514,.325],saddle,.014);tube([-.514,.325],low,.014);
-    tube(saddle,low,.023);tube(low,front,.024);tube([-.117,.641],front,.019);
-    tube(front,[.514,.325],.018);tube(front,[.376,.999],.019,'#575e62');
-    tube([.381,.983],[.348,.96,-.221],.013,dark);tube([.381,.983],[.348,.96,.221],.013,dark);
-    tube([.348,.96,.219],[.271,.971,.269],.022,dark);tube([.348,.96,-.219],[.271,.971,-.269],.022,dark);
-    for(const s of [-1,1]){
-      tube([.023,.279],[.023+s*.121,.296+s*.07,s*.059],.014,dark);
-      tube([.023+s*.121,.296+s*.07,s*.059],[.022+s*.121,.296+s*.069,s*.134],.019,dark);
-    }
-    stamp('seat','inside','#393c3d',...p(-.185,.853),.271,.075,.192,yaw);
-    const basket=p(.545,.831);
-    box(...basket,.233,.149,.281,'dormmesh','#dad5c6',yaw);
-    box(...p(.545,.908),.229,.021,.279,'metal','#3c3e3e',yaw);
-    shadow(x,y,z,1.981,.519,yaw,.83);
-    collider(x,y+.497,z,1.571,.989,.477,yaw);
-  }
-  function cycleStands(){
-    for(const [name,r] of [['rim',.023],['rubber',.068]]){
-      const m=new T.TorusGeometry(1,r,5,19);
-      m.setAttribute('color',new T.BufferAttribute(new Float32Array(m.attributes.position.count*3).fill(1),3));
-      protos.set(name,m);
-    }
-    const shades=['#e0ac4c','#7fadb1','#414847','#e7b842','#9fa8b0','#63686c'];
-    for(const [x,y,z] of [[45.19,.047,-12.767],[28.769,1.243,39.786],[97.131,3.748,4.371]]){
-      if(precinctConnected&&x<70)continue;
-      const dir=z<0?-1:1;
-      for(let j=0;j<4;j++){
-        bicycle(x+(dir>0?.059:-.016)*j,y,z+dir*2.021*j,PI/2+rand(-.091,.097),pick(shades));
-      }
-    }
-  }
   function walkConnectors(){
     if(precinctConnected)return;
     // Field mark at the pedestrian overpass and the two paved aprons. The
@@ -6334,7 +6287,7 @@ ${directional?transportGLSL('hanyong',true):`
   inZone('bridges',skyBridges);
   for(const t of towers)residence(t);
   inZone('skeleton',shortWing);
-  inZone('ornament',()=>{if(!precinctConnected)utilities();cycleStands();});
+  inZone('ornament',()=>{if(!precinctConnected)utilities();});
   inZone('exterior',walkConnectors);
   spawn('涵泳图书馆 · 协作学习区',[9.326,F1+1.65,-.598],[14.832,1.712,-2.463]);
   spawn('涵泳图书馆 · 101 报告厅',[6.784,F1+1.65,-10.811],[8.255,2.034,-15.996]);

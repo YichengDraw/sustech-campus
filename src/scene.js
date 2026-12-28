@@ -1,10 +1,7 @@
 import {interiorReceivers} from './characterLight.js';
 import {highrises,pinlights} from './skyline.js';
 import {radiance} from './radiance.js';
-import {parking} from './parking.js';
 import {footpaths} from './footpaths.js';
-import {shuttles} from './shuttle.js';
-import {cycles} from './cycle.js';
 import {jiuhua} from './jiuhua.js';
 import {fieldHouse} from './fieldHouse.js';
 import {sports} from './sports.js';
@@ -40,7 +37,7 @@ export async function buildScene(root,climate,renderer,camera,stage){
  D.landmarkIDs.add('919051717');
  for(let d of D.g.buildings)if(!D.landmarkIDs.has(d.k))generic(root,f,d);
  f.finish(); entrance(root);banyan(root);
- await stage(56,'连接桥面、沿河步道和公交站');streets(root);futurePlaza(root);sports(root);cycles(root);shuttles(root);parking(root);
+ await stage(56,'连接桥面和沿河步道');streets(root);futurePlaza(root);sports(root);
  // All paths remain walkable in the unoccupied campus. No invisible capsules.
  if(__DEV__)D.walkGraph=()=>(D.nav??=footpaths());
  await stage(64,'种植行道树与山地林带');buildTrees(root,renderer,climate);

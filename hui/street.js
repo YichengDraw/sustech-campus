@@ -4,7 +4,6 @@ import {frame,texture,surface} from '../gym/frame.js';
 import {tuft} from '../lakeside/planting.js';
 import {waterBottle} from '../lakeside/appliances.js';
 import {sheet} from './finishes.js';
-import {car} from './fleet.js';
 import {route} from './body.js';
 
 export const road=0x7e888f,mark=0xe6e6d9,yellow=0xe5bd68,edge=0xb7bbb6,paving=0xf1edef;
@@ -131,7 +130,6 @@ export function stalls(q,x0,z0,z1,count,pitch,b,id,{skip=[],angle=0,jitter=.048,
   if(skip.includes(i)||!cars)continue;
   const dx=(g()-.5)*.184,dz=(g()-.5)*.169;
   const a=(g()<.69?s>0?PI:0:s>0?0:PI)+(g()-.5)*jitter+angle;
-  car(q,px+dx,(z0+z1)*.5+dz,a,b,id+i);
  }
 }
 export function tree(q,x,z,b,h=6.8,t=1,sw=.98,ties=false,flat=true){

@@ -3,7 +3,6 @@ import {bench} from './arcade.js';
 // lobby spacing and the visible bays are estimates that link the public
 // elevators to the Liuxian Avenue sidewalk. Units follow the local mall frame.
 import * as T from 'three';
-import {car} from '../hui/fleet.js';
 import {guide} from './line.js';
 import {PI} from '../center/kit.js';
 
@@ -97,7 +96,6 @@ function parkBays(g,b,t,side){
   f.ctr(x+side*(w+8.314),b+.011,z,5.413,.012,.059,ivory,'parkingWall');
   if(i===9)break;
   if(i%3!==1){
-   car(f,x+side*(w+8.546),z+1.378,side*PI*.5,b,i+side*17,{compact:true});
    k.zone=previous;
   }
   if(i%2===0)f.ctr(x+side*(w+4),t-.146,z+.53,2.439,.062,.123,ivory,'bright');

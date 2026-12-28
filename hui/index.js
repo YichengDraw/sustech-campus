@@ -22,7 +22,6 @@ import {streetMat} from './street.js';
 import {service} from './service.js';
 import {courtyard} from './court.js';
 import {wisdom} from './wisdom.js';
-import {addFleet} from './fleet.js';
 export function buildHui(args){
  const k=new Kit({ground:45,...args});k.group.name='慧园与创园';
  k.visits=[];k.lifts=[];k.bikeBays=[];k.H=args.H;k.climate=args.climate;
@@ -37,7 +36,7 @@ export function buildHui(args){
   f.spawn(f.name+' · 门厅',f.entry,f.d-.94,f.b,f.entry,-1.7,f.b+1.29);
  }
  const By=Object.fromEntries(site.map(q=>[q.key,q]));
- streetMat(k);wisdom(k,By);courtyard(k,By);service(k,By);innovation(k,By);addFleet(k);
+ streetMat(k);wisdom(k,By);courtyard(k,By);service(k,By);innovation(k,By);
  illuminate(k,args.data);districtVisibility(k,site,By);
  const scope={gallery304:39,longview:1721,parking:58,vines:162,charging:42,pickets:73,grove:66,aprons:238,lanterns:77,cycles:33,kiosk:23,canteen:26,main:525,fenestra:514,sashes:56,equipment:58,port:109,lobby:26,clinic:18,hall:22,stairs:26,plantroom:127,hoses:38,gallery:116,mail:19,ribbon:299,garden:61,fins:180};
  for(const b of k.batches.values()){

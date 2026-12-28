@@ -4,24 +4,18 @@
 <meta charset="utf-8"><title>九山一水 · 雨后 | 南方科技大学</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="color-scheme" content="dark">
-<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 48 48' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='48' height='48' rx='12' fill='%23132824'/%3E%3Cpath d='M7 32L18 15 24 24 30 15 41 32M12 35H36' stroke='%23daff87' fill='none' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="icon" href="@@SEAL@@">
 <style>/*style*/</style></head>
 <body>
 <canvas id="view" aria-label="南方科技大学三维校园" tabindex="0"></canvas>
 <div id="hud"></div><div id="tour" hidden></div>
-<div id="loader"><div class="lakeImage"></div><div class="loaderPanel"><div class="mark"><svg viewBox="0 0 128 68" fill="none"><g stroke="currentColor" stroke-width="2.25" stroke-linejoin="round"><path d="M2 57 31 12 60 57M14 57 39 18 65 57M27 57 58 8 89 57M40 57 69 11 98 57M53 57 76 21 99 57M66 57 93 15 120 57M80 57 100 26 121 57M10 64Q37 57 64 64T118 64"/></g></svg></div><h1>九山一水</h1><div class="sub">南方科技大学　/　雨后</div></div><div class="lakeInfo"><div class="meter"><div id="fill"></div></div><div class="lakeCaption"><div id="stage" role="status">读取校园资料</div><div id="loaded">00%</div></div></div><div class="lakeLegend">广东 &nbsp; / &nbsp; 深圳 <i></i> 22°36′ N &nbsp; 114°00′ E</div>
-<div class="introHints" aria-hidden="true"><span>按 <b>W A S D</b> 走动，拖动画面环视</span><span>按 <b>M</b> 查找楼宇、教室和校巴站</span><span>按 <b>E</b> 开门、落座或拿起一本书</span><span>按 <b>F</b> 起飞，空格上升，<b>C</b> 下降</span><span>按 <b>T</b> 调整太阳、风向和天气</span><span>按 <b>Shift + P</b> 从电影机位取景</span></div>
-<form id="entryPlan" aria-label="出发方式与地点" hidden autocomplete="off">
- <div class="entryModes" role="group" aria-label="出发方式">
-  <label><input type="radio" name="trip" value="walk" checked><span>漫游</span></label>
-  <label><input type="radio" name="trip" value="car"><span>自由驾驶</span></label>
-  <label><input type="radio" name="trip" value="1"><span>校巴 1 路</span></label>
-  <label><input type="radio" name="trip" value="2"><span>校巴 2 路</span></label>
- </div>
+<div id="loader"><div class="lakeImage"></div><div class="loaderPanel"><div class="mark"><img alt="南方科技大学" src="@@LOCKUP@@"></div><h1>九山一水</h1><div class="sub">明德求是　日新自强</div></div><div class="lakeInfo"><div class="meter"><div id="fill"></div></div><div class="lakeCaption"><div id="stage" role="status">读取校园资料</div><div id="loaded">00%</div></div></div><div class="lakeLegend">广东 &nbsp; / &nbsp; 深圳 <i></i> 22°36′ N &nbsp; 114°00′ E</div>
+<div class="introHints" aria-hidden="true"><span>按 <b>W A S D</b> 走动，拖动画面环视</span><span>按 <b>M</b> 查找楼宇、教室和图书馆</span><span>按 <b>E</b> 开门、落座或拿起一本书</span><span>按 <b>F</b> 起飞，空格上升，<b>C</b> 下降</span><span>按 <b>T</b> 调整太阳、风向和天气</span><span>按 <b>Shift + P</b> 从电影机位取景</span></div>
+<form id="entryPlan" aria-label="出发地点" hidden autocomplete="off">
  <div class="entryOrigin">
   <label for="startHere">出发地点</label>
   <select id="startHere" aria-label="出发地点"></select>
-  <span id="startDepot" hidden>一号门</span>
+
  </div>
  <div id="entryHint" role="status"></div>
 </form>
@@ -30,47 +24,19 @@
  const choices=document.getElementById('entryPlan');
  if([...new URLSearchParams(location.search).keys()].some(k=>!['q','time','day','weather','wind','bearing'].includes(k)))return;
  const origin=document.getElementById('startHere'),hint=document.getElementById('entryHint');
- const walk=['一号桥','行政楼','未来广场','智华教学楼 106','大榕树','一丹图书馆 · 翻书阅读桌','景溪 · 白睡莲','工学院北楼旋梯','湖畔公园','阅湖','全校鸟瞰'];
- const car=[['一号门 · 创新路','一号桥'],['二号门','二号门 · 校巴1路'],['七号门','七号门 · 校巴1路'],['工学院','工学院 · 校巴1路'],['教工餐厅','教工餐厅 · 校巴1路']];
- const last={};
- const touch=matchMedia('(pointer:coarse)').matches;
- let mode;
- function switchMode(){
-  const next=choices.elements.trip.value;
-  if(mode===next)return;
-  if(mode)last[mode]=origin.value;
-  mode=next;
-  const coach=mode==='1'||mode==='2';
-  origin.hidden=coach;
-  document.getElementById('startDepot').hidden=!coach;
-  choices.classList.toggle('atDepot',coach);
-  if(coach){
-   hint.textContent=(mode==='1'?'顺时针环线':'逆时针环线')+(touch?' · 先点关门，再按住加速':' · 按 E 关门，按住 W 发车');
-  }else{
-   origin.replaceChildren();
-   for(const item of (mode==='walk'?walk:car)){
-    const [label,value]=Array.isArray(item)?item:[item,item];
-    origin.add(new Option(label,value))
-   }
-   if(last[mode])origin.value=last[mode];
-   hint.textContent=mode==='walk'
-    ?(touch?'拖动屏幕环顾，点地图换地点':'按 W 前进，按 M 换地点')
-    :(touch?'按住加速起步，轻点方向键转弯':'按住 W 起步，按 C 换视角');
-  }
- }
- choices.addEventListener('change',switchMode);
+ const walk=['一号桥','校名石','校训花坛','力航 · 弧幕体验室','行政楼','未来广场','智华教学楼 106','大榕树','一丹图书馆 · 翻书阅读桌','景溪 · 白睡莲','工学院北楼旋梯','湖畔公园','阅湖','全校鸟瞰'];
+ for(const place of walk)origin.add(new Option(place,place));
+ hint.textContent=matchMedia('(pointer:coarse)').matches?'拖动屏幕环顾，点地图换地点':'按 W 前进，按 M 换地点';
  choices.onsubmit=e=>e.preventDefault();
- switchMode();choices.hidden=false;
+ choices.hidden=false;
  choices.parentElement.classList.add('entryOpen');
  window.chooseCampusStart=args=>{
-  const at=origin.hidden?'一号门':origin.selectedOptions[0].textContent;
-  if(mode!=='walk')args.set('driver',mode);
-  if(!origin.hidden)args.set('at',origin.value);
-  const label=choices.querySelector('input:checked+span').textContent;
+  const at=origin.value;
+  args.set('at',at);
   if(choices.contains(document.activeElement))document.activeElement.blur();
   choices.classList.add('entryReady');
   choices.replaceChildren(hint);
-  hint.textContent=label+'　·　'+at;
+  hint.textContent='出发　·　'+at;
   delete window.chooseCampusStart;
  }
 })();

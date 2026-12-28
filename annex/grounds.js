@@ -86,45 +86,6 @@ function vestibule(k){
  for(let z of [44.942,48.969])bollard(k,4.703,low,z);
  for(let z of [69.161,72.919])bollard(k,31.682,low,z)
 }
-function scooter(k,x,y,z,a=.12,body=0x456773,basket=true){
- const {shape,beam}=k;
- const f=k.axis(x,z,x+Math.cos(a),z-Math.sin(a));
- for(let s of [-1,1]){
-   let v=.516*s;
-   let center=f.at(0,y+.229,v);
-   shape('trim','ring',center,[.435,.435,2.831],0x303331,a+PI/2);
-   shape('trim','ring',center,[.397,.397,2.51],0x303331,a+PI/2);
-   shape('trim','ring',center,[.351,.351,1.76],steel,a+PI/2);
-   beam('trim',f.at(-.046,y+.23,v),f.at(.046,y+.23,v),s<0?.099:.044,ink,1,10);
-   for(let i=0;i<9;i++){
-     let r=i*PI/9;
-     beam('trim',f.at(0,y+.23+.168*Math.cos(r),v+.168*Math.sin(r)),f.at(0,y+.23-.168*Math.cos(r),v-.168*Math.sin(r)),.004,0x8e969a,1,5)
-   }
-   for(let sign of [-1,1])beam('trim',f.at(sign*.053,y+.226,v),f.at(sign*.053,y+(s>0?.783:.488),s>0?.36:-.192),.021,steel)
- }
- f.box('fascia',0,y+.237,.044,.301,.093,.664,body);
- f.box('trim',0,y+.49,-.211,.344,.446,.299,body);
- shape('fabric','cushion',f.at(0,y+.764,-.214),[.35,.108,.441],0x352c27,a);
- shape('trim','cushion',f.at(0,y+.513,-.515),[.256,.127,.464],body,a);
- beam('trim',f.at(0,y+.586,.434),f.at(0,y+1.094,.283),.041,ink);
- f.box('trim',0,y+1.064,.294,.683,.042,.06,ink);
- for(let i of [-1,1]){
-   f.box('trim',i*.307,y+1.069,.289,.139,.053,.048,0x303638);
-   f.box('trim',i*.166,y+.457,-.249,.031,.029,.176,0x3a4242)
- }
- if(basket){
-   f.box('trim',0,y+.93,.592,.416,.049,.323,ink);
-   for(let i of [-1,1]){
-     for(let j=0;j<5;j++){
-       f.box('trim',i*.203,y+.971+.048*j,.591,.015,.012,.319,ink);
-       f.box('trim',0,y+.971+.048*j,.591+.146*i,.404,.011,.014,ink)
-     }
-     for(let t of [-1,1])f.box('trim',i*.203,y+1.05,.597+.152*t,.018,.241,.02,ink)
-   }
- }
- f.solid(0,y+.433,.052,.488,.891,1.447);
- shadow(k,x,y,z,.896,1.946)
-}
 function depot(k){
  const {box,axis,beam,art}=k;
  let y=low;
@@ -146,7 +107,6 @@ function depot(k){
    let u=16.499+i*1.211;
    box('trim',u-.508,y+.009,z,.054,.013,2.415,white);
    box('trim',u,y+.015,z+1.191,.993,.019,.051,white);
-   if(i!==2)scooter(k,u,y,z-.094,PI+.046*(i%3-1),[0x7d3b32,0x315c67,0xc2b697,0x3d4641,0x60768b,0x77665b][i],i%2===1);
  }
  for(let x of [17.667,21.947])stripLight(k,x,y+2.625,4.363,1.71);
  art.place(axis(15.143,6.067,23.793,6.067),4.27,y+2.547,2.043,.336,'非机动车停放处','BIKE PARKING',1,.062);

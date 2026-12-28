@@ -93,8 +93,8 @@ export function directory(){
  const normalized=n=>n.replace(/南方科技大学/g,'').replace(/\s/g,'');
  function add(o){
   let n=normalized(o.name);if(!n||poi.has(n))return;
-  o.key=n;poi.add(n);o.type=o.spot?.kind==='校巴'?'校巴':category(o.name);o.rank=order.findIndex(v=>n.includes(v));
-  if(o.rank===-1)o.rank=100;if(o.spot)o.rank-=1;if(o.spot?.classId)o.rank=135;if(o.type==='校巴')o.rank=156;
+  o.key=n;poi.add(n);o.type=category(o.name);o.rank=order.findIndex(v=>n.includes(v));
+  if(o.rank===-1)o.rank=100;if(o.spot)o.rank-=1;if(o.spot?.classId)o.rank=135;
   o.x=o.pos[0];o.z=o.pos[2];o.search=(o.name+' '+o.name.replace(/\s/g,'')+' '+(o.spot?.aliases||[]).join(' ')+' '+(o.spot?.kind||'')+' '+(o.spot?.desc||'')+' '+(o.spot?.district||'')).toLowerCase();
   entries.push(o)
  }
@@ -102,7 +102,7 @@ export function directory(){
  for(let d of D.g.buildings){
   if(!d.name||d.zone!=='campus'||/连廊|变配电/.test(d.name))continue;
   let [x,z]=d.c;let anchor;
-  for(let q of entries)if(q.spot&&q.type!=='校巴'&&!q.spot.fly&&!q.spot.classId&&q.key.startsWith(normalized(d.name))){anchor=q;break}
+  for(let q of entries)if(q.spot&&!q.spot.fly&&!q.spot.classId&&q.key.startsWith(normalized(d.name))){anchor=q;break}
   if(anchor){anchor.center=[x,z];anchor.building=d;if(d.aliases?.length)anchor.search+=' '+[d.aliases].flat().join(' ').toLowerCase();continue}
   let sample=closestRoad(x,z,false,true),ang=Math.atan2(x-sample.x,sample.z-z),pos=[sample.x,H(sample.x,sample.z)+1.65,sample.z];
   add({name:d.name,pos,center:[x,z],bearing:ang,building:d,kind:'楼外'})
@@ -138,7 +138,7 @@ export function pathfinder(visitor,tell){
   let p=visitor.feet,e=route.entry;
   let b=locate(p,route);
   const revise=b.d>(route.nodes[b.i].detail?4.8:20);
-  if(revise&&!visitor.bus&&!visitor.lift&&!visitor.fly&&performance.now()-lastReroute>2000){
+  if(revise&&!visitor.lift&&!visitor.fly&&performance.now()-lastReroute>2000){
    lastReroute=performance.now();
    if(to(e,true))b=locate(p,route)
   }

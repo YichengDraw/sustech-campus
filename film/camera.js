@@ -1,6 +1,5 @@
 import {flightPath,directDoors} from './riverRide.js'
 import {addNoon} from './noon.js';
-import {crossingCoach} from './coach.js';
 import {FPS,shotAt,shots,sync} from './cues.js';
 export const dolly={};
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
@@ -186,13 +185,7 @@ shot('rain',43,[751.218,27.45,-8.622],[771.537,32.073,-42.971],[757.423,27.054,-
 shot('lotus',33,[-243.103,21.865,238.658],[-242.732,21.483,238.129],[-242.97,21.689,238.826],[-242.684,21.517,238.084],{focus:.81,stop:6.3,wind:4,bearing:141});
 shot('afterglow',37,[92.5,35.118,-341.733],[74.418,37.383,-362.532],[85.39,37.749,-337.661],[57.059,38.821,-355.922],{weather:3,wind:3,bearing:188,white:[1.12,1.018,.876]});
 shot('stadium',45.2,[419.67,111.28,-417.27],[327.98,37.42,-496.67],[391.71,94.611,-393.52],[309.022,38.45,-502.124],{roll:[.664,-.852],hour:18.025,exposure:.155});
-for(const k of ['arrival','gate','motto'])dolly[k].perform=crossingCoach;
-function shuttle(S){
- const f=S.D.shuttle,b=f.fleet.find(o=>o.line===1),stop=b.stops.findIndex(o=>o.name==='行政楼');
- f.dock(b,stop,2.384,true);
- return {}
-}
-shot('street',39,[-274.09,24.09,326.055],[-258.932,23.86,333.785],[-273.047,23.316,326.11],[-262.461,23.467,330.103],{focus:[14.66,10],hour:18.668,stop:4.5,perform:shuttle});
+shot('street',39,[-274.09,24.09,326.055],[-258.932,23.86,333.785],[-273.047,23.316,326.11],[-262.461,23.467,330.103],{focus:[14.66,10],hour:18.668,stop:4.5});
 
 // Additional views for matching a survey or comparing camera stocks.
 // They have their own sight-lines and never move the editorial timeline.

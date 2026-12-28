@@ -21,7 +21,6 @@ const icons={
  rain:'<path d="M3 14a4 4 0 0 1 2-7 6.3 6.3 0 0 1 12 1 4 4 0 0 1 4 6M8 14l-2 4m7-3-3 6m8-7-2 4"/>',
  plane:'<path d="m3 11 18-8-8 18-2-8Z"/>',
  walk:'<circle cx="14" cy="4" r="1.5"/><path d="m6 13 1-4 5-2 3 4 4 1M12 7l-2 7 4 2 1 5M10 14l-2 4-4 2"/>',
- bike:'<circle cx="5" cy="16" r="3.6"/><circle cx="19" cy="16" r="3.6"/><path d="m5 16 4-7 4 7H5m8 0 3-7H9M7 6h3m9 10L15 5h-2"/>',
  fly:'<path d="M3 18q8-1 9-10m9 10q-8-1-9-10M8 12l4-9 4 9"/>',
  sound:'<path d="M3 9h4l5-4v14l-5-4H3Z M15 9a5 5 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>',
  mute:'<path d="M3 9h4l5-4v14l-5-4H3Z M16 10l5 5m-5 0 5-5"/>',
@@ -37,20 +36,20 @@ const icons={
 export const icon=(name,w=19)=>'<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg>';
 const button=(id,ic,title,text='',cls='iconBtn')=>'<button id="'+id+'" class="'+cls+'" type="button" title="'+title+'" aria-label="'+title+'">'+(ic?icon(ic):'')+text+'</button>';
 const keys=[
- ['W A S D','前后左右移动'],['拖动 / 方向键','环视四周'],['Shift / X','加速或慢行'],['空格','跳跃，骑行时刹车'],['E','开门、落座、取球或投篮'],['B','骑车或下车，骑行时 E 响铃'],['F','飞行或落地'],['空格 / C','飞行时上升或下降'],['V','附近的校园实景'],['Shift + V','实拍与三维同机位对照'],['M','打开或收起地图'],['J','校园导览　[ ] 换站'],['滚轮','调整镜头远近'],['双击画面','锁定鼠标，Esc 释放'],['H','隐藏或显示界面'],['P','快速保存画面'],['Shift + P','打开相机和电影机位'],['1 – 4','清晨、午后、黄昏、夜晚'],['?','查看操作说明']
+ ['W A S D','前后左右移动'],['拖动 / 方向键','环视四周'],['Shift / X','加速或慢行'],['空格','跳跃'],['E','开门、落座、取球或投篮'],['F','飞行或落地'],['空格 / C','飞行时上升或下降'],['V','附近的校园实景'],['Shift + V','实拍与三维同机位对照'],['M','打开或收起地图'],['J','校园导览　[ ] 换站'],['滚轮','调整镜头远近'],['双击画面','锁定鼠标，Esc 释放'],['H','隐藏或显示界面'],['P','快速保存画面'],['Shift + P','打开相机和电影机位'],['1 – 4','清晨、午后、黄昏、夜晚'],['?','查看操作说明']
 ];
 const row=(k,v)=>'<div class="keyrow"><span>'+v+'</span><kbd>'+k+'</kbd></div>';
 function render(){
- const mark=document.querySelector('.mark').innerHTML;
+ const mark='<img src="'+document.querySelector('link[rel=icon]').href+'" alt="南方科技大学校徽">';
  return '<div id="topBar" class="chrome"><div class="identity panel"><div class="microMark">'+mark+'</div><div><small>九 山 一 水 &nbsp; · &nbsp; 南 方 科 技 大 学</small><div id="place">一号桥</div></div></div>'+
  '<div id="tools" class="panel"><button id="weather" title="时间和天气 T"><span id="skyIcon">'+icon('sun')+'</span><span id="hour">15:24</span></button><i></i>'+
  button('pano','view','查看附近实景 V','<span>实景</span>','wordBtn')+button('camera','cam','相机 · 电影机位与 4K 拍摄（Shift + P）')+button('help','help','操作说明 ?')+button('options','more','设置和全屏')+'</div></div>'+
  '<div class="chrome" id="bottomLeft"><button id="openMap" title="打开校园地图 M" aria-expanded="false" aria-label="打开校园地图"><canvas id="mini"></canvas><span class="mapLabel">'+icon('map',14)+' 地图 <kbd>M</kbd></span><span class="expand">'+icon('maximize',14)+'</span></button>'+
  '<a id="osm" target="_blank" rel="noreferrer" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></div>'+
  '<div class="chrome panel" id="routeUI" hidden><div id="arrowHead">'+icon('up',23)+'</div><div><div id="routeName"></div><span id="routeLen"></span></div>'+button('cancelRoute','close','结束导航')+'</div>'+
- '<div class="chrome" id="motion"><button class="panel" id="rideMeter" hidden title="响铃 E"><b id="kmh">0.0</b><small>km/h</small><i></i><span id="ridden">0 m</span><i></i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path class="ring" d="M3 17h18l-2-3V9a7 7 0 1 0-14 0v5Zm7 3q2 4 4 0M2 4l2-2m16 0 2 2"/><path class="next" d="M4 4l8 8-8 8M12 4l8 8-8 8"/></svg></button><div id="hint"><kbd>W A S D</kbd> 移动　 <span class="hand">拖动</span> 环视　 <kbd>E</kbd> 互动</div><div class="modes panel">'+button('walking','walk','步行','<span>步行</span>','wordBtn')+button('cycling','bike','骑行 B','<span>骑行</span>','wordBtn')+button('flying','plane','飞行 F','<span>飞行</span>','wordBtn')+'</div></div>'+
+ '<div class="chrome" id="motion"><div id="hint"><kbd>W A S D</kbd> 移动　 <span class="hand">拖动</span> 环视　 <kbd>E</kbd> 互动</div><div class="modes panel">'+button('walking','walk','步行','<span>步行</span>','wordBtn')+button('flying','plane','飞行 F','<span>飞行</span>','wordBtn')+'</div></div>'+
  '<div id="joy" class="chrome touch"><b></b></div><div id="touchBtns" class="chrome touch">'+button('touchDown','down','下降')+button('touchUp','up','跳跃或上升')+'</div>'+
- '<div id="reticle"></div><div class="chrome" id="prompt"><button id="switchLine" hidden title="换乘另一条线路"><kbd>G</kbd> 换线</button><button id="interact" hidden><kbd>E</kbd><span id="action"></span></button><div id="power" hidden><b></b></div></div>'+
+ '<div id="reticle"></div><div class="chrome" id="prompt"><button id="interact" hidden><kbd>E</kbd><span id="action"></span></button><div id="power" hidden><b></b></div></div>'+
  '<div id="notice" role="status" hidden></div><div id="smalls" hidden></div>'+
  '<div id="atlas" hidden><div class="mapCanvas"><canvas id="campMap"></canvas>'+
  '<div class="scale panel"><span id="mapScale"></span><span id="scaleLine"></span></div><div id="mapNav" class="panel">'+button('whole','full','全校范围')+button('me','here','定位到我')+button('plus','plus','放大')+button('minus','minus','缩小')+'</div>'+
@@ -83,7 +82,7 @@ function climateOptions(){
 }
 function controls(){
  return popHead('漫游操作')+'<div class="keys">'+keys.map(a=>row(...a)).join('')+'</div>'+
- '<p class="fine">地图里选「校巴」可以去站台。按 E 乘车或下车，空格换座，G 直达下一站。<br>在球场靠近篮球按 E 拿球。对准篮筐按 E 定点投篮，或按住鼠标左键蓄力，松开自由投掷。用 G 放下。<br>触屏用左下摇杆移动，在右侧滑动环视，靠近可操作物体会出现按钮。</p>'
+ '<p class="fine">在球场靠近篮球按 E 拿球。对准篮筐按 E 定点投篮，或按住鼠标左键蓄力，松开自由投掷。用 G 放下。<br>触屏用左下摇杆移动，在右侧滑动环视，靠近可操作物体会出现按钮。</p>'
 }
 function about(){
  return popHead('资料来源')+'<div class="aboutText"><p>校园实景 · 南科手册、南方科技大学图书馆</p>'+
@@ -220,7 +219,7 @@ export function createInterface(api){
   clearTimeout(helperTimer);
   if(hideHint){$('hint').hidden=true;return}
   let node=$('hint');node.hidden=false;node.classList.remove('gone');
-  node.innerHTML=p.bus?'<kbd>空格</kbd> 换座与车外视角　<kbd>G</kbd> 直达下一站　<kbd>E</kbd> 下车':p.fly?'<kbd>空格</kbd> 上升　 <kbd>C</kbd> 下降　 <kbd>Shift</kbd> 加速':p.bike?'<kbd>W</kbd> 骑行　 <kbd>A D</kbd> 转向　 <kbd>空格</kbd> 刹车　<kbd>E</kbd> 响铃':'<kbd>W A S D</kbd> 移动　拖动环视　<kbd>E</kbd> 互动';
+  node.innerHTML=p.fly?'<kbd>空格</kbd> 上升　 <kbd>C</kbd> 下降　 <kbd>Shift</kbd> 加速':'<kbd>W A S D</kbd> 移动　拖动环视　<kbd>E</kbd> 互动';
   helperTimer=setTimeout(()=>node.classList.add('gone'),12700)
  }
  function update(t,force=false){
@@ -228,17 +227,13 @@ export function createInterface(api){
   if(immersive&&!force)return;
   map.update(t,force);updateTime();classes.update();
   let f=p.focus;
-  if(lastText!==(f?.label||'')||force){lastText=f?.label||'';$('action').textContent=lastText;$('interact').hidden=!f;$('reticle').classList.toggle('live',!!f)}
-  $('switchLine').hidden=!f?.shared;
+  if(lastText!==(f?.label||'')||force){lastText=f?.label||'';$('action').textContent=lastText;
+   $('prompt').classList.toggle('atSeal',lastText.includes('校徽'));$('interact').hidden=!f;$('reticle').classList.toggle('live',!!f)}
   $('power').hidden=!p.charging;
   if(p.charging)$('power').firstElementChild.style.width=(p.charge*100)+'%';
-  $('rideMeter').hidden=!p.bike&&!p.bus;
-  if(p.bus||p.bike)$('rideMeter').title=p.bus?'直达下一站 G':'响铃 E';
-  if(p.bus){$('kmh').textContent=(p.speed*3.6).toFixed(1);$('ridden').textContent=p.bus.line+' 路　› '+p.bus.stops[p.bus.next].name}
-  if(p.bike){$('kmh').textContent=(p.speed*3.6).toFixed(1);let d=p.bike.meters;$('ridden').textContent=d<1000?Math.floor(d)+' m':(d/1000).toFixed(2)+' km'}
-  let m=p.bus?'bus':p.fly?'flying':p.bike?'cycling':'walking';
+  let m=p.fly?'flying':'walking';
   if(mode!==m){
-   mode=m;$('rideMeter').classList.toggle('bus',!!p.bus);for(let a of ['walking','cycling','flying'])$(a).classList.toggle('active',mode===a);
+   mode=m;for(let a of ['walking','flying'])$(a).classList.toggle('active',mode===a);
    $('touchDown').hidden=!p.fly;resetHint()
   }
   if(showFps){
@@ -314,9 +309,8 @@ export function createInterface(api){
  $('help').onclick=()=>show('help');$('options').onclick=options;
  $('camera').onclick=()=>takePhoto();$('weather').onclick=climateMenu;
  function gameAction(f){return ()=>{canvas.focus({preventScroll:true});f()}}
- $('interact').onclick=gameAction(()=>p.interact());$('walking').onclick=()=>{p.toggleRide(false);if(p.seat)p.stand();p.toggleFly(false)};
- $('switchLine').onclick=gameAction(()=>D.shuttle.skip(p));
- $('rideMeter').onclick=gameAction(()=>p.bus?D.shuttle.skip(p):p.bike?.bell());$('cycling').onclick=()=>p.toggleRide();$('flying').onclick=()=>p.toggleFly();
+ $('interact').onclick=gameAction(()=>p.interact());$('walking').onclick=()=>{if(p.seat)p.stand();p.toggleFly(false)};
+ $('flying').onclick=()=>p.toggleFly();
  function hotkey(e){
   if(inTour||e.metaKey||e.ctrlKey||e.altKey)return;
   let code=e.code;
@@ -352,8 +346,7 @@ export function createInterface(api){
   }
   if(e.repeat)return;
   if(code==='KeyF')p.toggleFly();
-  if(code==='KeyB')p.toggleRide();
-  if(code==='KeyE')p.interact();if(code==='KeyG'){if(D.shuttle?.skip(p))return;if(p.game)p.game.exit(p);else p.drop()}
+  if(code==='KeyE')p.interact();if(code==='KeyG'){if(p.game)p.game.exit(p);else p.drop()}
   if(code==='KeyP'&&!e.repeat){e.preventDefault();if(e.shiftKey)takePhoto();else photo()}
   if(code==='KeyV'&&!e.repeat){if(e.shiftKey)compare();else enterPano()}
   if(code==='KeyL')classes.options();

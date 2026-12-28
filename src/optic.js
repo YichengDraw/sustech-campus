@@ -1,6 +1,5 @@
 import {aperture,diffract} from './iris.js';
 import {writing,raysEnabled,reflectSource} from './gloss.js';
-import {travelGlass,throughGlass} from './windscreen.js';
 import {sectorSampling,filterTransfer,resolveTransfer} from './contactLight.js';
 import {exposure} from './meter.js';
 import {submerged,diveShader} from './underwater.js';
@@ -91,7 +90,6 @@ uniform float effects;
 ${lowMist}
 ${diveShader}
 ${resolveTransfer}
-${throughGlass}
 ${reflectSource}
 ${diffract}
 vec3 sunHalo(vec2 uv){
@@ -117,7 +115,6 @@ void main(){
  float ao=local.x;
  vec4 opaqueSample=textureLod(screenTex,st,.0);
  vec3 color=glint(st,z,max(opaqueSample.rgb,vec3(.0)),opaqueSample.a);
- if(wcPane.w>.5)color=windshield(st,z,color);
  float y=luma(color);
  float aoMix=(1.-smoothstep(.29,1.55,y)*.67)*occlusion;
  color*=mix(vec3(1.),vec3(ao*.94+.06,ao*.987+.013,ao),aoMix);
@@ -183,11 +180,11 @@ export function optics(r,scene,camera,climate){
  const shade=pass(aoShader,{...u,projectedLight:val(1),sceneFlux:val(null)}),blur=pass(blurAO,{...u,source:val(null)}),glow=pass(glowFrag,{stepV:val(uv()),source:val(null),extractLight:val(1)});
  const airBasis=new T.Matrix3();
  const air={airPath:val(climate.air.path),airSeconds:U.time,airStar:climate.air.uniforms.solarRay,airBasis:val(airBasis),airEye:val(camera.position),airHeight:val(D.tex.skyCover),airColor:U.haze,airSun:U.sun,metCloud:val(D.tex.vapor),metFlow:U.windFlow,metRain:U.rainRate,metVis:U.airVis,metStorm:U.lightning};
- const diving=submerged(),glass=travelGlass();
+ const diving=submerged();
  const meter=exposure({r,pass,screen,reconstruct,u,camera});
  const volume=shafts({r,camera,climate,screen,u,reconstruct,pass,air});
  const iris=aperture({pass,screen,u,sun});D.iris=iris;
- const fuse=pass(composite,{...u,...iris.uniforms,reflectionLobe:raysEnabled,solidAngle:val(2),...glass.uniforms,...volume.controls,eyeMeter:meter.lens,...air,...diving.u,screenTex:val(null),shadeTex:val(null),bloomTex:val(null),glareMap:val(null),sunUV:val(sun),occlusion:val(1.041),gain:val(1),night:U.night,rain:U.wet,skyBlend:U.sky,cloud:U.cloud,exposureV:val(1.015)},true);
+ const fuse=pass(composite,{...u,...iris.uniforms,reflectionLobe:raysEnabled,solidAngle:val(2),...volume.controls,eyeMeter:meter.lens,...air,...diving.u,screenTex:val(null),shadeTex:val(null),bloomTex:val(null),glareMap:val(null),sunUV:val(sun),occlusion:val(1.041),gain:val(1),night:U.night,rain:U.wet,skyBlend:U.sky,cloud:U.cloud,exposureV:val(1.015)},true);
  let coast,beauty,raw,ao,light,light1,hot1,hot2,config='',quality=1;
  function setup(w,h,q){
   for(let t of [coast,beauty,raw,ao,light,light1,hot1,hot2])t?.dispose();
@@ -273,7 +270,7 @@ void main(){
     sun.z=clamp((f-.33)*3.7,0,1)*clamp((.76-Math.max(Math.abs(sun.x-.5),Math.abs(sun.y-.5)))*4,0,1)
   }else sun.set(0,0,-1);
   r.setRenderTarget(beauty);writing.value=+(q>1&&raysEnabled.value>.01);sceneWithCoast();writing.value=0;
-  iris.update(beauty);meter.step(beauty,dt);volume.render();glass.collect(camera,dt);
+  iris.update(beauty);meter.step(beauty,dt);volume.render();
   screen(shade,raw);screen(blur,ao);
   let b=glow.uniforms;b.extractLight.value=1;b.source.value=beauty.texture;b.stepV.value.set(1.21/light.width,0);screen(glow,light);
   b.extractLight.value=0;b.source.value=light.texture;b.stepV.value.set(0,1.21/light.height);screen(glow,light1);

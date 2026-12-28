@@ -102,17 +102,6 @@ export function openCamera(S,icon,done,arg='',rackAt=.5,plate=null){
  function mark(key,rack){
   if(room)return fixed()
   let next=cue(pose(key,rack))
-  if(key==='gate'){
-   // The free camera holds the fleet still. Leave clearance if a
-   // bus has paused below the flight path.
-   for(const b of D.shuttle.fleet){
-    const d=Math.hypot(next.eye[0]-b.x,next.eye[2]-b.z)
-    if(d<15){
-     const t=clamp((15-d)/9,0,1)
-     next.eye[1]=Math.max(next.eye[1],b.y+2+4.5*t*t*(3-2*t))
-    }
-   }
-  }
   return next
  }
  const capsule={close,choose,shoot}

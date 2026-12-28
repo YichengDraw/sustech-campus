@@ -4,7 +4,7 @@ let index=0;
 function show(step){
  index=(index+scenes.length+step)%scenes.length;
  const [code,name]=scenes[index];
- find('#still').src='landscapes/'+code+'.webp';
+ find('#still').src=code==='07'?'landscapes/gate.jpg':'landscapes/'+code+'.webp';
  find('#still').alt=name;
  find('#still').dataset.code=code;
  find('#caption').textContent='0'+(index+1)+'　/　'+name;
@@ -14,7 +14,7 @@ find('#next').onclick=()=>show(1);
 const cinema=find('#cinema'),video=find('video');
 find('#watch').onclick=()=>{
  cinema.showModal();
- if(!video.src)video.src='intro.mp4';
+ if(!video.src)video.src='intro.mp4?v=4';
  video.play().catch(()=>{});
 };
 cinema.onclose=()=>video.pause();

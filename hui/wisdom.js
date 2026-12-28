@@ -7,7 +7,6 @@ import {sheet} from './finishes.js';
 import {route} from './body.js';
 import {windowBay} from './exterior.js';
 import {clippedRow} from '../src/pruned.js';
-import {car} from './fleet.js';
 import {pave,blendPaving,stripe,arrow,drain,stalls,bed,lamp,tree,ballplant,topiary,vending,mark,yellow,road,paving,edge} from './street.js';
 const render=0xe5e6e3,asphalt=0x7a8185;
 function signs(q,x,z,b,kind=0,r=0){
@@ -109,7 +108,6 @@ function lane(f,other){
    stripe(f,x,striped,x+shift,dp,b,.091,mark)
    stripe(f,x+shift-(i?.442:.024),dp,x+shift+(i<11?.45:.033),dp,b,.095,mark)
    if(i===11||i===2||i===6)continue
-   car(f,x+shift*.5+1.96,(striped+dp)*.5-.082*Math.cos(i),PI-.867+.063*Math.sin(i*1.67),b,693+i,{finish:shades[i],body:[0,3,8,9].includes(i)?'suv':'sedan'})
   }
  }else stalls(f,-unit*w0/2,striped,dp,w0,unit,b,number*1017,{skip:[number===6?4:1,7,number===1?12:10,16]});
  const red=dp+s*.682,g=e-s*.177;

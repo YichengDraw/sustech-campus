@@ -7,9 +7,9 @@ const compass=Array.from({length:8},(_,i)=>V(Math.sin(Math.PI*i/4),.0965,Math.co
 // Ambiences are independent, locally decoded stereo loops. Triggered sounds use one mono sprite.
 export function createSound(p,climate,camera){
  let enabled=!!(window.AudioContext||window.webkitAudioContext),paused=false,ctx,master,output,send,ready,fx,muffle,inWater=false;
- let loops={},played=0,lastCheck=-1,one=0,speed=0,enclosure=0,roof=0,glass=0,door=0,river=0;
+ let loops={},played=0,lastCheck=-1,enclosure=0,roof=0,glass=0,door=0,river=0;
  let here=V(1e5,0,1e5),ear=camera.position,dx=V(),right=V(),knobs={},variants={},random=rng(1017);
- let lastCadence=0,roll=false;
+ let roll=false;
  const probe=()=> {
   const {x,y,z}=ear;
   let r=p.world.ray(ear,up,88),walls=0,dist=0;
@@ -95,7 +95,7 @@ export function createSound(p,climate,camera){
    ready=Promise.all(['fx',...beds].map(async k=>{
     let u=D.assets['sc-'+k+'.mp3'];if(!u)return;
     let buf=await ctx.decodeAudioData(await (await fetch(u)).arrayBuffer());
-    if(k==='fx'){fx=buf;loop('wheel',buf,cues.wheel)}
+    if(k==='fx'){fx=buf}
     else loop(k,buf)
    })).then(()=>{lastCheck=-1;probe()}).catch(e=>console.warn('环境声',e.message))
   }catch(e){enabled=false;console.warn('环境声',e.message)}
@@ -145,15 +145,6 @@ export function createSound(p,climate,camera){
   if(t<lastCheck||t-lastCheck>.213||lastCheck<0||here.distanceToSquared(ear)>3.18){
    here.copy(ear);lastCheck=t;probe()
   }
-  let w=loops.wheel;
-  if(w){
-   let v=D.cycle?.active?D.cycle.speed:0;
-   let cadence=D.cycle?.cadence||0,free=lastCadence===cadence;lastCadence=cadence;
-   let level=smooth(.234,3,v)*(free?.127:.024);
-   if(Math.abs(level-one)>.002||level===0&&one>0){w.mix.gain.setTargetAtTime(level,ctx.currentTime,.105);one=level}
-   let rate=clamp(.15+.155*v,.287,1.62);
-   if(Math.abs(speed-rate)>.024){w.src.playbackRate.setTargetAtTime(rate,ctx.currentTime,.063);speed=rate}
-  }
  });
  return {
    get enabled(){return enabled},enable(v){enabled=v;if(ctx)pause(paused);else if(v)resume()},pause,
@@ -182,7 +173,7 @@ export function createSound(p,climate,camera){
    bus(open,pos){play('air',.535,open?1.092:.917,pos);play('shut',.274,.675,pos,.648)},
    projector(on){play('open',.324,on?1.295:.94)},
    get context(){return ctx},get ready(){return ready},get tap(){return output},
-   stats(){return {state:ctx?.state,fx:!!fx,loops:Object.keys(loops).length,played,enclosure,roof,shore:river,wheel:one,levels:{...knobs}}}
+   stats(){return {state:ctx?.state,fx:!!fx,loops:Object.keys(loops).length,played,enclosure,roof,shore:river,levels:{...knobs}}}
  }
 }
 

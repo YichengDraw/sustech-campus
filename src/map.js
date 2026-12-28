@@ -69,36 +69,17 @@ export function campusMap(api,ui){
  const spots=directory(),routes=pathfinder(p,ui.tell),base=terrain(),map=$('campMap'),mini=$('mini'),frame=$('atlas'),pane=$('mapPane');
  let visible=false,x=160,z=-350,zoom=1,category='精选',sel=null,first=true,pointers=new Map(),drag=null,entryMap=new Map(),hover=null,currentEntries=[],lastpaint=-1,lastHUD=-2,loc='',miniLast='',motion=null,distPinch=0;
  let labels=[],routeUI=$('routeUI');
- const cats=['精选','室内','教室','建筑','生活','运动','风景','校巴','校门','全部'];
+ const cats=['精选','室内','教室','建筑','生活','运动','风景','校门','全部'];
  function calcZoom(){return Math.min((map.clientWidth-40)/1680,(map.clientHeight-40)/1960)}
  function recenter(){x=217;z=-360;zoom=calcZoom();redraw()}
  function atPlayer(){x=api.camera.position.x;z=api.camera.position.z;zoom=Math.max(.98,zoom);redraw()}
  function paint(canvas,miniature,falseUpdate=false){
   let layout=scaleCanvas(canvas);if(!layout)return;
   let {g,w,h}=layout,cam=api.camera.position;
-  let u=miniature?cam.x:x,v=miniature?cam.z:z,span=miniature?(p.fly?clamp((cam.y-18)*2.7,234,1690):p.bus?482:p.bike?319:246):w/zoom,k=w/span;
+  let u=miniature?cam.x:x,v=miniature?cam.z:z,span=miniature?(p.fly?clamp((cam.y-18)*2.7,234,1690):246):w/zoom,k=w/span;
   let project=(x,z)=>[(x-u)*k+w/2,(z-v)*k+h/2];
   g.fillStyle='#122b29';g.fillRect(0,0,w,h);g.save();g.translate(w/2,h/2);g.scale(k,k);g.translate(-u,-v);
   g.drawImage(base.c,base.x0,base.z0,base.W,base.H);
-  let showBus=miniature?!!p.bus:category==='校巴'||sel?.type==='校巴'||!!p.bus;
-  if(showBus){
-   let active=sel?.spot?.busLine||(p.bus?.line??0);
-   g.lineJoin='round';g.lineCap='round';
-   for(let c of D.shuttle.paths){
-    let on=!active||active===c.line;
-    g.globalAlpha=on?.955:.283;
-    path(g,c.route,true);g.lineWidth=(miniature?2.47:3.59)/k;g.strokeStyle=c.line===1?'#58e5b2':'#fc98b1';
-    if(!active&&c.line===2)g.setLineDash([8/k,8/k]);g.stroke();g.setLineDash([]);
-    for(let st of c.stops){circle(g,st.x,st.z,(on?3.72:2.4)/k,'#143331');circle(g,st.x,st.z,(on?2.36:1.36)/k,'#f8fce9')}
-   }
-   g.globalAlpha=1;
-   for(let b of D.shuttle.fleet){
-     if(b===p.bus||active&&b.line!==active)continue;
-     g.save();g.translate(b.x,b.z);g.rotate(b.yaw);g.scale(1/k,1/k);
-     g.fillStyle=b.line===1?'#47e2a1':'#ff7ca7';g.strokeStyle='#133c3f';g.lineWidth=1.26;
-     g.beginPath();g.moveTo(0,-7);g.lineTo(4,-3);g.lineTo(4,5);g.lineTo(-4,5);g.lineTo(-4,-3);g.closePath();g.fill();g.stroke();g.restore()
-   }
-  }
   if(routes.route){
    let {points}=routes.route,a=routes.closest;
    g.lineJoin='round';g.lineCap='round';path(g,a?[[cam.x,cam.z],[a.x,a.z],...points.slice(a.i)]:points);
@@ -122,11 +103,9 @@ export function campusMap(api,ui){
    if(sel){let [x,z]=project(sel.x,sel.z);circle(g,x,z,13,'#d4ff7f46');circle(g,x,z,6,accent);circle(g,x,z,3,'#14322c')}
    let sorted=[...spots].sort((a,b)=>Number(sel===b)-Number(sel===a)+(firstNames.includes(b.key)?1:0)-(firstNames.includes(a.key)?1:0));
    for(let o of sorted){
-    let transit=o.type==='校巴';if(!transit&&category==='校巴'&&o!==sel||transit&&!showBus&&o!==sel)continue;
     let anchor=o.center||[o.x,o.z],k0=o.building&&k<1.62?o.building.name.replace('南方科技大学',''):o.key,[X,Y]=project(...anchor);
     if(X<4||X>w-4||Y<8||Y>h-4||o.spot?.fly&&k0!=='阅湖')continue;
-    if(transit)k0=o.spot.stationName;
-    let major=firstNames.includes(k0)||transit,main=sel===o||hover===o;
+    let major=firstNames.includes(k0),main=sel===o||hover===o;
     let n=(k<.66&&alias[k0]&&!main?alias[k0]:k0),size=main?14:major?12.3:11.5,w0=n.length*size*.5+7;
     if(!main&&k<.63&&!major)continue;
     if(!main&&k<1.39&&o.spot?.district&&!o.building&& !major)continue;
@@ -144,7 +123,7 @@ export function campusMap(api,ui){
   }else{
    let name='';
    for(let o of spots){
-    if(o.spot?.fly||o.kind==='室内'||o.type==='校巴'&&!p.bus)continue;
+    if(o.spot?.fly||o.kind==='室内')continue;
     let [X,Y]=project(o.x,o.z);
     if(X<8||X>w-8||Y<9||Y>h-9||Math.hypot(X-w*.5,Y-h*.5)<12)continue;
     if(!o.spot&&k<.55)continue;
@@ -161,7 +140,7 @@ export function campusMap(api,ui){
   let q=$('search').value.trim().toLowerCase(),box=$('places');box.replaceChildren();let i=0;entryMap.clear();currentEntries=[];
   let rank=o=>o.key.toLowerCase()===q?0:o.key.toLowerCase().startsWith(q)?1:o.key.toLowerCase().includes(q)?2:3;
   for(let o of (q?[...spots].sort((a,b)=>rank(a)-rank(b)):spots)){
-   let ok=q?o.search.includes(q)||o.key.includes(q):(category==='全部'||category==='教室'&&o.spot?.classId||category==='精选'&&o.type!=='校巴'&&(o.spot&&!o.spot.district||o.rank<40&&(!o.spot?.district||o.building))&&i<34||category==='室内'&&o.spot?.district&&!o.spot.fly||category===o.type);
+   let ok=q?o.search.includes(q)||o.key.includes(q):(category==='全部'||category==='教室'&&o.spot?.classId||category==='精选'&&(o.spot&&!o.spot.district||o.rank<40&&(!o.spot?.district||o.building))&&i<34||category==='室内'&&o.spot?.district&&!o.spot.fly||category===o.type);
    if(!ok)continue;
    i++;let b=document.createElement('button');b.type='button';b.className=o.spot?'row step':'row';b.classList.toggle('active',o===sel);b.dataset.name=o.name;
    b.innerHTML='<span class="spotdot"></span><span class="rowName"></span><span class="dist"></span>';
@@ -179,8 +158,7 @@ export function campusMap(api,ui){
   if(center){x=o.x;z=o.z;zoom=Math.max(zoom,1.06)}
   $('placeTitle').textContent=o.name;
   $('placeBy').textContent=[o.spot?.fly?'空中视角':o.spot?.district?'建筑漫游':o.kind||'选点',fmt(Math.hypot(p.feet.x-o.x,p.feet.z-o.z))].join('   ·   ');
-  if(o.type==='校巴')$('placeBy').textContent=(o.spot.busLine?o.spot.busLine+' 路 · 下一站 '+o.spot.next:'1 / 2 路共站 · 按 G 换线')+'　·　'+fmt(Math.hypot(p.feet.x-o.x,p.feet.z-o.z));
-  $('visitHere').textContent=o.type==='校巴'?'去候车':o.spot?.fly?'从空中看':'直接到达';
+  $('visitHere').textContent=o.spot?.fly?'从空中看':'直接到达';
   $('routeHere').hidden=!!o.spot?.fly;$('choice').hidden=false;
   if(matchMedia('(max-width: 720px)').matches)frame.classList.add('folded');
   redraw()
@@ -248,7 +226,7 @@ export function campusMap(api,ui){
   pointers.delete(e.pointerId);if(!pointers.size)drag=null
  }
  map.onpointerup=map.onpointercancel=stop;
- for(let name of cats){let b=document.createElement('button');b.textContent=name;b.onclick=()=>{category=name;$('search').value='';if(sel?.type==='校巴'||name==='校巴'){sel=null;$('choice').hidden=true}list();redraw()};$('types').append(b)}
+ for(let name of cats){let b=document.createElement('button');b.textContent=name;b.onclick=()=>{category=name;$('search').value='';if(sel){sel=null;$('choice').hidden=true}list();redraw()};$('types').append(b)}
  $('search').oninput=list;$('search').onkeydown=e=>{if(e.key==='Enter'&&currentEntries[0]){e.preventDefault();choose(currentEntries[0],true);$('search').blur()}};
  $('plus').onclick=()=>adjust(1.65);$('minus').onclick=()=>adjust(1/1.65);$('me').onclick=atPlayer;$('whole').onclick=recenter;
  $('closeMap').onclick=close;$('visitHere').onclick=()=>visit();
@@ -257,7 +235,6 @@ export function campusMap(api,ui){
  $('cancelRoute').onclick=()=>{routes.cancel();routeUI.hidden=true};
  addEventListener('resize',()=>{redraw();paint(mini,true)});
  function current(){
-  if(p.bus)return p.bus.line+' 路 · '+(p.bus.line===1?'顺时针':'逆时针')+'环线';
   let q=api.camera.position,x=q.x,z=q.z;
   let room=D.classAt?.(x,q.y,z);if(room)return room.tag;
   let fam=D.g.buildings.find(d=>d.zone==='campus'&&d.name&&Math.abs(d.c[0]-x)<192&&Math.abs(d.c[1]-z)<192&&inside(x,z,d.rings[0]));

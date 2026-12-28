@@ -2,7 +2,6 @@ import {terraceGrounds} from './terrace.js';
 import * as T from 'three';
 import {PI,p3,at,distance,yaw,positive,edgeLoop,seedRand} from '../center/kit.js';
 import {frame} from '../gym/frame.js';
-import {car} from '../hui/fleet.js';
 import {guide,stations} from './line.js';
 import {handrail} from './arcade.js';
 import {rampBridge} from './school.js';
@@ -75,7 +74,6 @@ function podium(city,f,side){
   for(let i=0;i<41;i++){
    const x=-610.91+i*7.181;
    if(x>-538&&x<-491||rd()<.285)continue;
-   car(f,x,90.189,PI*.5+(rd()-.5)*.031,h+.045,i);
   }
   // A pair of recessed lift/stair cores makes the lower grade readable
   // from the campus and from trains on the viaduct.

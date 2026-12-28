@@ -8,7 +8,6 @@ import {floorReflection} from './marble.js';
 import {decorateStation} from './stationFittings.js';
 import {galleryVisibility} from './gallery.js';
 import {southern,southKeys} from './south.js';
-import {addFleet} from '../hui/fleet.js';
 import {townLight} from './townLight.js';
 import {tanglangTown,townKeys,townFrame,levels,connections as mallLinks} from './town.js';
 import {conveyors} from './escalator.js';
@@ -50,7 +49,7 @@ export function buildTanglang(args){
  metroMaterials(k);viaduct(k);terminals(k);connections(k);
  const metro=transit(k);platforms(k,metro);decorateStation(k);illumination(k,args.data);
  const city=new Skyline(k,args.features);
- const folio=bookPlan(city);marketMaterials(k);towers(city);hub(city,folio);boulevard(city);tanglangTown(city);playArch(city,townFrame(k),levels[0]);const autoDoors=[...autoGates(city,townFrame(k),mallLinks,levels[0])];southern(city);const office=innovationPark(city,autoDoors,args.data);changyuan(city);outerStreet(city);const book=bookBuild(city,folio,autoDoors,args.data);addFleet(k);const mirror=townLight(townFrame(k),args.data,args.assets);const railMirror=railGlass(k,args.assets);const floor=args.data?.['tanglang-light.bin']?floorReflection(townFrame(k)):null;city.finalize();galleryVisibility(townFrame(k));const belts=conveyors(k);lod(k);
+ const folio=bookPlan(city);marketMaterials(k);towers(city);hub(city,folio);boulevard(city);tanglangTown(city);playArch(city,townFrame(k),levels[0]);const autoDoors=[...autoGates(city,townFrame(k),mallLinks,levels[0])];southern(city);const office=innovationPark(city,autoDoors,args.data);changyuan(city);outerStreet(city);const book=bookBuild(city,folio,autoDoors,args.data);const mirror=townLight(townFrame(k),args.data,args.assets);const railMirror=railGlass(k,args.assets);const floor=args.data?.['tanglang-light.bin']?floorReflection(townFrame(k)):null;city.finalize();galleryVisibility(townFrame(k));const belts=conveyors(k);lod(k);
  const outside=interiorQuery(k,office);const cullInterior=(x,y,z)=>book?.locate?.(x,y,z)||outside(x,y,z);
  const atlas=k.atlas.lookup.size,stage=k.finish();
  // Keep these frames in the same order as the six irradiance volumes.

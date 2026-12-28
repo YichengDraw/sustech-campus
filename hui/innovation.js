@@ -3,13 +3,12 @@ import {clippedRow} from '../src/pruned.js';
 import apron from './approach.json';
 import {PI,clamp,seedRand} from '../center/kit.js';
 import {frame,texture} from '../gym/frame.js';
-import {parking,staticCycle} from '../lakeside/parking.js';
+import {parking} from '../lakeside/parking.js';
 import {tuft} from '../lakeside/planting.js';
 import {pave,blendPaving,lamp,road,paving,bed,ballplant,topiary,tree,stripe,mark,yellow,stalls,vending,arrow,drain} from './street.js';
 import {sheet} from './finishes.js';
-import {moped,bins} from './service.js';
+import {bins} from './service.js';
 import {route} from './body.js';
-import {car} from './fleet.js';
 
 const pale=0xbebcb1,green=0x6c994e,grey=0x8d9694;
 const span=[-38.53,-34.04,-28.85,-23.41],heights=[49.2,48.57,48.40,47.70];
@@ -207,8 +206,6 @@ function sideFront(f){
   hydrantStand(f,c+.395,z+.089,yAt(c+.395,z+.089)+.032);
  }
  else{
-  moped(f,c-.409,d+3.661,PI*.554,yAt(c-.409,d+3.661)+.033,373);
-  k.parked.at(-1).color=0xdde2e4;
   // The blue parking marker on the planting island (329, 388).
   const x=entry-4.915,z=d+3.89,B=yAt(x,z)+.025;
   const sign=frame(k,f.p(x,z),f.a-.096);
@@ -249,7 +246,6 @@ function southernPassage(f){
    bed(f,l,r,z1+.69,y,1.302,{h:.658,c:0x719142,buds:true});
    for(let i=0;i<Math.floor((r-l)/5);i++)tree(f,l+1.831+i*5.281,z1+.681,y+.056,10.166+i%2,4,.748);
   }
-  for(let [i,x] of [-17.527,-10.684,-2.21,4.591].entries())car(f,x,z1+2.612,PI*.5+(i%2)*PI,y,i+219);
   parking(f,9.926,z1+2.516,0,399,6,y);
   bins(f,-6.726,z0-.425,y,PI);
   drain(f,-4.907,-16.373,y);
@@ -268,7 +264,6 @@ function southernPassage(f){
    const x=2.412+2.62*i
    stripe(f,x,-10.796,x,-15.432,y,.091,mark)
    stripe(f,x-(i?.342:0),-15.432,x+(i<6?.342:0),-15.432,y,.091,mark)
-   if(i<6&&i!==4)car(f,x+1.309+.083*Math.cos(i*6.79),-13.122+.057*Math.sin(i*2.321),i%4===1?-.019:PI+.047*Math.sin(i+1),y,i+232,{body:i===0?'suv':'sedan',finish:paint[i]})
   }
   lamp(f,1.209,-11.788,y+.051,.945,0xbac1bf);
   tree(f,20.619,-11.361,y+.055,5.9,1,1.017,true);
@@ -295,7 +290,6 @@ function northernPassage(f) {
  for(let z of [up+.109,dn-.109])stripe(f,-w+.114,z,w-.066,z,y,.135);
  for(let x of [-w*.59,w*.58])arrow(f,x,mid,y,1,.903);
  if(west){
-  for(let [i,x] of [-20.919,-14.413,-6.505,14.415,20.812].entries())car(f,x,dn+1.245,PI*(.499+i%2),y,i+411);
   bed(f,-2.786,9.03,dn+1.858,y,1.918,{h:.279,c:0x71993b,buds:false});
   for(let x of [-18.668,-10.81,-4.326,1.39,7.694,16.967,22.981])tree(f,x,z0-.834,y+.025,7.426,2,.886,true);
   for(let [l,r] of [[-24.839,-13.031],[-10.913,-6.421],[-4.703,13.294]])bed(f,l,r,z1+.883,y,1.286,{h:.662,c:0x659247});
@@ -379,7 +373,6 @@ function median(f) {
     const xc=(x+X)*.5+(west8&&i===2?.153:0);
     const [,slope]=parts(xc),a=t*.5*PI+(i%4===3?PI:0);
     const finish=west8?(i===7?0x9c2332:i===2?0x20232b:i>=5?0xe2e2df:0):east5&&i===2?0xcfd2d4:0;
-    car(f,xc,v+.041*Math.sin(v),west8&&i===7?.5*PI:a,y(xc),Math.round(v*81)+t,{dx:slope,compact:true,...(finish?{body:'sedan',finish}:{})});
    }
   }
   if(t<0){
@@ -447,9 +440,7 @@ function east(f){
    }else curbTree(q,z,-4.148,y,1,6.124,n===1?-1:1);
   }
  }
- for(const [i,z] of [-75.824,-57.927,-38.665,-29.725,-21.303,-10.416,-3.698,3.325].entries())car(f,33.687,z,i%3?0:PI,y,i+144);
  for(let z of [-80.824,-65.547,-49.662,-41.758,-15.922,7.216])curbTree(q,z,-10.327,y,1,6.6,-1);
- for(let i=0;i<14;i++)if(i!==8)moped(q,-10.631+i*1.006,-2.111,PI*(i%3===1?.797:1.136),y,1307+i);
  parking(q,6.938,-1.741,PI,482,6,y);
  stripe(f,24.107,-11.244,27.506,-11.244,y,.105,mark);
  stripe(f,27.506,-11.244,27.506,3.222,y,.105,mark);
@@ -498,7 +489,6 @@ function west(f,westBlock){
    bed(q,x-span*.473,x+span*.473,-4.321,y+.085,2.961,{h:.722,c:0x649447});
    for(let t of [-1,1])tree(q,x+t*span*.199,-3.913,y+.162,7.916,1,.93,true);
    for(let i=0;i<3;i++)ballplant(q,x+(i-1)*2.15,-3.148,y+.149,.553,0x683a4d);
-   car(q,x,-1.119,PI*.5+Math.round(z)*PI,y,Math.round(11+z)+s*57);
    for(let v of [x-2.937,x+2.937])stripe(q,v,-.087,v,-2.215,y,.097,mark);
   }
   for(const t of [-1,1])stripe(q,z+t*1.563,-.102,z-t*1.563,-2.163,y,.141);
@@ -635,11 +625,6 @@ function southEdge(f){
     for(const [v,V]of [[hedgeDepth,shoulder],[shoulder,d-.247]])
      strip(step-.081,step+.081,v,V,(u,v)=>ramp(u,v)+.013,0xad7864,'pavers');
    }
-   if(i===2||i===5||i%7===6)continue;
-   const bay=frame(k,f.p(u,verge(u)+d-1.043-.057*rand()),f.a+(i%3===0?PI:0)+rand()*.332-.179);
-   const b=y(u);
-   staticCycle(bay,b,i+Math.ceil(101-x));
-   k.solidBox(bay.p(0,0),b+.434,.401,.869,1.631,bay.a);
   }
  }
  for(let [x,X]of [[-88.647,-54.112],[-44.188,-34.198],[-28.246,-7.617],[2.63,15.79],[23.468,40.24]])lawn(x,X);

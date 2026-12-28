@@ -12,21 +12,6 @@ import {windowBay,condenser} from './exterior.js';
 
 const concrete=0xbdbcb2,green=0x719044,glaze=0x67808a,dark=0x364340;
 const seats=[0x1d2425,0x99372d,0x223746,0x8a4240,0x343939,0x394947,0x242d2c,0x596a6e,0x9a8687];
-export function moped(q,x,z,a,b,id,wire=false){
- const {k}=q,rnd=seedRand(id*331+119);
- const origin=q.p(x,z),r=q.a+a+(rnd()-.5)*.198,scale=.928+rnd()*.129;
- const color=seats[~~(rnd()*seats.length)];
- (k.parked??=[]).push({x:origin[0],y:b,z:origin[1],type:'moped',a:r,color,scale});
- k.solidBox(origin,b+.381,.372,.763,1.446*scale,r);
- const f=frame(k,origin,r);
- k.solidBox(f.p(0,-.328),b+.889,.617,.218,.203,r);
- k.shadow(origin,b,1.156,2.088,r);
- if(wire){
-  const v=q.pt(x-.195,b+1.03,.116),t=f.pt(-.104,b+.487,.139);
-  const p=s=>[v[0]+(t[0]-v[0])*s-.083*Math.sin(PI*s),v[1]+(t[1]-v[1])*s-.399*Math.sin(s*PI),v[2]+(t[2]-v[2])*s];
-  for(let j=0;j<6;j++)k.rod(p(j/6),p((j+1)/6),.006,0x242927,'rubber');
- }
-}
 function charge(q,b,l,r,count,seed){
  const {k}=q;
  k.zone='charging';
@@ -52,25 +37,11 @@ function charge(q,b,l,r,count,seed){
  for(let j=0;j<3;j++)q.ctr(mid-.048+j*.059,b+1.249,.21,.033,.035,.018,0xb9c8c2,'trim');
  q.sign(mid-.193,.208,mid+.198,.208,b+1.363,.066,'充电服务','#f4f5ec');
  const step=span/count;
- const rand=seedRand(seed*1842+318);
  for(let i=0;i<count;i++){
   const x=l+step*(i+.514);
   q.ctr(x-.189,b+1.062,.142,.175,.116,.034,0xc5cdcb,'trim');
   for(let j of [-1,1])q.ctr(x-.189+j*.031,b+1.056,.161,.015,.034,.009,0x383d3c,'trim');
   q.ctr(x-.197,b+1.099,.157,.016,.014,.017,0x9fd278,'line');
-  if(i%10===3||rand()<.07)continue;
-  const back=rand()>.189;
-  const z=.949+rand()*.373,turn=(back?0:PI)+(rand()-.5)*.36;
-  moped(q,x,z,turn,b+.019,seed+i,back&&i%2===0);
-  if(i%5!==1){
-   const o=k.parked.at(-1),d=frame(k,[o.x,o.z],o.a),h=b+.764*o.scale,p=rand()>.5?1:-1
-   const tint=[0xeee9dc,0x333339,0x215387,0xb64536,0x1c2327,0xe9efe8][(i+seed)%6];
-   const u=.027*p,v=.138+.185*rand();
-   k.primitive('smooth',d.p(u,v),h+.132,.247,.247,.284,tint,'trim',d.a)
-   k.primitive('smooth',d.p(u,v-.094),h+.113,.224,.14,.114,0x344046,'trim',d.a)
-   k.cyl(d.p(u,v),h+.071,.121,.017,0x22252a,'rubber')
-   d.beam(u+.116*p,h+.08,v-.011,u+.151*p,h-.143,v-.098,.008,0x1b1918,'rubber')
-  }
  }
 }
 function sapling(q,x,z,y,h){
@@ -304,9 +275,7 @@ function back(f){
  pave(f,-w,d,w-.262,d+1.15,y+.014,'slabs',0xd2ccc3,{u:.481});
  parking(f,-7.984,d+.956,0,61,8,y+.026);
  k.zone='charging';
- for(let i=0;i<6;i++)moped(f,8.651+i*.834,d+1.055,i===3?PI:0,y+.032,378+i);
  returnCounter(f,y);
- moped(f,4.933,d+.966,-.137,y+.027,802);
  f.ctr(7.575,y+.231,d+.477,.941,.068,.486,0xa0774a,'wood',0,false,true);
  for(let j of [-1,1])f.ctr(7.575+j*.359,y+.131,d+.477,.048,.232,.394,0x454c48,'trim',0,false,true);
  k.seat(f.p(7.57,d+.517),y,-f.a+PI,'教工餐厅门外',.28);
