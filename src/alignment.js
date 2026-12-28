@@ -16,7 +16,7 @@ function nearest(location){
 function construct(){
  const root=document.createElement('section')
  root.id='surveyPair';root.role='dialog';root.tabIndex=-1
- root.setAttribute('aria-label','实景与校园重建对照')
+ root.setAttribute('aria-label','实景与三维校园对照')
  root.innerHTML=`<canvas class="pairedHistory" aria-hidden="true"></canvas>
  <div class="surveyTouch"></div>
  <button class="surveyWipe" role="slider" aria-label="拖动分隔线" aria-valuemin="0" aria-valuemax="100"><i>
@@ -28,11 +28,11 @@ function construct(){
   <button class="surveyEnter" title="到镜头所在位置继续漫游">到这里 ↗</button>
  </div>
  <div class="surveyReal"><a target="_blank" rel="noreferrer noopener"></a></div>
- <div class="surveyVirtual">校园重建</div>
+ <div class="surveyVirtual">三维校园</div>
  <div class="surveyNote" role="status"></div>
  <div class="surveyFoot">
   <div class="surveyRow">
-   <button class="surveyPhoto">实拍</button><button class="surveyBoth">对照</button><button class="surveyDigital">重建</button>
+   <button class="surveyPhoto">实拍</button><button class="surveyBoth">对照</button><button class="surveyDigital">三维</button>
    <b></b><button class="surveyReset">回正</button>
    <button class="surveyClock">傍晚</button><button class="surveyHelp" aria-label="对照说明">?</button>
   </div>
@@ -41,9 +41,8 @@ function construct(){
  <div class="surveyInfo" hidden>
   <button class="surveyDismiss" aria-label="关闭说明">×</button>
   <strong>在同一个机位看校园</strong>
-  <p>左边是南科手册提供的历史街景，点击日期可访问原站。右边是按公开资料重建的三维校园。两个镜头一起转，拖动中间的圆钮改变分界。</p>
-  <p>根据照片中的墙角、柱距和地面估算拍摄位置。影像拼接、镜头高度和建筑尺寸都会带来偏差。建筑、树木和商铺也会随年份变化。</p>
-  <p>按左右方向键环视，上下键抬头或低头。按 [ 或 ] 换地点，空格在实拍和重建之间切换，Esc 返回。触屏可用双指缩放。</p>
+  <p>左边看南科手册的历史街景，右边看三维校园。拖动圆钮调整分界，点击日期查看原图。</p>
+  <p>按左右方向键环视，上下键抬头或低头。按 [ 或 ] 换地点，空格在实拍和三维之间切换，Esc 返回。触屏可用双指缩放。</p>
   <small></small>
  </div>`
  return root
@@ -93,7 +92,7 @@ export function alignment(api,onClose){
   if(baseEV!=null)api.post.settings.exposureV.value=baseEV*Math.pow(2,id===0?(view.exposure??0):0)
   const hour=[view.hour||11.38,17.73,19.42][mixer]
   airSettings({day:view.day??(photo.key<0?163:112),hour,weather:mixer?0:(view.weather??0),wind:2,bearing:236})
-  get('.surveyVirtual').textContent='重建　'+String(Math.floor(hour)).padStart(2,'0')+':'+String(Math.round(hour%1*60)).padStart(2,'0')
+  get('.surveyVirtual').textContent='三维　'+String(Math.floor(hour)).padStart(2,'0')+':'+String(Math.round(hour%1*60)).padStart(2,'0')
   get('.surveyClock').textContent=['傍晚','夜景','白天'][id]
   ask()
  }

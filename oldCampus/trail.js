@@ -188,8 +188,8 @@ export function heritage(siteRoot){
   }else pedestal(S,F,site,mats);
   atFeet(S,border,site,mats);
   const rabbits=site.id==='banyan',look=rabbits?F.at(-.212,.54,.485):F.at(0,.079,foot+(site.pair?.283:.374)),[sx,sz]=rabbits?F.xy(-.46,4.53):site.id==='east'?F.xy(.553,2.134):F.xy(site.pair?-.137:-.207,site.pair?3.18:site.id==='police'||site.id==='palms'?1.814:2.534);
-  const source=site.source==='约址'?'依据旧照与地图推测碑位。':'';
-  S.spawn(labelFor(site),[sx,S.H(sx,sz)+1.65,sz],look,source+site.note,'风景');
+
+  S.spawn(labelFor(site),[sx,S.H(sx,sz)+1.65,sz],look,site.note,'风景');
   S.interact.push({pos:look,reach:rabbits?5.17:3.667,label:'读碑 · '+hills[site.hill],action:()=>site.note});
  }
 }

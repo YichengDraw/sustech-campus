@@ -317,7 +317,7 @@ function shelter(k,b,art,doors,far,movables){
     for(let q of [x+3.111,u-3.144])for(let z of [6.826,10.167])study(k,q,top,z,3,{style:2,details:z>=8,label:'公寓自习位'});
     movables.book(k,7.431,top+.762,6.511,-.124,'科学史','#5e6363','公寓阅读');
     movables.tumbler(k,11.363,top+.762,7.291,0xd3a478);
-    k.spawn('医学院 · 公寓自习室',[9.531,top+1.65,5.596],[8.377,top+1.384,12.982],'西侧公寓架空层。自习室和活动室依据宿舍组团公共空间功能估建，寝室保留外观。','自习室')
+    k.spawn('医学院 · 公寓自习室',[9.531,top+1.65,5.596],[8.377,top+1.384,12.982],'西侧公寓架空层。可以走进自习室和活动室。','自习室')
  }else{
     for(let q of [x+2.992,u-2.992]){
        table(k,q,top,9.297,2.322,1.157,{height:.497,col:0xc3a37b});

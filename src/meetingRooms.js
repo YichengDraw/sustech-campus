@@ -352,6 +352,6 @@ export function boardroom(k,f,{id,a,h,origin,width:W,length:L,ceiling:ceiling}){
   for(let z of [-1,0,1])f.foliage(P(0,mid+z*2.03),h,.779)
  }
 
- k.spot(id+'会议室',P(0,L-(high?.882:.613)),h+.014,P(0,.372),h+(high?.766:.861),{aliases:['行政楼'+id,'行政楼'+id+'会议室',String(id),'会议室'+id],desc:high?'挑高空间、木饰面、长会议桌与升降帘。可以试用投影，拿起桌上的瓷杯。':'围合式会议桌，中央放置绿植。根据公开会务照片布置，房间位置按平面图推定。'})
+ k.spot(id+'会议室',P(0,L-(high?.882:.613)),h+.014,P(0,.372),h+(high?.766:.861),{aliases:['行政楼'+id,'行政楼'+id+'会议室',String(id),'会议室'+id],desc:high?'挑高空间、木饰面、长会议桌与升降帘。可以试用投影，拿起桌上的瓷杯。':'围合式会议桌，中央放置绿植。'})
 }
 

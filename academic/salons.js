@@ -105,7 +105,7 @@ function salon(k,art,items){
  items.book(k,12.676,y+.767,2.355,-PI*.492,'建筑与城市','#804335','阅览室');
  items.tumbler(k,16.521,y+.768,3.338,0x8d8577);
  k.spawn('人文社科 · 阅览室',[10.039,G+1.65,5.165],[17.652,G+1.335,2.684],
-   '依据首层图中的阅览桌和书架估建。沿书架走到底可回到一层主走廊。','室内')
+   '沿书架走到底可回到一层主走廊。','室内')
 }
 import {eastGallery} from '../pottery/gallery.js';
 function wingMeeting(k,art,items){
@@ -143,7 +143,7 @@ function wingMeeting(k,art,items){
  }
  items.book(k,bays[w?1:0]+.647,y+.768,z+.638,-.117,w?'社科随笔':'专题研读',w?'#805449':'#3d6c69','研讨室');
  if(w)k.spawn('人文社科西翼 · 研讨室',[10.671,y+1.65,-13.269],[5.612,y+1.266,-17.292],
-  '低层前翼研讨室按建筑师一层平面布置。桌椅、木饰面和讲义为估建。','室内')
+  '一层研讨室。桌上摆着讲义。','室内')
 }
 function retreat(k){
  const t=k.t,c=t===center,w=t===west,y=F(t,3);

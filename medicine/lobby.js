@@ -136,7 +136,7 @@ function frontGroup(k,art,movables,device){
  movables.book(k,-1.727,y+1.211,41.373,.142,'医学院导览','#2c666e','南方科技大学医学院');
  movables.tumbler(k,2.48,y+1.211,41.399,0xa7815c);
  localLight(k,0,y+3.731,43.267,11.711,21.661,0xffe9c9,true).baked=true;
- k.spawn('医学院 · 南门大厅',[.432,y+1.65,49.913],[.07,y+1.563,39.697],'沿右侧通道到图书馆，左侧通往西南楼。触屏可切换楼层示意，服务台和家具位置为推测。','门厅')
+ k.spawn('医学院 · 南门大厅',[.432,y+1.65,49.913],[.07,y+1.563,39.697],'沿右侧通道到图书馆，左侧通往西南楼。点触屏切换楼层。','门厅')
 }
 function hall(k,art,device,y){
  const lower=y<1;

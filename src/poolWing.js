@@ -124,7 +124,7 @@ export function poolWing(c){
  for(let i=0;i<4;i++)for(let u of [5.944,12.778])f.seat(Q(u+i*.641,4.02),plinth,fran.a,'study','候诊椅',0x3e7e79);
  f.foliage(Q(.96,9.047),plinth,1.345);f.foliage(Q(17.954,8.918),plinth,1.145);
  panel('社康中心','COMMUNITY HEALTH SERVICE',Q(8.195,-.346),4.254,6.149,.993,fran.a+PI,{bg:'#246961',pixels:768});
- spot('社康中心前厅',Q(2.663,4.199),plinth+.014,Q(10.177,6.274),1.562,{kind:'生活',desc:'按路边标识定位的公共接待区，陈设为估建。'});
+ spot('社康中心前厅',Q(2.663,4.199),plinth+.014,Q(10.177,6.274),1.562,{kind:'生活',desc:'从路边入口走进接待区。'});
  for(let i=0;i<10;i++){
    let w=1.04+r()*.246,[x,z]=fran.at(19.737+i*1.736,-.741);
    D.extraTrees.push([x,z,5,w,1.413,H(x,z),false])

@@ -213,7 +213,7 @@ function furnishing(k,art,movables){
    k.box('honey',x,top-.264,10.52+depth*.5,.156,.465,depth,0xdab98b)
  }
  for(let x of [8.433,17.676,27.129])localLight(k,x,top-2.99,16.221,11.034,31.74,0xffebd0,x===17.676).baked=true;
- k.spawn('医学院 · 食堂',[14.773,y+1.65,24.724],[19.134,y+2.381,10.432],'食堂轮廓和高度来自相邻地块的公开图纸。餐位、窗口和示例菜品按用途估建，瓷碗、餐盘和水杯可以拿起。','餐厅')
+ k.spawn('医学院 · 食堂',[14.773,y+1.65,24.724],[19.134,y+2.381,10.432],'走近餐桌，可以拿起瓷碗、餐盘和水杯。','餐厅')
 }
 export function canteen(K,art,doors,movables){
  art.standard('bowl','瓷餐具',.223,.096,false,{side:K.T.DoubleSide});

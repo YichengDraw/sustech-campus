@@ -1,7 +1,5 @@
 # 四号桥试车
 
-双击 **../docs/bridge.html**，用支持 WebGL 2 的浏览器打开。网页把模型、材质、声音程序和渲染库放在同一个文件里，可以离线玩。帮助里的“到校园看原桥”链接需要配套的校园漫游页面。
-
 ## 先跑一圈
 
 点右下角 **巡航**，车会从南端出发，在两端平台自动掉头。按方向键或踩踏板就能接管。手机可以左手转向，右手控制前进、刹车和倒车。
@@ -22,31 +20,4 @@
 | 开关声音 | M，初始静音 |
 | 隐藏界面、打开帮助 | H、问号按钮 |
 
-## 模型和试验范围
-
-桥体按校园漫游中四号桥的参数重建，参考了 2021 年 6 月校园全景的西岸视角。主跨长 66.60 米，桥宽 20.90 米。试车版展平了车道，两头各加 22.50 米的掉头平台。车辆、海湾和远山是为这次试车设计的场景。
-
-网页和同套原生地图使用相同的桥体生成程序。网页内嵌 23,659 个顶点、17,482 个三角面和 60 个碰撞盒。车辆采用平面转向模型，以后轴中心计算行驶弧线。两只前轮各自转向，四轮分别按走过的距离滚动。撞击按车身和后视镜的平面范围计算，适合试转弯和检查路面边界。原生客户端的车辆悬架、侧滑和碰撞反应由各自的游戏引擎决定。
-
-## 修改与重建
-
-运行成品只需 HTML。修改源代码时，准备 Python 3、Node.js 和 npm，在含有 `package.json` 的目录执行以下命令。Windows 若用 `python` 启动 Python，请先在 PowerShell 执行 `$env:PYTHON="python"`。
-
-```sh
-npm install
-npm test
-npm run build
-```
-
-- `source/bridge.py` 的 `build()` 生成桥体与碰撞盒。`source/pack.py` 输出内嵌数据。
-- `source/vehicle.mjs` 和 `source/check.mjs` 分别负责驾驶模型与数值检查。直接执行 `node source/check.mjs` 即可检查几何、连续掉头、两分钟巡航和 32 个方向的碰撞倒车。
-- `source/coach.mjs`、`wheels.mjs`、`dashboard.mjs` 和 `parts.mjs` 生成车体、车轮和驾驶室。
-- `source/structure.mjs`、`coast.mjs`、`view.mjs` 和 `noise.mjs` 处理桥面、环境、镜头和车辆声音。
-- `source/main.mjs` 和 `source/shell.html` 连接画面和操作。`rebuild.mjs` 把所有运行依赖打入 `../docs/bridge.html`。
-
-## 来源与许可
-
-Three.js 0.188.0 及其附属模块采用 MIT 许可，原文保存在 `LICENSE-three.txt` 和 HTML 注释中。构建工具 esbuild 0.28.2 采用 MIT 许可，原文见 `LICENSE-esbuild.txt`。
-
-车体、天空、水面、山景和车辆声音由本项目代码直接生成。上述第三方许可分别适用于对应依赖。原创程序代码采用仓库根目录的 MIT 许可。
-
+[在线试车](https://yichengdraw.github.io/sustech-campus/bridge.html) · [Three.js](LICENSE-three.txt) · [esbuild](LICENSE-esbuild.txt)

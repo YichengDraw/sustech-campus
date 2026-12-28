@@ -140,7 +140,7 @@ function lectureHall(K,art,doors,ctrl,movables){
     for(let j=0;j<4;j++)grille(k,back,w-4.83+j*3.212,y+3.338,.182,2.072,.286);
     localLight(k,.043,y+4.038,2.807,9.053,28.462,0xffebcc).baked=true;
     localLight(k,-.037,y+4.183,12.852,10.148,29.55,0xffefdf).baked=true;
-    k.spawn('医学院 · 阶梯教室',[.049,y+1.65+1.224,17.648],[-.424,y+1.899,.521],'教学楼北翼。教室按设计图中的阶梯房间估建，讲台右边可切换示意课件。','教室')
+    k.spawn('医学院 · 阶梯教室',[.049,y+1.65+1.224,17.648],[-.424,y+1.899,.521],'教学楼北翼。走到讲台右边可以切换课件。','教室')
  },2.863)
 }
 function workshop(K,art,doors,ctrl,movables){

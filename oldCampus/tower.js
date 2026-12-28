@@ -96,7 +96,7 @@ export function tower(S){
  box(low,F,'white',0,0,5.18,2*A,2*B,10.36,0xb8ac96,false,true);
  box(low,F,'tint',0,0,10.08,2*A+.03,2*B+.03,.78,0x6d5040,false,true);
  stairwell(S);rooftop(S);
- spawn('避世楼 · 木梯',F.at(0,1.168,deck+1.65),F.at(-.921,-.214,1.232),'楼梯和楼板依照窄窗高度推测。靠左上行，在半层平台转身。','室内');
+ spawn('避世楼 · 木梯',F.at(0,1.168,deck+1.65),F.at(-.921,-.214,1.232),'靠左上行，在半层平台转身。','室内');
  spawn('避世楼 · 屋背岭',F.at(.61,1.166,step*4+deck+1.65),F.at(-4.897,10.908,step*4-.987),'楼下是智华西庭，转身可见屋顶树和屋背岭。','风景');
 }
 function stairwell(S){

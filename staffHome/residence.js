@@ -140,5 +140,5 @@ function foyer(root,f,id){
  // Face the tower from its corresponding garden landing.
  const landing={'2':[10.955,.984],'3':[11.007,.984],'4':[11.596,1.076]}[id]
  const [distance,height]=landing||[approach,.156]
- g.spot(f.name,[0,distance,height+1.65],[0,3.25,landing?2.16:2.333],'穿过架空花园，在门口按 E 进入门厅。住宅复原至公共区域。')
+ g.spot(f.name,[0,distance,height+1.65],[0,3.25,landing?2.16:2.333],'穿过架空花园，在门口按 E 进入门厅。')
 }

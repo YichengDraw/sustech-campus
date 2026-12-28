@@ -227,6 +227,6 @@ export function northForum(k,art,doors,P){
     seats=forumFurniture(k,P)
  });
  k.spawn('工学院北楼 1019 报告厅',[4.86,Y+1.679,13.147],[4.573,Y+1.667,25.961],
-    '向讲台走近可切换流线演示，门边面板可调灯。窗帘、投影和桌椅参考校方现场照片，开间与排布为估计。','室内');
+    '向讲台走近可切换流线演示，门边面板可调灯。','室内');
  return {seats,scope,stageMesh}
 }

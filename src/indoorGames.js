@@ -73,7 +73,7 @@ export function gymGames(ctx){
   box('tint',P(u,61.47),1.941,.511,.431,.496,0xc2b2a3,a,true,inside);
   for(let s of [-1,1])box('tint',P(u+.68*s,61.47),.063,.445,.069,.431,0x413e37,a,false,trim)
  }
- spot('匹克球馆',P(-32.707,34.902),plinth+.029,P(-19.647,59.181),2.163,{kind:'运动',desc:'四片场地。红墙、吊灯和蓝色面层参考医学院比赛照片，场地排布按建筑轮廓估算。'});
+ spot('匹克球馆',P(-32.707,34.902),plinth+.029,P(-19.647,59.181),2.163,{kind:'运动',desc:'红墙和吊灯下有四片蓝色球场。'});
  spot('球馆边线',P(-18.159,8.718),plinth+.026,P(6.48,-4.586),2.935,{kind:'运动'});
  // A short court fits under the pool-side gallery at the end of the building.
  const practice2=loc(9.882,-101.846,plinth,a,'风雨操场 · 羽毛球区',22.217,14);

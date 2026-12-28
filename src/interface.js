@@ -37,7 +37,7 @@ const icons={
 export const icon=(name,w=19)=>'<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg>';
 const button=(id,ic,title,text='',cls='iconBtn')=>'<button id="'+id+'" class="'+cls+'" type="button" title="'+title+'" aria-label="'+title+'">'+(ic?icon(ic):'')+text+'</button>';
 const keys=[
- ['W A S D','前后左右移动'],['拖动 / 方向键','环视四周'],['Shift / X','加速或慢行'],['空格','跳跃，骑行时刹车'],['E','开门、落座、取球或投篮'],['B','骑车或下车，骑行时 E 响铃'],['F','飞行或落地'],['空格 / C','飞行时上升或下降'],['V','附近的校园实景'],['Shift + V','实拍与重建同机位对照'],['M','打开或收起地图'],['J','校园导览　[ ] 换站'],['滚轮','调整镜头远近'],['双击画面','锁定鼠标，Esc 释放'],['H','隐藏或显示界面'],['P','快速保存画面'],['Shift + P','打开相机和电影机位'],['1 – 4','清晨、午后、黄昏、夜晚'],['?','查看操作说明']
+ ['W A S D','前后左右移动'],['拖动 / 方向键','环视四周'],['Shift / X','加速或慢行'],['空格','跳跃，骑行时刹车'],['E','开门、落座、取球或投篮'],['B','骑车或下车，骑行时 E 响铃'],['F','飞行或落地'],['空格 / C','飞行时上升或下降'],['V','附近的校园实景'],['Shift + V','实拍与三维同机位对照'],['M','打开或收起地图'],['J','校园导览　[ ] 换站'],['滚轮','调整镜头远近'],['双击画面','锁定鼠标，Esc 释放'],['H','隐藏或显示界面'],['P','快速保存画面'],['Shift + P','打开相机和电影机位'],['1 – 4','清晨、午后、黄昏、夜晚'],['?','查看操作说明']
 ];
 const row=(k,v)=>'<div class="keyrow"><span>'+v+'</span><kbd>'+k+'</kbd></div>';
 function render(){
@@ -68,7 +68,7 @@ function setting(){
  '<label class="rangeTitle">视野 <b id="fovHint"></b></label><input class="range" type="range" min="40" max="95" id="fov" step="1">'+
  buttonSwitch('soundOn','校园环境声')+buttonSwitch('keepGuide','显示按键提示')+buttonSwitch('framerate','显示运行帧率')+
  '<div class="barButtons">'+button('fullScreen','full','全屏','全屏','wordBtn')+button('cleanView','hide','隐藏界面 H','隐藏界面','wordBtn')+'</div>'+
- '<button id="openWalks">校园导览　<kbd>J</kbd></button><button id="openPair">实拍对照　<kbd>Shift + V</kbd></button><button id="about">模型范围和资料来源</button></div>'
+ '<button id="openWalks">校园导览　<kbd>J</kbd></button><button id="openPair">实拍对照　<kbd>Shift + V</kbd></button><button id="about">资料来源</button></div>'
 }
 function climateOptions(){
  const strip=(id,label,max,unit='',min=0,step=1)=>'<label class="rangeTitle" for="'+id+'"><span>'+label+'</span><output id="'+id+'Value"></output></label><input class="range" aria-label="'+label+'" type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'">';
@@ -86,11 +86,10 @@ function controls(){
  '<p class="fine">地图里选「校巴」可以去站台。按 E 乘车或下车，空格换座，G 直达下一站。<br>在球场靠近篮球按 E 拿球。对准篮筐按 E 定点投篮，或按住鼠标左键蓄力，松开自由投掷。用 G 放下。<br>触屏用左下摇杆移动，在右侧滑动环视，靠近可操作物体会出现按钮。</p>'
 }
 function about(){
- return popHead('九山一水')+'<div class="aboutText"><p>深圳 · 南方科技大学</p><p>根据公开地理数据、校园实景、建筑图纸和校方照片制作的独立漫游作品。重点建筑的公共空间可以走入。受资料覆盖限制，部分楼体、内部陈设、标高和植被为估建。步行路线仅用于场景内探索。</p>'+
- '<p>三维校园可离线使用。打开「实景」会连接校园镜像站和图书馆等影像来源，浏览 2021 及 2022 年拍摄的历史照片。</p>'+
- '<p>地图数据 © <a href="https://www.openstreetmap.org/copyright" rel="noreferrer" target="_blank">OpenStreetMap contributors</a>，依 ODbL 许可使用。地形参考 Copernicus DEM GLO-30。天空及部分材质来自 <a href="https://polyhaven.com/" rel="noreferrer" target="_blank">Poly Haven</a>，CC0。校名与标识仅用于场地复原。</p><p>Three.js · Rapier · WebGL 2</p><details class="sources"><summary>数据来源与第三方许可</summary><pre>'+notices.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')+'</pre></details></div>'
+ return popHead('资料来源')+'<div class="aboutText"><p>校园实景 · 南科手册、南方科技大学图书馆</p>'+
+ '<p>地图 © <a href="https://www.openstreetmap.org/copyright" rel="noreferrer" target="_blank">OpenStreetMap contributors</a> · ODbL</p>'+
+ '<details class="sources"><summary>完整署名与许可</summary><pre>'+notices.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')+'</pre></details></div>'
 }
-
 
 const hh=h=>String(Math.floor(h)%24).padStart(2,'0')+':'+String(Math.floor((h*60+.001)%60)).padStart(2,'0');
 const hours=[7.28,14.1,17.88,20.45];
