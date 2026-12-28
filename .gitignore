@@ -1,0 +1,14 @@
+.DS_Store
+node_modules/
+*.log
+.env*
+.idea/
+.vscode/
+__pycache__/
+.pytest_cache/
+site/
+dist/
+outputs/
+assets/
+data/
+film/show/
