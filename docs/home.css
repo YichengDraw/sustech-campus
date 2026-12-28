@@ -91,3 +91,25 @@ h1{font-size:58px;margin:4px 0}
 @media(max-width:720px){.down{display:none}.note{letter-spacing:0}#watch{font-size:0}#watch:after{content:"短片";font-size:13px}.steps{font-size:11px}}
 @media(max-width:355px){.note{font-size:10px}.steps{gap:4px}.foot{letter-spacing:0}.steps button,#watch svg{width:32px;height:32px}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.logo,nav{white-space:nowrap}
+.logo small{font-size:8px;letter-spacing:.04em}
+.note{display:flex;gap:14px}
+.note span{width:213px}
+.note span:last-child{width:195px}
+@media(max-width:700px){
+ .logo small{font-size:0}
+ .logo small:after{content:'SUSTech  ·  SHENZHEN';font:9px/1.7 Arial,sans-serif;letter-spacing:.08em}
+ .note{gap:9px}
+ .note span,.note span:last-child{width:auto;flex:1;text-align:center}
+ .note span:first-child{flex:1.18}
+ .logo{letter-spacing:.09em}
+}
+@media(max-width:355px){
+ .logo{font-size:14px;gap:5px}
+ .logo img{width:29px}
+ .logo small:after{font-size:8px}
+ nav{gap:12px}
+}
+@media(max-height:550px)and (orientation:landscape){
+ .note span{width:auto}
+}
