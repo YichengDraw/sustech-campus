@@ -1,0 +1,4 @@
+docs/program.js linguist-generated=true -diff
+docs/play.html linguist-generated=true -diff
+docs/bridge.html linguist-generated=true -diff
+*.bin binary

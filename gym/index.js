@@ -1,0 +1,31 @@
+import {training as shuttlePractice} from './shuttlePractice.js';
+import {gymLights} from './lighting.js';
+import {illuminate} from './illumination.js';
+import {Kit} from '../center/kit.js';
+import {leaves} from '../center/foliage.js';
+import {frame,addSafety} from './frame.js';
+import {seats} from './seats.js';
+import {stand} from './stand.js';
+import {courtMaterials} from './courts.js';
+import {roof} from './roof.js';
+import {terraceScene} from './terrace.js';
+import {finishes} from './finishes.js';
+import {upper} from './upper.js';
+import {gymroom} from './exercise.js';
+import {climbing} from './climbing.js';
+import {trainingRooms} from './rooms.js';
+import {training} from './training.js';
+import {visibility,distantModel} from './visibility.js';
+import {arena} from './arena.js';
+export function buildGym(args) {
+ const k=new Kit(args);
+ k.group.name='松禾体育场与润杨体育馆';
+ k.lifts=[];k.basketball=[];
+ k.climate=args.climate;finishes(k);courtMaterials(k);addSafety(k);leaves(k);seats(k);
+ stand(k,args.features.find(b=>String(b.k)==='533171008'||b.id?.endsWith('533171008')));
+ const f=frame(k);arena(f);roof(f);terraceScene(f);upper(f);gymroom(f);const t=training(k);climbing(t);trainingRooms(t);
+ for(const b of k.batches.values())if(['rise','west','train','sideway'].includes(b.zone))b.scope=465;
+ shuttlePractice(k);visibility(k);illuminate(k,args.data);const install=gymLights(k);const result=install(k.finish());result.far=distantModel(k);
+ result.lightPlayingBall=k.lightPlayingBall;result.shuttle=k.shuttle;result.basketball=k.basketball;result.lifts=k.lifts;
+ return result;
+}

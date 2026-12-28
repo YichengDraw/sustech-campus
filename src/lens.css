@@ -1,0 +1,76 @@
+body.inFinder{background:#090b0b}body.inFinder #hud{display:none!important}
+body.inFinder #view{inset:auto!important;pointer-events:none;cursor:none}
+#finder{position:fixed;inset:0;z-index:25;display:grid;grid-template-columns:minmax(0,1fr) clamp(254px,21.5vw,302px);color:#ebede9;font:13px/1.4 -apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans CJK SC',sans-serif;letter-spacing:.01em;--edge:#ffffff20;--g:#e9bd81;font-variant-numeric:tabular-nums}
+#finder button,#finder input,#finder select{font:inherit;color:inherit;letter-spacing:inherit;border:none;margin:0;box-sizing:border-box}
+#finder button{border-radius:7px;padding:7px 10px;background:#fff1;transition:background .16s ease;display:inline-flex;align-items:center;justify-content:center;gap:7px;flex-shrink:0}
+#finder select{background:#262826;border:1px solid var(--edge);padding:7px 8px;min-width:0;max-width:100%;border-radius:7px;color-scheme:dark;cursor:pointer;outline-offset:2px}
+#finder button:hover{background-color:#fff2}#finder button:disabled{opacity:.4}
+#finder svg{width:17px;height:17px;flex:none}
+#finder [hidden],#finder .bar-off{display:none!important}
+#finder .deck{min-width:0;min-height:0;display:flex;flex-direction:column;position:relative}
+#finder header,#finder footer,#finder .frow{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#finder header{height:61px;padding:0 21px;flex:none}#finder .tag{font:12px ui-monospace,'SF Mono',monospace;letter-spacing:.1em;color:#c9cbc9}
+#finder .tag em{font-style:normal;color:var(--g);margin-right:9px}
+#finder footer{height:57px;flex:none;padding:0 23px;color:#9c9f9d;font-size:12px}
+#finder #cameraInfo{color:#ced3ce;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#finder .ftrim{color:var(--g);font:12px ui-monospace,monospace;white-space:nowrap;letter-spacing:.035em}
+#finder #vfSpace{flex:1;display:grid;place-items:center;min-height:0;position:relative;
+ touch-action:none;overflow:hidden}
+#finder #finderBox{position:absolute;touch-action:none;cursor:crosshair;overflow:hidden;box-shadow:inset 0 0 0 1px #e5e3db27}
+#finder #finderBox.gridOn:before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent calc(100% - 1px),#fff5 calc(100% - 1px)),linear-gradient(transparent calc(100% - 1px),#fff5 calc(100% - 1px));background-size:33.333% 33.333%}
+#finder #vfFocus{position:absolute;pointer-events:none;width:39px;height:32px;transform:translate(-50%,-50%);border:1.5px solid #f5c87a;filter:drop-shadow(0 0 2px #111);transition:opacity .4s;opacity:0}
+#finder #vfFocus b{display:block;position:absolute;top:105%;left:50%;transform:translateX(-50%);padding:2px 5px;border-radius:4px;color:#f5c87a;background:#1119;white-space:nowrap;font:12px ui-monospace,monospace}
+#finder .controls{border-left:1px solid var(--edge);background:#141716;min-height:0;display:flex;flex-direction:column}
+#finder .strip{padding:6px 20px 0;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#363938 transparent;overscroll-behavior:contain}
+#finder .fgroup{padding:15px 0 16px;border-bottom:1px solid var(--edge)}
+#finder .fgroup:last-child{border:none}
+#finder h3{font-size:13px;margin:0 0 11px;font-weight:500;display:flex;align-items:center;justify-content:space-between;letter-spacing:.08em}
+#finder .link{font-size:12px;letter-spacing:0;background:none;padding:0;color:var(--g)}
+#finder .ftop{display:flex;gap:7px}#finder #camScene{width:100%;padding:8px 5px;font-weight:450}
+#finder .field{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:9px;align-items:center;min-height:34px;color:#d5d6d4;font-size:12px;cursor:pointer}
+#finder .field output{font:12px ui-monospace,'SF Mono',monospace;text-align:right;color:var(--g);min-width:53px;white-space:nowrap}
+#finder .field input{width:100%;min-width:0;accent-color:#e5b477;height:23px;appearance:none;-webkit-appearance:none;cursor:pointer;background:none}
+#finder .field input::-webkit-slider-thumb{height:12px;width:12px;border-radius:12px;background:#f5f4ef;appearance:none;-webkit-appearance:none;margin-top:-5px}
+#finder .field input::-webkit-slider-runnable-track{height:2px;border-radius:2px;background:linear-gradient(to right,var(--g) var(--p),#565857 var(--p))}
+#finder #vfRail{margin-top:10px;display:grid;grid-template-columns:28px auto;gap:10px;align-items:center}
+#finder #vfRail .field{grid-template-columns:minmax(0,1fr) auto;min-height:23px}
+#finder #vfRail output{min-width:39px}#finder #vfRail button{width:28px;height:28px}
+#finder #vfSkies{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:5px}
+#finder #vfSkies button{font-size:12px;border-radius:5px;padding:6px 0}
+#finder button.on{color:#ffe4bc;background:#ba864e3a;box-shadow:inset 0 0 0 1px #f2b2717d}
+#finder .release{border-top:1px solid var(--edge);padding:16px 20px 18px;margin-top:auto}
+#finder .release .frow{color:#c0c4bf;font-size:12px}
+#finder #vfShoot{margin-top:13px;width:100%;height:41px;background:#efcd9d;color:#1b1a18;font-size:14px;font-weight:600}
+#finder #vfShoot:hover{background:#ffe1b6}
+#finder #vfCurtain{position:absolute;inset:0;z-index:2;background:#080a09bb;display:grid;place-items:center;text-align:center}
+#finder #vfCurtain img{position:absolute;max-width:94%;max-height:92%;inset:0;margin:auto;opacity:.62;pointer-events:none}
+#finder .developing{position:relative;padding:19px 24px;border:1px solid #ffffff28;border-radius:12px;background:#0d100ff4}
+#finder #cameraNote{position:absolute;bottom:78px;left:50%;transform:translate(-50%,0);font-size:13px;background:#181a19ed;border-radius:7px;padding:9px 16px;pointer-events:none;white-space:nowrap;max-width:98%;overflow:hidden;text-overflow:ellipsis}
+#finder #vfAir{white-space:nowrap}#finder .vftitle{font-weight:500}
+#finder #vfGauge{height:3px;margin:13px auto 15px;width:min(54vw,230px);background:#fff2;border-radius:2px;overflow:hidden}
+#finder #vfGauge i{display:block;background:var(--g);height:100%;width:0}
+@media(max-height:700px) and (min-width:761px){#finder .fgroup{padding:10px 0}#finder .strip{padding-top:0}#finder .field{min-height:29px}#finder .release{padding:10px 20px}#finder #vfShoot{margin-top:9px;height:36px}#finder header,#finder footer{height:45px}}
+@media(max-width:760px) and (orientation:landscape){#finder{grid-template-columns:minmax(0,1fr) 218px;font-size:12px}#finder .strip,#finder .release{padding:7px 10px}#finder header,#finder footer{height:39px;padding:0 11px}#finder .vftitle{display:none}#finder .tag,#finder .ftrim{font-size:10px}#finder button{padding:5px 8px}#finder #vfShoot{height:31px;margin-top:7px}}
+@media(max-width:760px) and (orientation:portrait){
+ #finder{display:grid;grid-template-columns:1fr;grid-template-rows:minmax(253px,45%) minmax(0,1fr)}
+ #finder .release{padding:7px 14px calc(8px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px}#finder .release .frow{flex:1}#finder .release .frow span{display:none}#finder #vfShoot{margin:0;width:47%;height:38px}
+ #finder .release select{width:100%;height:38px}
+ #finder header,#finder footer{height:41px;padding:0 11px}
+ #finder .controls{border:0;border-top:1px solid var(--edge)}
+ #finder .tag{display:none}#finder .strip{padding:0 17px}
+ #finder .fgroup{padding:11px 0}#finder .field{min-height:32px}
+ #finder .ftrim{font-size:10px}
+ #finder .ftop{gap:6px}#finder header button{padding:5px 8px}
+ #finder header .ftop span{display:none}
+ #finder #cameraNote{bottom:52px}
+}
+
+#finder #vfRooms{width:100%;padding:8px 5px;font-weight:450}
+#vfKind{display:flex;gap:3px;border-radius:8px;background:#2b2d2a;padding:3px}
+#finder #vfKind button{font-size:12px;padding:4px 9px;background:none;color:#bfc5bd;border-radius:5px}
+#finder #vfKind button[aria-pressed=true]{color:#f5d49f;background:#48463d;box-shadow:0 1px 2px #0003}
+#vfNextView{margin-top:10px;display:grid;grid-template-columns:32px auto 32px;gap:7px}
+#finder #vfNextView button{font-size:18px;line-height:1;padding:0 5px;height:29px}
+#finder #vfNextView #vfTwilight{font-size:12px;color:var(--g)}
+@media(max-height:555px){#finder #vfKind button{padding:3px 6px}}
+

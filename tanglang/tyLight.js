@@ -1,0 +1,40 @@
+import {createRoomReflections} from '../library/reflection-kit/material.js';
+import {layout} from './readProbes.js';
+import {irradiance} from './tyIrradiance.js';
+import * as T from 'three';
+import {jacketMaterials} from './tyShelf.js';
+export function bookLight(t,raw){
+ const {k}=t;
+ jacketMaterials(k);
+ const m=(id,properties)=>k.mm['ty'+id]=new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.74,metalness:.03,envMapIntensity:.493,...properties});
+ m('Metal',{metalness:.38,roughness:.264});
+ m('Matte',{roughness:.78});
+ m('Reflect',{metalness:.171,roughness:.078,transparent:true,opacity:.36,depthWrite:false,envMapIntensity:1.791,forceSinglePass:true});
+ m('Tint',{metalness:.079,roughness:.12,transparent:true,opacity:.827,depthWrite:false,envMapIntensity:1.033,forceSinglePass:true});
+ m('Screen',{metalness:.161,roughness:.235,emissive:0x38556b,emissiveIntensity:.466});
+ m('Cloth',{roughness:.896,map:k.mm.textile.map,metalness:.003});
+ m('Leaf',{roughness:.731,metalness:.012});
+ m('Milk',{emissive:0xfff5ee,roughness:.606,emissiveIntensity:1.193});
+ m('Pane',{metalness:.135,roughness:.129,transparent:true,opacity:.224,depthWrite:false,forceSinglePass:true});
+ m('Window',{metalness:.201,roughness:.084,transparent:true,opacity:.532,depthWrite:false,side:T.FrontSide});
+ m('Sky',{metalness:.123,roughness:.126,transparent:true,opacity:.278,depthWrite:false,side:T.BackSide});
+ m('Boards',{roughness:.256,metalness:.044});
+ m('Wood',{map:k.mm.wood.map,roughness:.456});
+ m('Tile',{roughness:.273});
+ k.mm.tyWood.color.copy(k.mm.wood.color);
+
+ m('Lamp',{emissive:0xffead1,emissiveIntensity:2.772,roughness:.651});
+ const light=irradiance(t,raw);
+ const mirror=createRoomReflections({THREE:T,assets:k.assets,layout});
+ const exterior=[0,1,2,3],indoor=[4,5,6,7,8,9,10,11,12,13,14,15,16,17];
+ mirror.apply(k.mm.tyWindow,{type:'glass',strength:.804,grazing:.885,blur:.739,distance:78,rooms:exterior});
+ mirror.apply(k.mm.tySky,{type:'glass',strength:.339,grazing:.423,blur:.816,distance:36,rooms:indoor});
+ mirror.apply(k.mm.tyPane,{type:'glass',strength:.38,grazing:.519,blur:.81,distance:26,rooms:[1,2,4,6,8,10,14]});
+ mirror.apply(k.mm.tyReflect,{type:'glass',strength:.461,grazing:.603,blur:.44,distance:36,rooms:[7,15]});
+ mirror.apply(k.mm.tyTint,{type:'glass',strength:.426,grazing:.524,blur:.59,distance:36,rooms:[7,15]});
+ mirror.apply(k.mm.tyMetal,{type:'metal',strength:.158,grazing:.22,blur:1.16,distance:27,rooms:indoor});
+ mirror.apply(k.mm.tyTile,{type:'floor',strength:.139,grazing:.273,blur:.831,distance:34,rooms:[4]});
+ mirror.apply(k.mm.tyBoards,{type:'floor',strength:.061,grazing:.141,blur:1.371,distance:28,rooms:indoor});
+ k.updaters.push(()=>mirror.setNight(k.night.value));
+ return {dispose(){light?.dispose?.();mirror.dispose();}};
+}

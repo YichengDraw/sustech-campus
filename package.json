@@ -1,0 +1,25 @@
+{
+  "name": "xueyuan-river",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs --web",
+    "restore": "node infra/restore.mjs",
+    "offline": "node build.mjs",
+    "dev": "node build.mjs --dev",
+    "repack": "node build.mjs --web --repack",
+    "serve": "python3 -m http.server 8050 --bind 127.0.0.1 --directory docs"
+  },
+  "dependencies": {
+    "@dgreenheck/ez-tree": "^1.1.0",
+    "@dimforge/rapier3d-compat": "0.19.3",
+    "delaunator": "5.1.0",
+    "earcut": "3.3.0",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.4",
+    "polygon-clipping": "0.15.7",
+    "three": "0.188.0",
+    "three-mesh-bvh": "0.9.10"
+  }
+}

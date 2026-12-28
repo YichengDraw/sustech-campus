@@ -1,0 +1,41 @@
+import {installLabFinish} from './labFinish.js';
+import {installGallery} from './gallery.js';
+import {teachingDay} from './seminar.js';
+import {rainFinish} from './rainskin.js';
+import {newLight} from './newLight.js';
+import {applySurfaces} from './surface.js';
+import {reflections} from './reflections.js';
+import {kit} from '../science/kit.js';
+import {lightScene} from '../science/lighting.js';
+import {frame,X,Z,C,S} from './frame.js';
+import {fabric} from './fabric.js';
+import {finishes} from './materials.js';
+import {lectureHall} from './hall.js';
+import {doorBatches} from './performance.js';
+import {secondGround} from './site.js';
+import {silhouette,distanceLOD} from './distance.js';
+import {labAccent} from './labAccent.js';
+import {coreLabs} from './lab.js';
+import {displayAtlas} from './display.js';
+import {glassRain} from './wetGlass.js';
+export function buildSecond(args){
+ const k=fabric(kit({...args,frame},finishes(args.THREE)),args);
+ const expose=glassRain(k);
+ displayAtlas(k);
+ lectureHall(k);coreLabs(k);labAccent(k);secondGround(k);silhouette(k);
+ teachingDay(k);
+ newLight(k);
+ const mirror=reflections(k,args.data?.['second-probes.bin']);expose(mirror);
+ lightScene(k,args.data?.['second-light.bin'],{origin:[X,k.elevation,Z],c:C,s:S,key:'second',enclosed:['lime','paint','tile','deck','granite','stone','walkStone','edge','warningEdge','rail']},mirror);
+ const result=k.finish();doorBatches(k);distanceLOD(k);
+ result.windowRain?.track();
+ if(args.data?.['second-light.bin'])applySurfaces(k,args.data?.['second-radiance.bin']);
+ rainFinish(k.mat.court,{kind:'brick',shelter:0});
+ rainFinish(k.mat.deck,{kind:'wood',shelter:0});
+ rainFinish(k.mat.granite,{kind:'granite',shelter:1});
+ rainFinish(k.mat.walkStone,{kind:'granite',shelter:0});
+ rainFinish(k.mat.warningEdge,{kind:'slab',shelter:0});
+ installGallery(k);
+ installLabFinish(k);
+ return result
+}

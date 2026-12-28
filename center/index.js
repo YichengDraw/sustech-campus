@@ -1,0 +1,61 @@
+import {screenReflections} from './cinemaFilm.js';
+import {serveTables} from './foodService.js';
+import {mealLight} from './foodLight.js';
+import {westLight} from './westLight.js';
+import {westHall} from './westHall.js';
+import {westCore,westLevels,westShafts} from './westCore.js';
+import {forumLight} from './forumLight.js';
+import {northHall} from './northHall.js';
+import {northCore} from './northPorch.js';
+import {museum} from './museum.js';
+import {museumLift} from './museumStair.js';
+import {lightExhibition} from './museumLight.js';
+import {provision} from './provision.js';
+import {stationery} from './desktop.js';
+import {studyFurniture,readingLife} from './readers.js';
+import {editions} from './editions.js';
+import {students} from './student.js';
+import {southWalk} from './southWalk.js';
+import {centreLight} from './reading.js';
+import {Kit} from './kit.js';
+import {items} from './props.js';
+import {leaves} from './foliage.js';
+import {illuminate} from './illumination.js';
+import {towers} from './towers.js';
+import {site} from './site.js';
+import {lift,datum} from './plan.js';
+import {furnish} from './furniture.js';
+import {library} from './library.js';
+import {commons} from './commons.js';
+export function buildCenter(args){
+ const k=new Kit({...args,denseLabels:true});
+ k.filmData=args.data?.['yidan-101.bin'];k.movingZone=true;
+ k.mm.studyGlass=k.mm.glass.clone();
+ Object.assign(k.mm.studyGlass,{opacity:.245,roughness:.087,metalness:.183,envMapIntensity:1.28});
+ k.mm.walnut=k.mm.wood.clone();
+ Object.assign(k.mm.walnut,{roughness:.623,metalness:.026,envMapIntensity:.784});
+ const pane=k.mm.centrePane=k.mm.glaze.clone();
+ Object.assign(pane,{opacity:.622,envMapIntensity:1.429,roughness:.157});
+ leaves(k);site(k);towers(k);southWalk(k);
+ k.boundVolumes=!k.rawBake;furnish(k);editions(k);studyFurniture(k);stationery(k);library(k);k.bindEditions?.();readingLife(k);commons(k);k.zone='commons';items(k);students(k);provision(k);
+ k.spawn('一丹图书馆东侧水岸',[-158.034,-26.247],1.948,[-150.957,-43.285],2.993);
+ k.spawn('南科大中心 · 方形雕塑',[-195.392,15.898],.035,[-198.39,11.689],1.48);
+ for(const args of k.visitsSSC)k.spawn(...args);
+ museum(k);northHall(k);westCore(k);westHall(k);illuminate(k,args.data);forumLight(k);westLight(k,args.data);lightExhibition(k);
+ mealLight(k);serveTables(k);
+ const install=centreLight(k);screenReflections(k);const result=install(k.finish());
+ result.staff=k.foodStaff;result.restaurant=k.restaurant;
+ result.bikeBays=k.bikeBays;result.counters=k.counters;result.readingDesks=k.readingDesks;
+ result.cinema=k.cinema;
+ result.updateFar=(night)=>{k.leaveDesk?.(night);k.cinema?.ctrl.far();};
+ if(k.cinema){
+  const release=result.dispose;
+  result.dispose=()=>{k.cinema.ctrl.dispose();release();};
+ }
+
+ result.lifts=[{...lift,levels:[datum,5,10,15].map(y=>y+k.ground)}];
+ result.lifts.push({...museumLift,levels:[datum+k.ground,5+k.ground]});result.museum=k.museum;result.north=k.north;
+ result.lifts.push({...northCore,levels:[datum+k.ground,5+k.ground]});
+ result.west=k.west;for(const shaft of westShafts)result.lifts.push({...shaft,levels:westLevels.map(y=>k.ground+y)});
+ return result;
+}
