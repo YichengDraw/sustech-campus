@@ -21,7 +21,7 @@ import {buildScene} from './scene.js';
 const url=new URL(location.href),arg=url.searchParams;
 const sleepFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
 let entranceLinks;
-const stage=async (v,label)=>{entranceLinks?.pulse?.(v);if(__DEV__)console.log('progress',v,performance.now().toFixed(0),label);$('fill').style.width=v+'%';$('stage').textContent=(location.protocol==='file:'?'':'构建场景 · ')+label;$('loaded').textContent=String(v).padStart(2,'0')+'%';await sleepFrame()};
+const stage=async (v,label)=>{entranceLinks?.pulse?.(v);if(__DEV__)console.log('progress',v,performance.now().toFixed(0),label);const meter=location.protocol==='file:'?v:50+Math.floor(v/2);$('fill').style.width=meter+'%';$('stage').textContent=label;$('loaded').textContent=String(meter).padStart(2,'0')+'%';await sleepFrame()};
 async function init(){
  await stage(8,'读取地形与校园建筑');
  let files=extract(),initP=initPhysics();if(files)await files;

@@ -3,7 +3,7 @@
  const by=id=>document.getElementById(id);
  const status=by('stage'),panel=by('loader'),link=document.createElement('a');
  link.href='./'; link.textContent='←  返回入口';
- link.style.cssText='position:absolute;right:var(--border,5vw);top:3vh;font:14px system-ui;color:white;text-decoration:none;z-index:80;pointer-events:auto;text-shadow:0 1px 6px #000';
+ link.style.cssText='position:absolute;right:var(--border,5vw);top:3vh;font:14px system-ui;color:white;text-decoration:none;z-index:80;pointer-events:auto;border-radius:6px;padding:8px 14px;background:#002f34bb;backdrop-filter:blur(12px)';
  panel.append(link);
  const retry=document.createElement('button');
  retry.textContent='重试'; retry.onclick=()=>location.reload();
@@ -23,10 +23,13 @@
   const data=new Uint8Array(total);
   let cache;
   try {cache=await caches.open('sustech-campus-rain-'+total)}catch{}
+  let lastDraw=-200;
   const update=()=>{
-   status.textContent='校园资源　'+Math.floor(done/1e6)+' / '+Math.ceil(total/1e6)+' MB';
-   by('loaded').textContent=Math.round(100*done/total)+'%';
-   by('fill').style.width=(100*done/total)+'%';
+   if(stopped || (performance.now()-lastDraw<110 && done<total))return;
+   lastDraw=performance.now();
+   status.textContent='下载校园资源　'+(done/1e6).toFixed(done<1e7?1:0)+' / '+Math.ceil(total/1e6)+' MB';
+   by('loaded').textContent=Math.floor(50*done/total)+'%';
+   by('fill').style.width=(50*done/total)+'%';
   };
   const delay=n=>new Promise(resolve=>setTimeout(resolve,n));
   let stopped=false;
@@ -35,16 +38,29 @@
     const {name,size,start}=parts[next++];
     const url=new URL('packs/'+name,location.href).href;
     for(let tries=0;tries<4;tries++){
+     let filled=0, timer;
+     const request=new AbortController();
+     const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>request.abort(),60000)};
      try{
+      arm();
       const hit=!tries&&await cache?.match(url).catch(()=>null);
-      const file=hit||await fetch(url,{cache:tries?'reload':'default',signal:AbortSignal.timeout?.(100000)});
+      const file=hit||await fetch(url,{cache:tries?'reload':'default',signal:request.signal});
       if(!file.ok)throw Error('HTTP '+file.status);
-      const bytes=await file.arrayBuffer();
-      if(bytes.byteLength!==size)throw Error('Incomplete chunk');
-      data.set(new Uint8Array(bytes),start);done+=size;update();
-      if(!hit&&cache)await cache.put(url,new Response(bytes)).catch(()=>{});
+      const stream=file.body.getReader();
+      while(true){
+       const packet=await stream.read();
+       if(packet.done)break;
+       arm();
+       if(filled+packet.value.length>size)throw Error('Oversized chunk');
+       data.set(packet.value,start+filled);
+       filled+=packet.value.length;done+=packet.value.length;update();
+      }
+      if(filled!==size)throw Error('Incomplete chunk');
+      clearTimeout(timer);
+      if(!hit&&cache)await cache.put(url,new Response(data.subarray(start,start+size))).catch(()=>{});
       break;
      }catch(err){
+      clearTimeout(timer);done-=filled;
       if(tries===3){stopped=true;throw Error('连接中断，已缓存的部分会保留')}
       await delay(900*(tries+1));
      }
@@ -54,7 +70,7 @@
   update();
   await Promise.all(Array.from({length:5},worker));
   window.campusBytes=data;
-  status.textContent='正在展开校园模型';by('loaded').textContent='';by('fill').style.width='0';
+  status.textContent='正在展开校园模型';by('loaded').textContent='50%';by('fill').style.width='50%';
   const script=document.createElement('script');script.src='program.js';
   script.onerror=()=>window.bootError('场景程序加载失败');
   document.body.append(script);
