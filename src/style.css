@@ -16,7 +16,7 @@
 .loaderPanel,.lakeInfo,.lakeLegend{position:absolute;left:var(--border);text-shadow:0 1px 14px #0c150eb3}
 .loaderPanel{bottom:24%}
 .mark{width:clamp(60px,5.3vw,105px);color:#eeffe1;margin:0 0 2.8vh 1px}
-.mark img{display:block;width:clamp(184px,16vw,244px);height:auto}
+.mark img{display:block;width:clamp(170px,16vw,244px);height:auto}
 .loaderPanel h1{font:500 clamp(42px,5vw,92px)/1.24 'Songti SC','STSong','Noto Serif CJK SC',serif;letter-spacing:.18em;margin:0 0 0 -.06em}
 .sub{margin-top:1.9vh;font-weight:400;font-size:clamp(13px,1vw,19px);letter-spacing:.44em}
 .lakeInfo,.lakeLegend{bottom:max(7vh,16px,env(safe-area-inset-bottom))}
@@ -251,7 +251,15 @@ kbd{font:500 11px/1.3 system-ui,sans-serif;padding:1px 5px;display:inline-block;
 @media(max-width:720px){#hud .classStrip{top:calc(var(--top) + 52px)}#hud .classStrip span{display:none}#hud .classStrip{padding:3px}#hud #smalls.boardWrite{padding:12px}.chalks{width:100%}}
 
 
+#hud #rideMeter{pointer-events:auto;border-radius:15px;font-variant-numeric:tabular-nums;padding:8px 14px;font-size:14px;gap:6px;line-height:1.15}
+#rideMeter b{font-size:20px;font-weight:620;letter-spacing:-.04em;color:#fafff5}
+#rideMeter small{color:#d7ece9;font-size:11px;align-self:flex-end;margin-bottom:2px}
+#rideMeter i{display:block;height:15px;width:1px;background:#daeaea42;margin:0 5px}
+@media(max-width:720px),(max-height:490px){#hud #rideMeter{font-size:12px;padding:6px 9px;gap:4px}#rideMeter b{font-size:15px}}
 
+#rideMeter .next,#rideMeter.bus .ring{display:none}#rideMeter.bus .next{display:block}
+#hud #switchLine{order:2;pointer-events:auto;border-radius:11px;background:#123c35dc;border:1px solid #cce6de55;color:#f1fdf8;font-size:13px;padding:8px 13px;margin-top:5px}
+#hud.touchMode #switchLine kbd{display:none}
 
 #smalls.time{width:min(348px,calc(100vw - var(--gap)*2))}
 #smalls.time .stack{gap:10px}
@@ -488,24 +496,29 @@ kbd{font:500 11px/1.3 system-ui,sans-serif;padding:1px 5px;display:inline-block;
 #entryPlan{position:absolute;right:var(--border);bottom:max(calc(7vh + 75px),calc(74px + env(safe-area-inset-bottom)));width:min(386px,100vw - 2 * var(--border));border:1px solid #fbfff729;border-radius:14px;color:#f8faf5;background:#0b201dd9;box-shadow:0 12px 44px #020d0a24;padding:9px;font-size:14px;line-height:1.5;letter-spacing:.035em;-webkit-backdrop-filter:blur(15px);backdrop-filter:blur(15px)}
 #entryPlan[hidden],#entryPlan [hidden]{display:none!important}
 #entryPlan label{cursor:pointer}
-#startHere:focus-visible{outline:2px solid #e9ffb3;outline-offset:2px}
-.entryOrigin{display:flex;position:relative;align-items:center;margin:1px;padding:0 9px;gap:10px;min-height:44px;border-radius:8px;background:#fcfff412}
+.entryModes{display:grid;grid-template-columns:.78fr 1.09fr 1fr 1fr;gap:2px;line-height:1.1;border-radius:8px;background:#03130f5e}
+.entryModes label{display:block;position:relative}
+.entryModes span{display:flex;height:44px;white-space:nowrap;align-items:center;justify-content:center;border-radius:8px}
+.entryModes input{position:absolute;inset:0;opacity:0;display:block;width:100%;height:100%;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.entryModes input:checked+span{background:#a0e9e3;color:#142822;font-weight:650}
+.entryModes input:focus-visible+span,#startHere:focus-visible{outline:2px solid #e9ffb3;outline-offset:2px}
+.entryOrigin{display:flex;position:relative;align-items:center;margin:9px 1px 0;padding:0 9px;gap:10px;min-height:44px;border-radius:8px;background:#fcfff412}
 .entryOrigin label{color:#cedbd4;flex:none;font-size:13px;letter-spacing:.05em;pointer-events:none}
 #startHere{min-width:0;width:100%;height:44px;cursor:pointer;outline:none;border:0;border-radius:6px;background:transparent;font:inherit;font-weight:500;color:inherit;padding:0 17px 0 0;appearance:none;-webkit-appearance:none;white-space:nowrap;text-overflow:ellipsis}
 #startHere option{background:#162e2b;color:#fff;font-size:16px}
-#entryPlan .entryOrigin:after{content:'';width:7px;height:7px;border-bottom:1.5px solid currentColor;border-right:1.5px solid currentColor;position:absolute;right:14px;top:16px;transform:rotate(45deg);pointer-events:none}
+#entryPlan:not(.atDepot) .entryOrigin:after{content:'';width:7px;height:7px;border-bottom:1.5px solid currentColor;border-right:1.5px solid currentColor;position:absolute;right:14px;top:16px;transform:rotate(45deg);pointer-events:none}
 #entryHint{margin:10px 9px 4px;color:#d3e2d9;font-size:12px;letter-spacing:.04em}
 #entryPlan.entryReady{width:auto;max-width:calc(100vw - 2 * var(--border));pointer-events:none}
 #entryPlan.entryReady #entryHint{color:#f7ffed;font-size:14px;margin:2px 10px}
 @media(max-width:830px) and (min-height:471px){
  #entryPlan{left:var(--border);right:auto;bottom:max(calc(7vh + 66px),calc(66px + env(safe-area-inset-bottom)))}
  .entryOpen .introHints{display:none}
- .entryOpen .loaderPanel{bottom:calc(7vh + 190px)}
+ .entryOpen .loaderPanel{bottom:calc(7vh + 258px)}
  .entryOpen .lakeLegend{display:none}
 }
 @media(max-width:830px) and (min-height:471px) and (max-height:570px){
  .entryOpen .mark{display:none}
- .entryOpen .loaderPanel{bottom:calc(7vh + 175px)}
+ .entryOpen .loaderPanel{bottom:calc(7vh + 235px)}
 }
 @media(max-width:650px) and (max-height:470px){
  #loader.entryOpen .loaderPanel{bottom:auto;top:4vh}
@@ -521,6 +534,7 @@ kbd{font:500 11px/1.3 system-ui,sans-serif;padding:1px 5px;display:inline-block;
  #entryPlan{padding:7px;font-size:13px;letter-spacing:0}
  .entryOrigin{margin-top:6px;gap:8px}
  .entryOrigin label{font-size:12px}
+ .entryModes{grid-template-columns:.72fr 1.12fr 1.08fr 1.08fr}
  #entryHint{margin:8px 9px 3px}
 }
 @media(max-height:315px){
@@ -528,7 +542,9 @@ kbd{font:500 11px/1.3 system-ui,sans-serif;padding:1px 5px;display:inline-block;
  #entryHint{display:none}
  #entryPlan.entryReady #entryHint{display:block}
 }
-
 #hud #prompt.atSeal{top:80%;transform:translate(-50%,-12%)}
 #hud:has(#prompt.atSeal) #reticle{display:none}
 @media(max-height:510px){#hud #prompt.atSeal{top:76%}}
+
+.loaderPanel h1{font-size:clamp(30px,min(5vw,11vw),82px);letter-spacing:.1em;white-space:nowrap}
+@media(max-width:700px){.loaderPanel h1{font-size:11vw}}

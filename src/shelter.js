@@ -147,6 +147,7 @@ export function updateShelter(climate,camera){
  if(climate.rain<.002&&U.wet.value<.016)return;
  let {x,z}=camera.position;
  let dist=1000;shelter.z=-1000;
+ for(let b of D.shuttle?.fleet||[]){let d=(b.x-x)**2+(b.z-z)**2;if(d<dist){dist=d;shelter.set(b.x,b.z,b.y+3.16,b.yaw)}}
  if(Math.abs(x-at.x-25)>6.8||Math.abs(z-at.y-25)>6.8)stampArea(x,z);
 }
 export function coveredHeight(x,z){

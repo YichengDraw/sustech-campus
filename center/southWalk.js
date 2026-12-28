@@ -5,6 +5,7 @@ import {PI,at,shift,yaw,distance,p3,seedRand} from './kit.js';
 import {datum,lower} from './plan.js';
 import {steps,rail,curtain,doorPair,column} from './parts.js';
 import {treadLines} from './granite.js';
+import {staticCycle} from '../lakeside/parking.js';
 import {frame} from '../gym/frame.js';
 const floor=.035,ink=0x485058,grey=0x858f92;
 function outward(a,b){
@@ -116,6 +117,21 @@ function flight(k,A,B,w,y,h,n){
  }
  k.box(at(A,B,.5),(y+h)/2-.222,Math.hypot(d,h-y)+.06,.074,w-.068,grey,'steel',q,true);
 }
+function cycleRack(k,P,pts){
+ const rd=seedRand(1741+Math.floor(pts.at(-1)*100));
+ const theta=yaw(P(0),P(1));
+
+ for(const [i,t] of pts.entries()){
+  const p=P(t,1.27+rd()*.167),a=theta+(rd()-.5)*.241;
+  if(i===0||i===pts.length-1){
+   const [x,z]=p;
+   k.bikeBays.push({x,z,y:k.ground+floor,a,t:i===0?1:2});
+  }else{
+   staticCycle(frame(k,p,a+PI),floor,i+2);
+   k.solidBox(p,floor+.492,.369,.964,1.693,a);
+  }
+ }
+}
 function glassLight(k){
  const r=[[-177.19,27.583],[-173.262,22.216],[-165.265,24.671],[-165.46,29.362],[-170.342,32.238],[-172.761,28.045]];
  k.slab(r,9.86,.055,0xabc5b9,'glass',[],{edge:0x8c9792,side:'alum',collision:false});
@@ -151,5 +167,9 @@ export function southWalk(k){
  glassLight(k);
  k.zone='detail';
  if(!k.geos.coil)k.geos.coil=new T.TorusGeometry(.457,.046,5,21).rotateY(PI/2);
+ cycleRack(k,Q,[2.462,3.29,4.107,4.93,5.894,7.74,8.514,9.136]);
+ cycleRack(k,Q,[16.46,17.25,18.01,18.83,20.457,21.203,22.791,23.738,24.59]);
+ cycleRack(k,Q,[31.586,32.416,33.994,34.871,35.657,36.521,37.349,38.365]);
+ cycleRack(k,E,[1.67,2.553,3.392,4.268]);
  k.zone=old;
 }

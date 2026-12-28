@@ -92,7 +92,7 @@ export function podium(q,x,z,y,w=3.26,title='书院课堂',interactive=false){
   }
   c.fillStyle='#123a3ccc';c.fillRect(42,64,603,335);
   c.fillStyle='#f5ead2';c.font='600 33px sans-serif';c.fillText('SUSTech',78,123);
-  c.font='600 64px "Noto Sans CJK SC",sans-serif';c.fillText('九山一水',78,235);
+  c.font='600 64px "Noto Sans CJK SC",sans-serif';c.fillText('南方科技大学',78,235);
   c.font='400 28px "Noto Sans CJK SC",sans-serif';c.fillText('从大沙河走向阅湖',80,301);
   c.fillStyle='#e1eaba';c.fillRect(80,332,172,3);
   c.font='400 19px "Noto Sans CJK SC",sans-serif';c.fillText('湖畔周末讲堂',81,491);
@@ -101,7 +101,7 @@ export function podium(q,x,z,y,w=3.26,title='书院课堂',interactive=false){
  k.getZone().add(slide);slide.position.fromArray(q.pt(x,y,z+.083));slide.rotation.y=q.a;slide.visible=false;
  q.ctr(x,y+h*.59,z+2.962,.368,.189,.287,0xb8b8b1,'read');
  q.beam(x,y+h*.526,z+2.966,x,4.146,z+2.966,.033,0x606461,'alum');
- k.action(q.p(x-w*.4,z+.107),y-.534,()=>slide.visible?'关闭投影':'开启投影',()=>{slide.visible=!slide.visible;return slide.visible?'湖畔周末讲堂 · 九山一水':'已关闭投影';},3.426);
+ k.action(q.p(x-w*.4,z+.107),y-.534,()=>slide.visible?'关闭投影':'开启投影',()=>{slide.visible=!slide.visible;return slide.visible?'湖畔周末讲堂 · 南方科技大学':'已关闭投影';},3.426);
 }
 export function drone(q,x,z,y,color=0x353c40){
  q.ctr(x,y+.059,z,.169,.095,.247,color,'alum');

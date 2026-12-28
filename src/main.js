@@ -11,6 +11,7 @@ import {optics} from './optic.js';
 import {lakeLab} from './lakeLab.js';
 import {flightTour} from './flightTour.js';
 import {createInterface} from './interface.js';
+import {installCoach} from '../relight/coach/index.js';
 import {initPhysics} from './physics.js';
 import {visitor} from './player.js';
 import {T,D,H,$,V,vec,clamp,smooth,signal as U,extract,textureSet,createMaterials,updateLOD,PI} from './base.js';
@@ -95,6 +96,7 @@ async function init(){
  window.chooseCampusStart?.(arg);
  jump(arg.has('at')?(isNaN(+arg.get('at'))?arg.get('at'):+arg.get('at')):0);
  await stage(77,'绘制校园地图');ui=api.ui=D.ui=createInterface(api);const cruise=ui.cruise=flightTour(api),lake=ui.lake=lakeLab(api);ui.walks.init();
+ installCoach(api,arg);
  await stage(80,'计算阳光、树影和水面反射');
  await draw(.01,true,true);await stage(97,'校准镜头和曝光');draw(.03);
  closeWarm?.();entranceLinks=null;

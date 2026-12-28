@@ -41,14 +41,14 @@ export function visitor(camera,feedback=()=>{}){
  function key(code){return input.down.has(code)}
  function tell(msg){if(msg)feedback(msg)}
  const stroke=breaststroke();
- const p={world,stroke,input,feet,vel,eye,yaw:0,pitch:0,fly:false,seat:null,swim:false,grounded:false,focus:null,roll:0,speed:0,outside:false,moving:false,zoom:1,fov:62,boat:null,here:null,freeLook:false,
+ const p={world,stroke,input,feet,vel,eye,yaw:0,pitch:0,fly:false,seat:null,swim:false,grounded:false,focus:null,roll:0,speed:0,outside:false,moving:false,zoom:1,fov:62,bike:null,bus:null,boat:null,here:null,freeLook:false,
   get reading(){return reading},get placing(){return !!placement},get held(){return held},get charging(){return chargeStart!==null},get charge(){return chargeStart===null?null:clamp((clock-chargeStart)/1.09,0,1)},
-  idle(){return !p.moving&&!p.swim&&!p.fly&&p.grounded&&!held&&Math.abs(vel.y)<.1&&input.down.size===0},
-  tick,warp,walkTo,clear,toggleFly,rotate,sit,stand,interact,tryJump,drop:tryDrop,launch,startCharge:charge,pick,chooseFocus,lookDirection,view,zoomBy,
+  idle(){return !p.bus&&!p.moving&&!p.swim&&!p.bike&&!p.fly&&p.grounded&&!held&&Math.abs(vel.y)<.1&&input.down.size===0},
+  tick,warp,walkTo,clear,toggleFly,rotate,sit,stand,interact,tryJump,drop:tryDrop,launch,startCharge:charge,pick,toggleRide,chooseFocus,lookDirection,view,zoomBy,
   get rowTravel(){return row.moving},get gait(){return walking/(2*PI)},get sway(){return bob},
   get bearing(){return ((p.yaw/rad)%360+360)%360},
   get direction(){return camera.getWorldDirection(look)},
-  get mode(){return p.game?.name||(p.guide?'攀岩':p.lift?'电梯':p.seat?'落座':p.fly?'飞行':p.swim?'游泳':p.speed>3.2?'跑步':'步行')}
+  get mode(){return p.bus?(p.bus.line+" 路"):p.game?.name||(p.guide?'攀岩':p.lift?'电梯':p.seat?'落座':p.fly?'飞行':p.bike?'骑行':p.swim?'游泳':p.speed>3.2?'跑步':'步行')}
  };
  const row=rowSeat(p,()=>{localFocus();return nearby.seat},tell);
  function clear(){
@@ -59,9 +59,11 @@ export function visitor(camera,feedback=()=>{}){
  function rotate(dx,dy){p.activity?.();orient(p.yaw+dx/p.zoom,p.pitch+dy/p.zoom)}
  function lookDirection(){let c=Math.cos(p.pitch);return look.set(Math.sin(p.yaw)*c,Math.sin(p.pitch),-Math.cos(p.yaw)*c)}
  function warp(o){
+  if(p.bus)D.shuttle.release(p,true);
   p.releasing=null;p.shore=null;p.game?.exit(p,true);
   p.guide=null;
   if(held)drop(true);
+  if(p.bike)toggleRide(false);
   p.lift=null;clear();vel.setScalar(0);p.swim=false;dive=0;p.seat=null;p.fly=!!o.fly;p.zoom=1;p.grounded=false;p.roll=0;
   feet.fromArray(o.pos);feet.y-=eye;
   orient(moveBearing(o.pos,o.target),Math.atan2(o.target[1]-o.pos[1],Math.hypot(o.target[0]-o.pos[0],o.target[2]-o.pos[2])));
@@ -84,6 +86,7 @@ export function visitor(camera,feedback=()=>{}){
   warp({name:label,pos:[u,y+eye,v],target:[u+16*Math.sin(bearing),y+eye+.32,v-16*Math.cos(bearing)]});return true
  }
  function toggleFly(force){
+  if(p.bus){if(force===false){D.shuttle.take(p);return}D.shuttle.release(p,true)}
   p.shore=null;
   p.guide=null;
   if((force??!p.fly)===p.fly)return;
@@ -93,12 +96,14 @@ export function visitor(camera,feedback=()=>{}){
    if(hit&&walkTo(feet.x,feet.z,p.yaw,'',hit.p.y)){tell('回到步行');return}
    walkTo(feet.x,feet.z);return
   }
+  if(p.bike)toggleRide(false);
   if(p.seat)stand();if(held)drop();clear();vel.setScalar(0);p.roll=0;
   feet.copy(camera.position);feet.y-=eye;
   p.lift=null;p.fly=true;p.grounded=false;p.swim=false;player.setEnabled(false);tell('自由飞行 · 空格上升，C 下降')
  }
  function sit(o){
   if(!o||o.occupied||p.fly||o.when&&!o.when(p))return false;
+  if(p.bike)toggleRide(false);
   const dine=!!(held?.meal&&o.dineHere);
   const table=dine?o.roomForMeal(p,o,held):null;
   if(dine&&(!table||placement)){
@@ -125,6 +130,17 @@ export function visitor(camera,feedback=()=>{}){
    stopReading();
    p.seat=null;feet.copy(seatExit);world.place(feet.toArray());
    horizon=feet.y+eye;vel.setScalar(0);landing=.017;bob=0;p.grounded=true;p.focus=null;
+ }
+ function toggleRide(force,bay){
+  let on=force??!p.bike;
+  if(on&&p.bike||!on&&!p.bike)return;
+  if(on){
+   if(p.bus||p.fly||p.swim||p.seat||p.lift||!p.grounded){tell('先在路面上站稳');return}
+   let err=D.cycle.on(p,bay);
+   if(err){tell(err);return}
+   if(held)drop();
+   p.bike=D.cycle;tell('骑行 · W 踩踏，A D 转向，S 或空格刹车，E 响铃')
+  }else{p.bike.off(p);p.bike=null;p.roll=0;vel.multiplyScalar(.1);tell('已下车')}
  }
  function charge(){if(reading||(held?.reading||held?.meal)&&['seat','reshelve'].includes(chooseFocus()?.kind)){interact();return}if(held&&!placement&&chargeStart===null)chargeStart=clock}
  const isProp=o=>!!(o.size||o.cylinder||o.hull);
@@ -207,8 +223,9 @@ export function visitor(camera,feedback=()=>{}){
   D.sound?.throwing()
  }
  function chooseFocus(){
+  let station=D.shuttle?.focus(p);if(station)return station;
   if(p.game)return {label:p.game.label(),kind:'game'};
-  if(p.fly||p.shore)return null;
+  if(p.fly||p.shore||p.bike)return null;
   if(p.swim&&!held){
    const rim=shore(p,world),dir=lookDirection();
    let best=rim?.83:.15,item=null;
@@ -266,10 +283,12 @@ export function visitor(camera,feedback=()=>{}){
   return choice
  }
  function interact(){
+  if(p.bike){p.bike.bell();return}
   if(p.game){p.game.interact(p,tell);return}
   let f=chooseFocus();if(!f)return;
   if(f.kind==='reading'){tell(reading.act());p.focus=chooseFocus();return}
   if(f.kind==='reshelve'){tryDrop();p.focus=chooseFocus();return}
+  if(f.kind==='stop'||f.kind==='bus'){D.shuttle.take(p,f);p.focus=chooseFocus();return}
   if(f.kind==='shore'){D.splash(feet.x,feet.z,.85);D.sound?.splash();p.shore={...f,t:0};p.focus=null;return}
   if(f.kind==='door')tell(world.toggle(f.o));
   if(f.kind==='seat')sit(f.o);if(f.kind==='stand')stand();
@@ -277,7 +296,7 @@ export function visitor(camera,feedback=()=>{}){
   if(f.kind==='act')tell(f.o.action(p));
   p.focus=chooseFocus()
  }
- function tryJump(){if(p.game?.ride){p.game.seat?.(p,true);return}if(p.focus?.kind==='shore'){interact();return}if(p.seat)stand();else if(!p.fly)takeoff=.155}
+ function tryJump(){if(p.game?.ride){p.game.seat?.(p,true);return}if(p.bus){D.shuttle.seat(p,true);return}if(p.focus?.kind==='shore'){interact();return}if(p.seat)stand();else if(!p.fly&&!p.bike)takeoff=.155}
  function flyStep(dt){
   let sp=(key('ShiftLeft')||key('ShiftRight')||input.run?78:22)*clamp(1+(camera.position.y-45)*.005,1,2.55);
   let go=Number(key('KeyW'))-Number(key('KeyS'))+input.mz,side=Number(key('KeyD'))-Number(key('KeyA'))+input.mx;
@@ -298,6 +317,7 @@ export function visitor(camera,feedback=()=>{}){
   let depth=wave?wave.y-sole:-50;
   if(p.swim&&depth<.78)p.swim=false;
   if(!p.swim&&depth>1.065){
+   if(p.bike)toggleRide(false);
    if(held&&!held.floatable)drop();
    p.swim=true;D.splash(cur.x,cur.z,1);D.sound?.splash();stroke.reset()
   }
@@ -305,11 +325,16 @@ export function visitor(camera,feedback=()=>{}){
   let run=key('ShiftLeft')||key('ShiftRight')||input.run,speed=p.swim?(run?2.14:1.64):run?5.67:key('KeyX')?1.345:2.344;
   move.copy(forward).multiplyScalar(go).addScaledVector(right,side);
   if(move.lengthSq()>1)move.normalize();
+  if(p.bike){
+    let drive=p.bike.pedal(dt,go,side,key('Space'),run,feet,p.yaw);
+    vel.x=drive.x;vel.z=drive.z;p.yaw=wrap(drive.yaw);p.roll=drive.lean;
+  }else{
    let traction=p.swim?4.8:p.grounded?14.2-U.wet.value*3.8:2.038;
    let f=blend(dt,traction);
    const orbit=p.swim?D.hydro?.orbit?.(cur.x,cur.z,k,Math.max(.09,depth-.95),.239):null;
    let vx=p.swim?(wave?.vx||0)+(orbit?.vx||0):0,vz=p.swim?(wave?.vz||0)+(orbit?.vz||0):0;
    vel.x=lerp(vel.x,move.x*speed+vx,f);vel.z=lerp(vel.z,move.z*speed+vz,f)
+  }
   if(p.grounded)coyote=.11;else coyote-=dt;
   if(p.swim){
    const sub=key('KeyC')||key('ControlLeft')||input.up<-.6;
@@ -318,14 +343,14 @@ export function visitor(camera,feedback=()=>{}){
    vel.y=clamp(vel.y*Math.exp(-dt*5)+((depth-target)*28+4.4*(wave?.vy||0))*dt,-2.18,2.55);
    if(takeoff>0&&depth<1.41){vel.y=3.54;takeoff=0}
    stroke.step(dt,cur.x,cur.z,depth,vel,wave,p.yaw,dive,move.lengthSq()>.001,!!held)
-  }else if(takeoff>0&&coyote>0){
+  }else if(takeoff>0&&coyote>0&&!p.bike){
    vel.y=4.31;coyote=takeoff=0;p.grounded=false;D.sound?.step(D.surface(cur.x,cur.z,1),.64)
-  }else{vel.y=Math.max(-34,vel.y-9.81*dt);if(p.grounded){vel.y=Math.min(-1.04,vel.y)}}
+  }else{vel.y=Math.max(-34,vel.y-9.81*dt);if(p.grounded){let planar=Math.hypot(vel.x,vel.z);vel.y=p.bike&&planar<1.1?-Math.min(1.04,.029+.84*planar):Math.min(-1.04,vel.y)}}
   if(!p.swim)dive=lerp(dive,0,blend(dt,6.1));
   takeoff=Math.max(0,takeoff-dt);
   p.guide?.(p,dt,go,side,run);
   v.copy(vel).multiplyScalar(dt);
-  if(p.grounded&&!p.swim&&!p.guide&&vel.y<=0)D.escalate?.(p,v,dt);
+  if(p.grounded&&!p.bike&&!p.swim&&!p.guide&&vel.y<=0)D.escalate?.(p,v,dt);
   ctrl.computeColliderMovement(capsule,v,undefined,undefined,colliderEnabled);
   let dv=ctrl.computedMovement(),grounded=ctrl.computedGrounded();
   // At the exact door threshold Rapier can exhaust its solver on repeated
@@ -348,11 +373,12 @@ export function visitor(camera,feedback=()=>{}){
   }else if(vel.y>0&&dv.y<vel.y*dt*.13)vel.y=0;
   let length=Math.hypot(dv.x,dv.z);p.speed=length/dt;
   p.grounded=grounded;p.moving=length>.0007||!grounded;
-  if(grounded&&p.speed>.35&&!p.swim){
+  if(p.bike&&p.speed<Math.hypot(vel.x,vel.z)*.59)p.bike.halt(p.speed);
+  if(grounded&&p.speed>.35&&!p.bike&&!p.swim){
    walking+=length*PI/(run?1.109:.681);
    if(walking-lastStep>PI){lastStep=walking;D.sound?.step(D.surface(cur.x,cur.z,1),run?.9:.62)}
   }
-  bob=lerp(bob,grounded?clamp(p.speed*.46,0,1):0,blend(dt,12));
+  bob=lerp(bob,grounded&&!p.bike?clamp(p.speed*.46,0,1):0,blend(dt,12));
   landing=lerp(landing,0,blend(dt,12));
   v.set(cur.x+dv.x,cur.y+dv.y,cur.z+dv.z);
   let newY=v.y-height*.5;
@@ -369,9 +395,9 @@ export function visitor(camera,feedback=()=>{}){
    v.set(s.x+.065*Math.sin(s.a)+.104*nod*Math.sin(p.yaw),s.y+.786-.074*nod,s.z-.065*Math.cos(s.a)-.104*nod*Math.cos(p.yaw));
    row.pose(v);camera.position.lerp(v,blend(dt,8.1))
   }else{
-   horizon=feet.y+eye-.98*dive+(p.fly?0:ySmooth+Math.sin(walking*2)*.017*bob-landing+(p.swim?stroke.bob:0));
+   horizon=feet.y+eye-.98*dive+(p.fly?0:p.bike?.111:ySmooth+Math.sin(walking*2)*.017*bob-landing+(p.swim?stroke.bob:0));
    camera.position.set(feet.x,horizon,feet.z).addScaledVector(right,.019*bob*Math.cos(walking));
-   if(nod>0&&!p.fly&&!p.swim&&!p.guide&&!p.game?.ride){
+   if(nod>0&&!p.fly&&!p.bike&&!p.swim&&!p.bus&&!p.guide&&!p.game?.ride){
     camera.position.addScaledVector(forward,.147*nod);
     camera.position.y-=.097*nod
    }
@@ -380,7 +406,8 @@ export function visitor(camera,feedback=()=>{}){
   if(p.seat&&reading)reading.adjustView?.(camera,v,dt);
   let f=lerp(camera.fov,(p.fov+Math.min(5.2,Math.max(0,p.speed-3)*.62))/p.zoom,blend(dt,10));
   if(Math.abs(f-camera.fov)>.001){camera.fov=f;camera.updateProjectionMatrix()}
-  camera.updateMatrixWorld();
+  camera.updateMatrixWorld();if(p.bike)p.bike.view(feet,p.yaw,camera);
+  if(p.bus)D.shuttle.cameraView(p,camera);
   p.game?.view(camera,dt);
   if(reading&&held){if(reading.move(dt))stand();return}
   if(placement&&held){
@@ -430,9 +457,10 @@ export function visitor(camera,feedback=()=>{}){
   lag=Math.min(lag+dt,.1167);
   while(lag>=world.dt){
    for(let lift of D.lifts)lift.step(world.dt,p);
+   D.shuttle?.step(world.dt,p);
    D.walkers?.step(world.dt,p);
    world.advanceDoors(world.dt);p.game?.tick(p,world.dt,tell);
-   if(p.game?.ride){vel.setScalar(0);ySmooth=bob=landing=0}
+   if(p.bus||p.game?.ride){vel.setScalar(0);ySmooth=bob=landing=0}
    else if(p.lift&&!p.fly){
     vel.setScalar(0);feet.y=p.lift.y+.038;p.speed=0;p.grounded=true;p.moving=false;ySmooth=bob=landing=0;
     player.setNextKinematicTranslation({x:feet.x,y:feet.y+height*.5,z:feet.z})

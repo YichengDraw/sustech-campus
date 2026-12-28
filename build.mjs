@@ -83,15 +83,15 @@ let js=build.outputFiles[0].text;
 const brand=name=>'data:image/png;base64,'+read('docs/'+name+'.png').toString('base64');
 const template=read('src/shell.html','utf8').replace('@@SEAL@@',brand('seal')).replace('@@LOCKUP@@',brand('sustech')).replace('/*style*/',()=>(read('src/style.css','utf8')+read('src/lens.css','utf8')).replace('@@MIRROR@@',()=>read('src/lakeshore.webp').toString('base64')));
 if(web){
- const launcher='<script src="load.js?v=4" defer></script>';
- const page=template.replace('<!--app-->',launcher).replace('<head>', '<head><link rel="preload" href="program.js?v=4" as="script">');
+ const launcher='<script src="load.js?v=5" defer></script>';
+ const page=template.replace('<!--app-->',launcher).replace('<head>', '<head><link rel="preload" href="program.js?v=5" as="script">');
  write('docs/play.html',page);write('docs/program.js',js);
 }else if(dev){
  write(dir+'/program.js',js);write(dir+'/index.html',template.replace('<!--app-->','<script src="pack.js"></script><script src="program.js"></script>'))
 }else{
  const first=!process.env.NO_TRAILER&&exists('docs/intro.mp4')?introduction(read('docs/intro.mp4').toString('base64')):'';
  const [head,tail]=template.split('<!--app-->');
- const out=dir+'/九山一水·南方科技大学.html',fd=openSync(out,'w');
+ const out=dir+'/南方科技大学·校园漫游.html',fd=openSync(out,'w');
  try{
   write(fd,head);write(fd,first);
   for(const part of inlineArchive(pack))write(fd,part);

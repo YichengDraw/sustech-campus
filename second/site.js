@@ -267,7 +267,7 @@ export function secondGround(k){
  // Timber seats along the path between the two buildings.
  for(let [x,z]of [[11.191,-6.861],[32.797,-6.861],[39.677,-6.781]])bench(k,x,z,0);
  signs(k);
- spawn('二教西侧步道',[-3.686,1.733,22.202],[-1.136,1.099,20.831],'沿西侧步道散步。','交通')
+ spawn('二教单车位',[-3.686,1.733,22.202],[-1.136,1.099,20.831],'面向橙色停车桩取车，可沿西侧步道骑行。','交通')
 }
 function bench(k,x,z,a){
  // The Float32 terrace stores 22.15 m as 22.1499996185. Keep the baked face keys exact.

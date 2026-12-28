@@ -102,6 +102,17 @@ export function openCamera(S,icon,done,arg='',rackAt=.5,plate=null){
  function mark(key,rack){
   if(room)return fixed()
   let next=cue(pose(key,rack))
+  if(key==='gate'){
+   // The free camera holds the fleet still. Leave clearance if a
+   // bus has paused below the flight path.
+   for(const b of D.shuttle.fleet){
+    const d=Math.hypot(next.eye[0]-b.x,next.eye[2]-b.z)
+    if(d<15){
+     const t=clamp((15-d)/9,0,1)
+     next.eye[1]=Math.max(next.eye[1],b.y+2+4.5*t*t*(3-2*t))
+    }
+   }
+  }
   return next
  }
  const capsule={close,choose,shoot}
@@ -264,7 +275,7 @@ export function openCamera(S,icon,done,arg='',rackAt=.5,plate=null){
    if(abort)return
    if(!file)throw Error('无法保存，请选择较小的尺寸')
    const a=document.createElement('a')
-   a.href=URL.createObjectURL(file);a.download='九山一水 · '+safeName(room?.name||shot?.name||name)+' · '+times(sky.hour).replace(':','')+'.png'
+   a.href=URL.createObjectURL(file);a.download='南方科技大学 · '+safeName(room?.name||shot?.name||name)+' · '+times(sky.hour).replace(':','')+'.png'
    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),65000)
    piece.dataset.capture='saved';status('照片已保存　'+w+' × '+high(w))
   }catch(e){piece.dataset.capture='failed';noticeError(e)}

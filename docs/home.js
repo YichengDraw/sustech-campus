@@ -1,5 +1,5 @@
 const find=s=>document.querySelector(s);
-const scenes=[['03','大沙河谷'],['08','校名石'],['07','一号桥'],['25','一丹南立面'],['28','一丹图书馆'],['51','阅湖'],['56','四号桥'],['68','一丹夜色']];
+const scenes=[['03','大沙河'],['08','校名石'],['07','一号桥'],['25','一丹南立面'],['28','一丹图书馆'],['51','阅湖'],['56','四号桥'],['68','一丹夜色']];
 let index=0;
 function show(step){
  index=(index+scenes.length+step)%scenes.length;

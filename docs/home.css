@@ -14,7 +14,7 @@ nav{gap:clamp(1.25rem,3.6vw,66px);font-size:14px}
 .eyebrow{color:#fff;font-size:14px;letter-spacing:.22em;gap:16px}
 .eyebrow i{width:45px;height:3px;background:var(--orange)}
 h1,h2{font-family:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",serif;font-weight:500}
-h1{font-size:clamp(82px,8.9vw,164px);letter-spacing:.09em;line-height:1.25;margin:18px 0 14px -.05em;text-shadow:0 2px 20px #0d18191a}
+h1{font-size:clamp(72px,7.6vw,144px);letter-spacing:.09em;line-height:1.25;margin:18px 0 14px -.05em;text-shadow:0 2px 20px #0d18191a}
 .tag{font-size:clamp(16px,1.35vw,24px);letter-spacing:.1em;text-shadow:0 2px 7px #0d18196e}
 .actions{gap:14px;margin:clamp(28px,5vh,60px) 0 0}
 .actions a{display:flex;justify-content:space-between;align-items:center;height:58px;padding:0 24px;gap:38px;border-radius:5px;font-size:16px;letter-spacing:.08em;transition:background .2s,color .2s}
@@ -54,7 +54,7 @@ video{width:100%;display:block;max-height:86vh;aspect-ratio:16/9}
 nav,.foot,.eyebrow{font-size:12px}
 nav{gap:15px}
 .copy{padding-top:14vh}
-h1{font-size:18vw;letter-spacing:.11em}
+h1{font-size:12.3vw;letter-spacing:.09em}
 .tag{font-size:clamp(12px,3.55vw,16px);letter-spacing:.02em}
 .actions{gap:9px;margin:30px 0 13px}
 .actions a{height:49px;gap:0;padding:0 4vw;font-size:clamp(12px,3.6vw,16px);flex:1}
@@ -70,7 +70,7 @@ footer{gap:8px 16px}
 @media(max-height:550px)and (orientation:landscape){
 .scene{min-height:360px;padding-block:14px}
 .copy{padding:0}
-h1{font-size:58px;margin:4px 0}
+h1{font-size:min(9vw,58px);margin:4px 0}
 .tag{font-size:13px}
 .actions{margin:14px 0 5px}
 .actions a{flex:none!important;height:40px;gap:16px;font-size:14px}
