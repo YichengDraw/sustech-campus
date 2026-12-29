@@ -1,6 +1,6 @@
 # <img src="docs/seal.png" width="38" alt="南方科技大学校徽"> 南方科技大学
 
-[校园漫游](https://yichengdraw.github.io/sustech-campus/)　·　[校园短片](https://yichengdraw.github.io/sustech-campus/intro.mp4)
+[校园漫游](https://yichengdraw.github.io/sustech-campus/)　·　[上课前 · 25 秒](https://yichengdraw.github.io/sustech-campus/morning.mp4)　·　[校园短片](https://yichengdraw.github.io/sustech-campus/intro.mp4)
 
 [![南方科技大学校园](docs/landscapes/03.webp)](https://yichengdraw.github.io/sustech-campus/)
 
