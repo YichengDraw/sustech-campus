@@ -5,30 +5,37 @@ import {CN,Soup,sign,paintTexture} from '../../src/geom.js';
 import {axis,tiles,mesh,tint,masonry} from './kit.js';
 import {deck,rails} from './rail.js';
 import {garden} from './garden.js';
+import {perennialBed} from './riparian.js';
 
 function anniversary(b){
   const x=107.91,z=-333.278,y=H(x,z)+.039;
   const length=4.582;
-  b.box('white',x+length/2,y+.237,z,length,.501,.594,0,0xe1622b,true);
+  b.box('white',x+length/2,y+.237,z,length,.501,.594,0,0xd95b19,true);
   b.box('tint',x+length/2,y+.498,z,length+.017,.026,.609,0,0xe48651);
   b.contact(x+length/2,y,z,length*1.77,1.69);
+  b.box('tint',x+length/2,y+.015,z,length-.058,.042,.591,0,0x70371c);
+  for(let dx of [.042,1.477,3.101,4.541]){
+    for(let dz of [-.298,.298]){
+      b.oval('steel',x+dx,y+.443,z+dz,.0067,.0067,.0031,0,0xe1b689,7,false);
+    }
+  }
   function add(shapes,color,dx,depth,name){
-    const geo=new T.ExtrudeGeometry(shapes,{depth,curveSegments:9,bevelEnabled:true,bevelThickness:.008,bevelSize:.008,bevelSegments:2});
+    const geo=new T.ExtrudeGeometry(shapes,{depth,curveSegments:17,bevelEnabled:true,bevelThickness:.008,bevelSize:.0065,bevelSegments:3});
     const m=b.mesh(geo,standard('park-'+color,color,.423,.119));
     m.position.set(x+dx,y+.52,z-depth/2);
     m.name=name;
-    if(shapes.length>2)m.scale.x=.93;
+    if(shapes.length>2)m.scale.set(.978,.961,1.);
   }
   const digit=new T.Shape();
   digit.absarc(.842,.604,.599,0,TAU,false);
   const heart=new T.Path();
-  heart.moveTo(.838,.244);
-  heart.bezierCurveTo(.119,.731,.603,1.071,.838,.835);
-  heart.bezierCurveTo(1.094,1.104,1.573,.701,.838,.244);
+  heart.moveTo(.838,.193);
+  heart.bezierCurveTo(.013,.744,.518,1.132,.838,.889);
+  heart.bezierCurveTo(1.142,1.138,1.676,.736,.838,.193);
   digit.holes.push(heart);
   const one=new T.Shape();
   one.moveTo(0,0);one.lineTo(0,.984);one.lineTo(.243,.984);one.lineTo(.243,0);one.closePath();
-  add([one,digit],0xba0e24,.102,.238,'十周年红色心形数字');
+  add([one,digit],0xb60f1b,.096,.185,'十周年红色心形数字');
   const letters=[];
   function glyph(start,commands){
     const path=new T.Shape();
@@ -59,7 +66,7 @@ function anniversary(b){
     [.112,.348,.234,.381,.337,.309]]);
   glyph(2.736,[[0,.655],[.111,.655],[.111,.397],[.214,.491,.4,.443,.4,.287],
     [.4,.016],[.29,.016],[.29,.246],[.29,.376,.111,.354,.111,.241],[.111,.016],[0,.016]]);
-  add(letters,0xf9f6e8,1.529,.19,'SUSTech 立体字');
+  add(letters,0xf9f6e8,1.377,.214,'SUSTech 立体字');
   addBox(x+.861,y+1.069,z,1.447,1.229,.242);
   addBox(x+3.017,y+.841,z,2.911,.65,.19);
 }
@@ -151,6 +158,16 @@ function plaza(b) {
   }
   mesh(b,s,masonry('park'),'湖畔公园入口石铺地',false);
   const g=garden(b,[105,-334],543,62,137),r=rng(644);
+  const hedge=perennialBed(b,[106,-335],54312,129);
+  hedge.trim([103.858,-334.038],[107.638,-334.038],.723,.535,0x526c23,.173);
+  hedge.trim([107.362,-334.511],[114.565,-334.511],1.116,.796,0x526c21,.192);
+  hedge.trim([93.154,-333.699],[98.729,-333.699],.625,.616,0x557325,.196);
+  hedge.trim([114.598,-334.482],[119.846,-334.482],.856,.557,0x526a26,.192);
+  hedge.tree(108.619,-336.874,4.697,2.238,0x6a8525,{limbs:19,clear:.367,lean:.292,rot:-.437});
+  hedge.tree(114.496,-335.716,5.22,2.418,0x466928,{limbs:19,clear:.338,lean:.293,rot:1.221});
+  hedge.tree(115.338,-337.061,4.953,2.211,0x568132,{limbs:14,clear:.362});
+  hedge.meadow([[103.762,-336.141],[109.45,-337.54],[112.315,-338.21]],1.224,.821,0x65872d,.279);
+  hedge.close('湖畔公园 · 台篱');
   for(let j=0;j<27;j++){
     const x=103.921+j*.395,z=-334.22-.115*r();
     for(let i=0;i<2;i++){
@@ -163,8 +180,12 @@ function plaza(b) {
     let x=98.48-.351*i,z=-334.7+.50*i;
     g.mound([x,H(x,z)+.217,z],.57,.35,.63,0,0x5b782c,9,0,true);
   }
-  for(let [x,z,h,n] of [[99.36,-335.55,2.67,14],[98.14,-335.17,1.73,7],[100.06,-335.37,1.94,8]]){
+  for(let [x,z,h,n] of [[99.36,-335.438,3.517,24],[98.14,-335.17,2.419,15],[100.06,-335.37,2.99,17],[99.632,-335.112,2.926,14]]){
     g.reeds([x,H(x,z),z],.54,.38,h,n,0x788342);
+  }
+  for(let i=0;i<5;i++){
+   const x=108.425+i*.538,z=-336.426-.205*i;
+   g.reeds([x,H(x,z),z],.246,.266,1.006+.491*r(),6,0x547838);
   }
   g.finish();
   parkTrees();

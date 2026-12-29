@@ -6,7 +6,7 @@ import {west,east} from './windowRows.js';
 import {upper,roofY} from './plan.js';
 const alloy=0xb5bcbd,ink=0x394248,seal=0x683326;
 const palette=[0xb45534,0xc66843,0xb9623a,0xb25b34,0xc26639,0xc56a46];
-const yidanFired=[0x81412b,0x884630,0x88442b,0x844127,0x904a33,0x8b472e];
+const yidanFired=[0x723920,0x793e24,0x783a22,0x72391e,0x804026,0x7a4023];
 function upright(k,a,b,y0,y1,label,col){
  const uv=k.atlas.label(label,col,'',52);
  k.face([p3(a,y0),p3(a,y1),p3(b,y1),p3(b,y0)],0xffffff,'sign',uv);
@@ -37,9 +37,16 @@ function rail(k,poly,roof){
   }
  });
 }
-function steppedWindow(k,c,d,y0,y1,v){
+// The unused UV set stores a local horizontal coordinate and the true
+// length of the bay. These disambiguate the two faces at a corner, even
+// looking at the same pane from the reading room. See towerFinish.js.
+function pane(k,a,b,lo,ha,hb,color,face=6,pitch=0){
+ k.face([p3(a,lo),p3(b,lo),p3(b,hb),p3(a,ha)],color,'towerGlass',
+  [[face,pitch],[face+1,pitch],[face+1,pitch],[face,pitch]]);
+}
+function steppedWindow(k,c,d,y0,y1,v,face=6,pitch=0){
  const tint=k.blend(0x69818b,.052);
- k.panel(c,d,y0,y0,y1,y1,tint,'towerGlass');
+ pane(k,c,d,y0,y1,y1,tint,face,pitch);
  for(let u of [c,d])k.box(u,(y0+y1)*.5,.031,y1-y0,.088,ink,'alum',yaw(c,d));
  k.wall(c,d,y0,.026,.107,ink,'alum');
  k.wall(c,d,y1-.029,.029,.079,ink,'alum');
@@ -52,10 +59,11 @@ function steppedWindow(k,c,d,y0,y1,v){
  if(y0>14.47 && y0<19.01 && y1>15.1 && Math.min(c[0],d[0])> -185.1 && Math.min(c[1],d[1])> -15.344){
   const low=Math.max(y0,15),high=Math.min(y1,19.115),turn=yaw(c,d);
   if(high>low+.087){
-   for(const t of [0,1])k.box(at(c,d,t,-.056),(low+high)*.5,.024,high-low,.017,0xe0e3df,'read',turn);
-   for(let j=low+v;j<high-.15;j+=v)k.wall(c,d,j-.011,.022,.017,0xd6dbd8,'read',false,false,-.059);
-   k.wall(c,d,low+.004,.029,.017,0xdadfdf,'read',false,false,-.073);
-   k.wall(c,d,high-.032,.028,.017,0xe4e6e1,'read',false,false,-.068);
+   const nib=Math.min(.067,.044/distance(c,d)),start=at(c,d,nib),finish=at(c,d,1-nib);
+   for(const t of [nib,1-nib])k.box(at(c,d,t,-.056),(low+high)*.5,.024,high-low,.017,0xe0e3df,'read',turn);
+   for(let j=low+v;j<high-.15;j+=v)k.wall(start,finish,j-.011,.022,.017,0xd6dbd8,'read',false,false,-.059);
+   k.wall(start,finish,low+.004,.029,.017,0xdadfdf,'read',false,false,-.073);
+   k.wall(start,finish,high-.032,.028,.017,0xe4e6e1,'read',false,false,-.068);
   }
  }
 }
@@ -66,17 +74,17 @@ function endWall(k,a,b,roof,south){
  for(let i=0;i<n;i++){
   const t=i/n,u=(i+1)/n,A=get(t),B=get(u);
   const y=roof(...A),Y=roof(...B);
-  k.panel(A,B,10,10,y-.004,Y-.004,k.blend(0x566c76,.116),'towerGlass');
-  k.box(A,(10+y)*.5,.073,y-10,.118,alloy,'alum',yaw(a,b));
+  pane(k,A,B,10,y-.004,Y-.004,k.blend(0x566c76,.116));
+  k.box(A,(10+y)*.5,.061,y-10,.111,ink,'alum',yaw(a,b));
   // Clear panes are separated by alternating horizontal transoms and black gaskets.
   for(let j=1;j<35;j++){
    let height=10+j*.5;
    if(![3,6,8,10,12,14,17,20,22,24,27,30,32].includes(j)||height>Math.min(y,Y)-.24)continue;
    k.wall(A,B,height-.019,.038,.082,j===10?ink:0x313337,'alum');
   }
-  if(i===n-1)k.box(B,(10+Y)*.5,.079,Y-10,.147,alloy,'alum',yaw(a,b));
+  if(i===n-1)k.box(B,(10+Y)*.5,.065,Y-10,.129,ink,'alum',yaw(a,b));
  }
- k.rod(p3(a,roof(...a)),p3(b,roof(...b)),.049,alloy);
+ k.rod(p3(a,roof(...a)),p3(b,roof(...b)),.041,ink);
 }
 function louvre(k,c,d,y){
  k.wall(c,d,y,.502,.028,0x653626,'alum');
@@ -88,7 +96,9 @@ function folded(k,a,b,index,openings,isWest,roof,service=false){
  const fullVision=isWest&&index>=17&&index<=50&&!service;
  const low=fullVision?14:10;
  const mid=at(a,b,.5),y=roof(...mid),turn=yaw(a,b);
- const c=at(a,b,.012,service?.462:.568),d=b;
+ // On the long east elevation the glazed return faces southeast.
+ // Its projected width in the oblique panorama is about a quarter-bay.
+ const c=at(a,b,!service&&!isWest?.246:.012,service?.462:.568),d=b,pitch=distance(a,b);
  const tone=(service?palette:yidanFired)[(index*11+(index>>2))%palette.length];
  if(fullVision){
   if(index===21)gardenDoor(k,a,b);else steppedWindow(k,a,b,10,14,1.);
@@ -97,38 +107,45 @@ function folded(k,a,b,index,openings,isWest,roof,service=false){
  }
  // Clear return and its closure connect the inside of the corner to the
  // exterior wall without putting a collider across the recess.
- steppedWindow(k,a,c,low,y-.034,1.);
+ steppedWindow(k,a,c,low,y-.034,1.,2,pitch);
  k.barrier(a,c,low,y-low,.075);
  k.barrier(c,d,low,y-low,.087);
  k.face([p3(a,y-.036),p3(b,y-.036),p3(c,y-.036)],0x9ba09f,'roof');
  k.face([p3(c,low),p3(b,low),p3(a,low)],0xb9babb,'alum');
  for(const [u,v]of [[c,d],[a,c]]){
   k.wall(u,v,y-.061,.072,.127,alloy,'alum');
-  k.wall(u,v,low,.088,.118,0xd8d9d7,'alum');
+  k.wall(u,v,low,.088,.118,0x968e82,'alum');
  }
- k.box(c,(y+low)*.5,.043,y-low,.091,0x8e3f29,'alum',yaw(c,d));
- k.box(d,(y+low)*.5,.04,y-low,.065,seal,'alum',turn);
+ k.box(c,(y+low)*.5,.041,y-low,.094,0x4e3830,'alum',yaw(c,d));
+ if(!service){
+  // Recessed steel box behind the stop of each unit. The lip screens
+  // the white powder coating on the room side from the external view.
+  const az=yaw(c,d);
+  k.box(at(c,d,.983,-.034),(y+low)*.5,.036,y-low,.097,0x312b28,'rubber',az);
+  k.box(at(c,d,.991,-.013),(y+low)*.5,.027,y-low,.101,0x433429,'alum',az);
+ }
+ k.box(d,(y+low)*.5,.032,y-low,.061,0x473839,'alum',turn);
  const stop=y-.055,row=Math.ceil((stop-10)*2);
  for(let j=(low-10)*2;j<row;){
   const start=10+j*.5;
   const light=u=>u>=1&&u<row-1&&openings.includes((u-1).toString(36).toUpperCase());
   if(light(j)){
    let last=j;while(light(last+1))last++;
-   steppedWindow(k,c,d,start,10+(last+1)*.5,.5);
+   steppedWindow(k,c,d,start,10+(last+1)*.5,.5,4,pitch);
    j=last+1;
   }else{
    const height=Math.min(start+.5,stop)-start;
    if(height>.017){
     if(!service&&isWest&&[9,15].includes(index)&&[6,7,15,16].includes(j))louvre(k,c,d,start);
     else{
-     k.wall(c,d,start+.008,height-.015,.123,k.blend(tone,.035),'clay',true);
+     k.wall(c,d,start+.0045,height-.009,.123,k.blend(tone,.044),'clay',true);
      if(!service&&height>.032){
-       k.wall(c,d,start+.008,.012,.142,0x76412d,'clay',false,false,.014);
-       k.wall(c,d,start+height-.015,.008,.126,0x9d6040,'clay',false,false,.008)
+       k.wall(c,d,start+.006,.008,.121,0x804632,'clay',false,false,.003);
+       k.wall(c,d,start+height-.01,.005,.121,0x9d6040,'clay',false,false,.002)
      }
-     k.wall(c,d,start-.006,.012,.075,seal,'clay');
+     k.wall(c,d,start-.005,.01,.106,seal,'clay');
      if(!service){
-      const u=at(c,d,0,-.065),v=at(c,d,1,-.065);
+      const u=at(c,d,.011,-.065),v=at(c,d,.985,-.065);
       k.panel(v,u,start+.004,start+.004,start+height-.003,start+height-.003,0xeae9e2,'solid');
      }
     }

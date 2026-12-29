@@ -1,3 +1,4 @@
+import {timepiece} from './timepiece.js';
 import {createPaneWater} from '../library/beads.js';
 import {serialPlates} from '../library/journals.js';
 import {D as lynnScene} from '../src/base.js';
@@ -6692,39 +6693,7 @@ vec3 lynnStreet(vec3 p,vec3 ray,float lod){
     trainingClass();specialCollections();trainingDetails();computerCommons();
   }
   function trainingDetails(){
-    // Clock hands follow the school's simulated local time.
-    const x=-31.414,y=11.746,z=-20.271,r=.232;
-    stamp('cyl24','instrument','#4d5453',x,y,z,r,.064,r,0,PI*.5);
-    const c=canvas(320,320);
-    if(c){
-      c.fillStyle='#faf9ef';c.fillRect(0,0,320,320);
-      c.textAlign='center';c.textBaseline='middle';c.font='500 23px sans-serif';
-      for(let i=0;i<60;i++){
-        const t=TAU*i/60,s=Math.sin(t),co=-Math.cos(t),u=i%5?141:126;
-        line(c,'#252528',160+s*u,160+co*u,160+s*148,160+co*148,i%5?1.8:4.5);
-        if(i%5===0){c.fillStyle='#2a2c30';c.fillText(String(i/5||12),160+111*s,160+111*co);}
-      }
-    }
-    const m=new T.MeshStandardMaterial({map:map(c),roughness:.632});
-    materials.add(m);lightMaterial(m,'inside',.41,.37);
-    const face=mediaMesh(new T.CircleGeometry(.213,36),m,[x,y,z-.034],'G309 · 挂钟');
-    face.rotation.y=PI;
-    const hands=[0,1,2].map(i=>{
-      const length=[.116,.165,.188][i];
-      const material=new T.MeshBasicMaterial({color:i===2?'#953530':'#373434'});
-      materials.add(material);
-      const needle=new T.Mesh(new T.BoxGeometry([.013,.007,.003][i],length+.03,.003),material);
-      needle.position.y=(length-.03)*.5;const hub=new T.Group();hub.position.set(0,0,.006+.005*i);
-      hub.add(needle);face.add(hub);
-      return hub;
-    });
-    stamp('cyl12','instrument','#8c3c25',x,y,z-.054,.011,.009,.011,0,PI*.5);
-    let last=-1;
-    mediaTicks.push(()=>{
-      const now=Math.floor((climate?.hour??14.33)*3600);
-      if(now===last)return;
-      last=now;for(let j=0;j<3;j++)hands[j].rotation.z=-TAU*now/[43200,3600,60][j];
-    });
+    timepiece({T,canvas,map,lightMaterial,mediaMesh,mediaTicks,materials,climate,D:lynnScene,world});
     const front=-30.083;
     box(-31.603,9.061,-20.226,4.3,.121,.039,'metal','#9d9e96');
     box(-32.701,9.061,front+.043,3.196,.112,.027,'metal','#989a97');

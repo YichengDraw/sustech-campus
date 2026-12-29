@@ -71,7 +71,7 @@
   await Promise.all(Array.from({length:5},worker));
   window.campusBytes=data;
   status.textContent='正在展开校园模型';by('loaded').textContent='50%';by('fill').style.width='50%';
-  const script=document.createElement('script');script.src='program.js?v=5';
+  const script=document.createElement('script');script.src='program.js?v=6';
   script.onerror=()=>window.bootError('场景程序加载失败');
   document.body.append(script);
  }catch(e){window.bootError(e.message)}

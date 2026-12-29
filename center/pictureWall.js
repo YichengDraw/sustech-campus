@@ -2,6 +2,9 @@
 // leg returns, pad colours, central rail and vent positions follow the
 // library photograph. Local bay lengths are inferred from book and seat sizes.
 import * as T from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {ornament,ceramicOrbs} from './inlay.js';
+import {libraryIndex} from './wallIndex.js';
 import {PI,seedRand,shift,p3} from './kit.js';
 import {tileW,tileH,CW,CH} from './catalogue.js';
 import {datum as B} from './plan.js';
@@ -34,12 +37,14 @@ function folios(k,p,angle) {
    if(!k.mm.jackets)return;
    const gap=j===8&&row===2||j===4&&row===1||j===10&&row===3;
    if(gap||r()<.046)return;
-   const n=Math.floor(8+r()*12),limit=u+w*.5-.037;
-   let x=u-w*.5+.057+r()*.144;
+   const groupLean=(j+row*3)%8===5?.069:(row+j*3)%9===1?.039:0;
+   const n=Math.floor(8+r()*13),limit=u+w*.5-.042;
+   let x=u-w*.5+.041+r()*.087;
+   const rowH=.213+.067*r();
    const palette=(7*j+row*13+4)%64;
    for(let i=0;i<n;i++){
-    const width=.018+.022*r(),height=.212+.085*r();
-    const turn=i===n-1&&r()>.314?.032+.061*r():0;
+    const width=.018+.024*r(),height=rowH+(.5-r())*(row%2?.023:.057);
+    const turn=groupLean||(i===n-1&&r()>.314?.032+.061*r():0);
     if(x+width+turn+.004>limit)break;
     const id=(palette+Math.floor(i*(.501+r()*2.641)))%64;
     volume(id,x,y+.011,.315-.045*r(),width,height,.177+.068*r(),turn);
@@ -68,7 +73,7 @@ export function pictureWall(k){
  const block=(x,z,y,w,d,h,c,m='veneer',col=false)=>k.box(P(x,z),B+y,w,h,d,c,m,0,false,col);
  const rail=(p,y,q,t,r,c=0xe6e6e4,m='tubMetal',type='round')=>k.rod(p3(W(p),B+y),p3(W(q),B+t),r,c,m,type);
  const face=(a,b,h,t,d,c,m='veneer',s=0)=>k.wall(W(a),W(b),B+h,t,d,c,m,false,false,s);
- const wood=[0x8f6241,0x8e6041,0x946847,0x8a5d3f,0x8d6143],honey=0xac8159;
+ const wood=[0x835638,0x80543b,0x895f43,0x805638,0x885b38],honey=0x997452;
  function slab(poly,t,thickness,collision=true,c=0x996d48,m='veneer',edge=0x8b5d42){
   const ring=poly.map(W);k.slab(ring,B+t,thickness,c,m,[],{cast:false,collision,edge,under:0x554433,side:m,uv:.619});
  }
@@ -84,6 +89,8 @@ export function pictureWall(k){
  const seats=[];
  function plank(a,b,h,i){
   face(a,b,h-.029,.029,.034,honey);
+  rail(a,h-.003,b,h-.003,.0058,0xa47b56,'wood');
+  rail(a,h-.036,b,h-.036,.0031,0x4d3421,'wood');
   if(i){
    face(a,b,h-.045,.008,.019,0x563420,'wood');
    face(a,b,h-.308,.231,.019,wood[i]);
@@ -96,8 +103,14 @@ export function pictureWall(k){
  function pad(a,b,next,side,h,t,c){
   const edge=mix(a,b,t);
   const q=mix(edge,next,.278),r=Math.atan2(a[1]-b[1],b[0]-a[0]);
-  k.primitive('smooth',W(q),B+h+.041,.871,.091,.417,c,'textile',r);
-  k.box(W(q),B+h+.027,.769,.045,.31,0x454b4b,'textile',r);
+  const size=t>.7?.661:.851,d=.407,depth=.114;
+  if(!k.geos.stepPad)k.geos.stepPad=new RoundedBoxGeometry(.811,depth,d,2,.034).scale(1/.811,1/depth,1/d);
+  k.primitive('stepPad',W(q),B+h+.062,size,depth,d,c,'textile',r);
+  k.shadow(W(q),B+h,size+.218,d+.188,r);
+  k.box(W(q),B+h+.018,size-.065,.023,d-.047,0x353a39,'textile',r);
+  for(const v of [-.203,.203]){
+   k.rod(p3(shift(W(q),r,-size*.5+.041,v),B+h+.076),p3(shift(W(q),r,size*.5-.041,v),B+h+.076),.0023,0x383b41,'textile');
+  }
   seats.push([W(q),B+h-.356,r,side]);
  }
  for(let j=0;j<4;j++){
@@ -107,10 +120,16 @@ export function pictureWall(k){
   if(j===3)left.push([.356,4.477],[.356,6.46]);
   slab(left,h,h,true,wood[j]);
   plank(a,b,h,j);
-  if(j===1||j===2)pad(a,b,mix(f,g,.772),1,h,.772,j===1?0x20456c:0x6c747b);
+  if(j===2||j===3){
+   const t=j===2?.673:.793;
+   pad(a,b,mix(f,g,t),1,h,t,j===2?0x234f79:0x777e85);
+  }
   const A=R(t0[j]),D=R(t0[j+1]),F=postsR[j],G=postsR[j+1];
   slab([A,F,G,D],h,h,true,wood[j]);plank(A,F,h,j);
-  if(j===1||j===3)pad(A,F,mix(D,G,.314),1,h,.314,j===1?0x717578:0x354762);
+  if(j===0||j===2||j===3){
+   const t=j===3?.86:j===2?.422:.46;
+   pad(A,F,mix(D,G,t),1,h,t,j===3?0x254972:0x72797f);
+  }
  }
  slab([postsL[4],L(7),L(9),R(9),R(7),postsR[4],[xEnd,.349],[.346,.349],[.346,4.477]],top,top,true,0x916240);
  plank(postsL[4],L(7),top,4);plank(R(7),postsR[4],top,4);
@@ -124,10 +143,10 @@ export function pictureWall(k){
   if((i&1)===1){
    const a=i===1?.037:.088,b=i===1?.948:i===3?.964:.926;
    const u=mix(l,r,a),v=mix(l,r,b),w=mix(m,n,a),z=mix(m,n,b);
-   const tint=0xece6da;
+   const tint=0xd5c9b3;
    slab([u,v,z,w],h+.006,.009,false,tint,'desk',0xd6cebb);
-   face(u,v,h-height+.006,height-.001,.033,0xe9e6db,'desk');
-   face(u,v,h-.013,.017,.041,0xeae5d6,'alum');
+   face(u,v,h-height+.006,height-.001,.033,0xddd5c2,'desk');
+   face(u,v,h-.013,.017,.041,0xd9d0c2,'alum');
    for(const d of [.104,.161])face(mix(u,w,d),mix(v,z,d),h+.006,.0017,.007,0xcfc6b0,'alum');
    for(let j=0;j<5;j++)face(mix(u,v,.154+j*.153),mix(u,v,.155+j*.153),h-height+.006,height-.021,.034,0xaea998,'alum');
   }
@@ -163,86 +182,108 @@ export function pictureWall(k){
  }
  // L-shaped luminous wall, with the library's sparse clusters of spines,
  // vitrines and wayfinding stripes. The individual titles are illustrative.
- k.mm.wallbox=k.mm.lamp.clone();k.mm.wallbox.emissive.setHex(0xeff6ff);k.mm.wallbox.emissiveIntensity=2.51;
- const names=['新书','文学','旅行','设计','绘画','摄影','社会','教育','历史','自然','天文','数学','工程','艺术','环境'];
+ k.mm.wallbox=k.mm.lamp.clone();k.mm.wallbox.emissive.setHex(0xeff6ff);k.mm.wallbox.emissiveIntensity=2.365;
+ const index=libraryIndex(k);
  function bays(side,count,end){
   const angle=side?0:PI/2,w=(end-.356)/count;
   const shelf=folios(k,P(0,0),angle);
   const local=(s,d)=>side?[s,d]:[d,s];
   const draw=(s,d,y,a,b,h,c,m='alum',hit=false)=>k.box(W(local(s,d)),B+y,a,h,b,c,m,angle,false,hit);
-  const top=3.463,gap=.387;
+  const top=3.352,gap=.387;
   const wall=(end+.356)*.5;
   draw(wall,.005,2.298,end-.346,.245,4.632,0x865b42,'veneer',true);
-  draw(wall,.137,3.983,end-.363,.342,1.071,0x77604b,'veneer');
+  draw(wall,.137,3.976,end-.363,.342,1.261,0x71573e,'veneer');
   for(let j=0;j<count;j++){
    const p=.356+j*w,b=p+w,s=(p+b)*.5,offset=side?0:(j>=6?2:j>=4?1:0);
    const low=height*(9-2*offset),h=top-low;
    draw(s,.176,low*.5,w-.003,.359,low-.002,0x956749,'veneer',true);
    draw(s,.136,(low+top)*.5,w-.013,.044,h-.019,0xf2f6fd,'wallbox');
-   draw(s,.331,top-.142,w-.031,.047,.179,0xe6c98f,'desk');
+   draw(s,.331,top-.142,w-.031,.047,.231,0xeee8d8,'desk');
    draw(p+.056,.357,top-.142,.041,.088,.014,0xc0995d,'alum');
    const pa=side?p:b,pb=side?b:p;
    const id=side?9+j:8-j;
-   k.sign(W(local(pa+(pb-pa)*.043,.362)),W(local(pb-(pb-pa)*.043,.362)),B+top-.142,.085,names[id]+'    /    '+String(id+11),'#e4e6df','#56808a',42);
-   draw(p,.247,(low+top)*.5,.024,.315,h+.007,0xe5e3d8);
-   draw(p,.406,(low+top)*.5,.029,.023,h,0xcac5b7);
+   index(id,W(local(pa+(pb-pa)*.023,.361)),W(local(pb-(pb-pa)*.023,.361)),B+top-.139);
+   draw(p,.247,(low+top)*.5,.024,.315,h+.007,0xcbd3d3);
+   draw(p,.406,(low+top)*.5,.039,.023,h,0xb6babd);
    for(let row=-offset;row<4;row++){
     const y=1.494+.017+gap*row;
     const f=Math.max(y,low+.018);
     draw(s,.265,f,w-.012,.311,.021,0xe4dfd3);
     draw(s,.418,f+.001,w-.018,.012,.027,0xb8afa5);
     if(row===3&&((!side&&(j===2||j===3))||side&&j===2)){
-     trinkets(side,j,s,f,local);
-    }else shelf.books(side?s:-s,f,w,id,row+offset);
+     const pt=W(local(s,.296));
+     if(side)ceramicOrbs(k,pt,B+f+.012);
+     else ornament(k,pt,B+f+.011,j===3?1:2);
+    }else if(!side&&j===5&&row===-1)ornament(k,W(local(s,.294)),B+f+.011,0);
+    else shelf.books(side?s:-s,f,w,id,row+offset);
    }
-   draw(s,.254,top-.234,w-.012,.302,.021,0xf4ede5);
+   draw(s,.254,top-.269,w-.012,.302,.021,0xf4ede5);
   }
   draw(end,.255,2.289,.036,.323,2.329,0xb9afa5);
   draw(wall,.249,top+.013,end-.308,.464,.041,0x9f7959,'veneer');
-  const mark=side?.665:6.733,slot=side?4.054:3.982;
-  draw(mark,.363,slot,.739,.044,.251,0xf8f7ef,'read');
-  draw(mark,.388,slot,.679,.021,.203,0x696868);
-  for(let j=0;j<6;j++)draw(mark,.409,slot-.085+.034*j,.678,.026,.019,0xf2eee8,'read');
+  const mark=side?.665:7.672,slot=side?4.103:3.706,lip=side?0:1.681;
+  draw(mark,lip+.363,slot,side?.739:.614,.044,side?.251:.228,0xf8f7ef,'read');
+  draw(mark,lip+.388,slot,side?.679:.568,.021,.193,0x696868);
+  for(let j=0;j<6;j++)draw(mark,lip+.409,slot-.083+.0331*j,side?.678:.567,.026,.017,0xf2eee8,'read');
   shelf.finish(side?'litGalleryB':'litGalleryA');
- }
- function trinkets(side,j,s,y,local){
-  if(side){
-   for(const [off,r,c] of [[-.289,.152,0x748e94],[.012,.09,0x95774b],[.246,.127,0x324760]]){
-    k.primitive('smooth',W(local(s+off,.286)),B+y+r+.016,2*r,2*r,2*r,c,'desk');
-   }
-  }else{
-   const color=j===2?0x394263:0x85684a;
-   const pt=(a,d)=>local(s+a,.286+d);
-   k.primitive('smooth',W(pt(0,0)),B+y+.159,.103,.116,.271,color,'desk');
-   for(const a of [-.081,.082])for(const d of [-.025,.029])rail(pt(a,d),y+.154,pt(a*1.21,d),y+.017,.014,color,'desk');
-   rail(pt(-.083,0),y+.182,pt(-.154,0),y+.263,.039,color,'desk');
-   rail(pt(-.134,0),y+.243,pt(-.216,0),y+.237,.027,color,'desk');
-   rail(pt(.111,0),y+.185,pt(.193,0),y+.116,.012,color,'desk');
-  }
  }
  bays(false,9,zEnd);bays(true,6,xEnd);
  block(.149,.151,2.318,.415,.422,4.631,0x76543b,'veneer',true);
  // Timber reveal at the soffit. Thin incandescent-coloured accents at
  // the edges, with a larger diffuse ceiling panel over the high landing.
- const canopy=[[-.077,-.061],[xEnd,-.061],[xEnd,4.738],[4.726,5.511],[2.763,zEnd],[-.077,zEnd]];
+ const canopy=[[-.077,-.061],[xEnd,-.061],[xEnd,3.53],[4.18,4.66],[1.76,5.919],[1.72,zEnd],[-.077,zEnd]];
  k.slab(canopy.map(W),B+4.333,.108,0x886041,'veneer',[],{cast:false,collision:false,edge:0x865b42,under:0x865f46,side:'veneer',soffit:'veneer'});
  // The right edge of the ceiling drops towards the adjacent flight.
- const beamA=[4.444,3.284],beamB=[xEnd,3.317],hMin=3.081;
- const hi=x=>B+4.231-(4.231-hMin)*((x-ox)-beamA[0])/(xEnd-beamA[0]);
- const right=[beamA,beamB,[xEnd,.28],[beamA[0],.28]];
- k.slab(right.map(W),hi,.072,0x835e43,'veneer',[],{cast:false,collision:false,edge:0x74503b,under:0x845e44,side:'veneer',soffit:'veneer'});
- k.panel(W(beamA),W(beamB),B+4.218,B+hMin-.058,B+4.282,B+4.282,0x75523c,'veneer');
- k.panel(W(beamB),W([xEnd,.28]),B+hMin-.049,B+hMin-.049,B+4.277,B+4.277,0x785742,'veneer');
- block(2.663,3.127,4.174,2.751,1.184,.071,0x87765e,'alum');
- block(2.663,3.127,4.123,2.637,1.094,.043,0xfff8ed,'lamp');
- for(const d of [-1.359,1.359])block(2.663+d,3.127,4.134,.036,1.268,.074,0xa9a393,'alum');
- for(const d of [-.574,.574])block(2.663,3.127+d,4.151,2.651,.024,.061,0xb3a598,'alum');
- for(let t=0;t<8;t++){
-   const q=1.514+.328*t;
-   block(q,3.127,4.089,.013,1.082,.021,0xb3afa5,'alum')
+ const beamA=[4.06,3.489],beamB=[xEnd,3.317],hMin=2.915;
+ const hi=(x,z)=>B+4.09-(4.09-hMin-.473*Math.max(0,Math.min(1,(beamB[1]-(z-oz))/(beamB[1]-.452))))*((x-ox)-beamA[0])/(beamB[0]-beamA[0]);
+ // The sloped return stops short of the side bookcase: air and task
+ // lighting occupy a shallow well in the top of this bay.
+ const right=[beamA,beamB,[xEnd,.452],[beamA[0],.452]];
+ k.slab(right.map(W),hi,.048,0x835e43,'veneer',[],{cast:false,collision:false,edge:0x74503b,under:0x845e44,side:'veneer',soffit:'veneer'});
+ const leftA=[.357,5.231],leftB=beamA;
+ const edgeBand=(a,b,h1,h2,c)=>{
+  const cap=4.641;
+  k.panel(W(a),W(b),B+h1,B+h2,B+cap,B+cap,c,'veneer');
+  rail(a,h1,b,h2,.009,0x533d31,'wood');
+ };
+ edgeBand(beamA,beamB,4.044,hMin-.047,0x624938);
+ edgeBand(beamB,[xEnd,.452],hMin-.047,hMin+.426,0x694f3c);
+ edgeBand([beamA[0],.452],beamA,4.044,4.044,0x664931);
+ edgeBand(leftA,leftB,4.008,4.044,0x6c533f);
+ // The stair passes over the seats. Its deep apron frames the lamp.
+ // A second inner panel gives the air register its actual recess.
+ const F=[1.983,6.285],G=[5.446,4.981],H=[7.001,3.779],J=[1.983,zEnd];
+ edgeBand(J,F,3.169,3.21,0x64523f);
+ edgeBand(F,G,3.744,3.744,0x645141);
+ edgeBand(G,H,3.744,2.712,0x5c493a);
+ const head=(x,z)=>B+3.192+(oz+zEnd-z)*.014;
+ k.slab([[.315,zEnd],J,F,[.315,F[1]]].map(W),head,.024,0x69513d,'veneer',[],{side:'veneer',cast:false,collision:false,edge:0x674f3c,under:0x78664f});
+ edgeBand([.315,F[1]],F,3.209,3.209,0x614938);
+ edgeBand(J,[.315,zEnd],3.166,3.166,0x6f5944);
+ // Suspend a closed shadow gap under the long flight.
+ k.slab([F,G,[G[0]-.024,G[1]-.058],[F[0]-.024,F[1]-.058]].map(W),B+3.766,.022,0x6c5742,'veneer',[],{side:'veneer',cast:false,collision:false,edge:0x594130,under:0x695642});
+ // The vertical duct above the reveal catches light from the opal panel.
+ const back1=[.359,F[1]],back2=[beamA[0],beamA[1]];
+ k.slab([F,G,back2,back1].map(W),B+4.454,.118,0x6c5742,'veneer',[],{side:'veneer',cast:false,collision:false,edge:0x594130,under:0x695642});
+ for(const u of [.203,.496,.785]){
+  const point=mix(F,G,u);rail(point,3.749,point,4.606,.0023,0x443124,'wood');
  }
- // Timber return above the two air slots.
+ // The cut at the landing closes along the neighbouring return.
+ edgeBand(H,beamB,2.712,hMin-.047,0x6b5141);
+ const tail=x=>B+.017+(x-ox<4.1?4.044:x-ox<5.49?3.744:x-ox<6.8?hMin-.047:2.712);
+ k.slab([G,H,beamB,beamA].map(W),tail,.017,0x684d38,'veneer',[],{side:'veneer',cast:false,collision:false,edge:0x5d4032,under:0x6f533c});
+ // Opal recessed light with two layers of aluminium trim.
+ block(2.663,3.127,4.096,2.751,1.184,.071,0x87765e,'alum');
+ block(2.663,3.127,4.041,2.637,1.094,.071,0xfff8ed,'lamp');
+ for(const d of [-1.359,1.359])block(2.663+d,3.127,4.039,.052,1.268,.106,0xc5beae,'alum');
+ for(const d of [-.574,.574]){
+  block(2.663,3.127+d,4.006,2.695,.052,.089,0xc3bdac,'alum');
+  block(2.663,3.134+d,3.967,2.695,.078,.018,0xf0eee5,'read');
+ }
+ // Timber return above the two air slots. Conceal the transom above
+ // the blind left-hand end, keeping the first louvre free.
  block(.515,6.914,4.208,.963,5.349,.044,0x71543d,'veneer');
+ block(.532,7.432,4.175,.126,4.229,.059,0x5e4637,'veneer');
  for(const [q,y,rot] of seats)k.seat(q,y,rot,'在灯光书墙前落座',.433);
  k.spawn('一丹一层 · 灯光书墙',P(7.551,8.026),B,P(2.114,3.321),B+1.763);
 }

@@ -1,6 +1,7 @@
 import {T,point,standard,rng} from '../../src/base.js';
 import {Soup,paintTexture,CN} from '../../src/geom.js';
 import {lerp3,tint,barrier,mesh,masonry} from './kit.js';
+import {railCap} from './caprail.js';
 const white=0xd6dcd9;
 function level(p,up){return [p[0],p[1]+up,p[2]]}
 
@@ -42,34 +43,45 @@ export function rails(b,path,start,end,V,side,kind,garden) {
   });
   mesh(b,block,park?'white':masonry('wall'),park?'栈桥橙色边梁':'桥缘石材',false);
   if(walk)return;
+  const cap=park?null:railCap(b,kind);
   path.parts(start,end,12.9,(u,v)=>{
     const A=p(u),B=p(v);
     const a=Math.atan2(A[2]-B[2],B[0]-A[0]),len=Math.hypot(B[0]-A[0],B[2]-A[2]);
     barrier(A,B,high,Math.max(.19,t));
-    const floor=f+.026,rail=park?high-.064:high-.135;
+    const floor=f+.026,rail=park?high-.064:welcome?high-.142:high-.173;
     function beam(y,h,d,c,material='tint'){
       b.beam(material,level(A,y),level(B,y),h,d,c);
     }
     beam(floor,.023,park?.066:.114,park?0x657073:white);
     beam(rail,.024,park?.077:.126,park?0x798180:white);
-    beam(high,park?.065:welcome?.031:.028,park?.129:welcome?.154:.145,top);
+    if(park)beam(high,.065,.129,top);
+    else cap.build(A,B,high,welcome?.129:.118,welcome?.032:.029,top);
     if(welcome){
-      beam(high-.018,.007,.143,0x707677);
+      beam(high-.018,.006,.117,0x8b9290);
       beam(floor+.013,.006,.126,0xf8f9ef);
     }
     const count=Math.max(1,Math.round(len/(park?1.55:1.275)));
-    const blades=Math.max(2,Math.round(len/count/(park?.118:.109)));
+    const blades=Math.max(2,Math.round(len/count/(park?.118:welcome?.112:.124)));
     for(let j=0;j<count;j++){
       const position=(t,h)=>level(lerp3(A,B,(t+j)/count),h);
       b.box('tint',...position(0,(floor+high)/2),park?.055:.028,high-floor,park?.076:.113,a,park?0x939d9b:white);
-      if(!park)b.box('tint',...position(0,floor+.009),.079,.026,.146,a,0xc6c8c3);
+      if(!park){
+        b.box('tint',...position(0,floor+.009),.079,.026,.146,a,0xc6c8c3);
+        const join=(t,d,h)=>{let [x,y,z]=position(t,h);[x,z]=point(x,z,a,0,d);return [x,y,z]};
+        for(let d of [-.026,.026]){
+          b.disk('steel',...join(d*count/len,-side*.04,floor+.024),.0068,.008,a,0xc8c7c0,6,false);
+          if(j%2===0)b.disk('tint',...join(.011,d,high+.016),.0061,.0035,a,0xadada8,7,false)
+        }
+        if(j%3===0)b.box('tint',...join(.086,0,high+.001),.003,.0319,welcome?.129:.118,a,0x838b8e,false,false);
+      }
       for(let k=1;k<blades;k++){
         let c=park?0x9ba4a4:welcome?tint(0xdce3e7,.82+r()*.115):white;
-        b.box('tint',...position(k/blades,(floor+rail)/2),park?.022:.016,rail-floor,park?.037:.103,a,c,false,true);
+        b.box('tint',...position(k/blades,(floor+rail)/2),park?.022:welcome?.014:.012,rail-floor,park?.037:.073,a,c,false,true);
       }
     }
     if(garden)garden.trough(A,B,side,welcome);
   });
+  cap?.flush();
   for(let u of [start,end]){
     const a=path.at(u).a;
     const tube=(w,d,h,y,c)=>b.box('tint',...p(u,y),w,h,d,a,c);

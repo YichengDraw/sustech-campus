@@ -1,4 +1,6 @@
-import {hallWordmark,highBack,waterStation} from './zhihuaTier.js';
+import {room106,detailed106} from './zhihuaHall.js';
+import {deskNumbers106,tray106} from './zhihuaDesk.js';
+import {hallWordmark,avRack106} from './zhihuaTier.js';
 import {D,T,V,PI,TAU,clamp,standard} from './base.js';
 import {Batch,Soup,sign,paintTexture,CN} from './geom.js';
 // Cross-checks: guide-cr rooms sj/106,108,206,501,508,509; sxy/101,103,107.
@@ -69,7 +71,7 @@ export function fitRoom(q){
  if(key==='maple'||key==='porcelain')q.floorColor=0x73757b
 }
 export function netback(b,q,x,y,z,a,scale,style){
- b.put(q.design?.sweep&&y-q.y<.443?highBack(net):net,'lectureMesh',x,y,z,scale,1,scale,a,style==='meshGrey'?q.design?.sweep?0xb7acb6:0xb0abb4:0x2e343a,false)
+ b.put(net,'lectureMesh',x,y,z,scale,1,scale,a,style==='meshGrey'?0xb0abb4:0x2e343a,false)
 }
 function deskCurvePoint(q,curve,u,v,Y,x,z,y){
  const t=curve.yaw(u+x);
@@ -77,21 +79,20 @@ function deskCurvePoint(q,curve,u,v,Y,x,z,y){
 }
 function curvedTop(q,curve,u,v,Y,d,state){
  const sheet=q.tierSheet??=new Soup(),wood=q.tierLip??=new Soup();
- const h=q.design.span*.5-.00034,L=d*.5;
- const surface=0xaea3a6,edge=0x9f9594;
+ const h=q.design.span*.5-.000004,L=d*.5;
+ const surface=0xada2a9,edge=0x937767;
  // z, elevation and material of the next strip. The 3 mm ABS pencil
  // edge is rolled over the viewer side, the maple band faces the board.
  const profile=[
   [L-.004,.7525,surface],[-L+.017,.7525,0x766964],
   [-L+.014,.7525,0xf4deb4,1],[-L+.009,.7561,0xefd6a0,1],
   [-L+.002,.7561,0xe5c384,1],[-L-.002,.7544,0xe1bb7a,1],
-  [-L-.004,.7511,0xe5bd82,1],[-L-.004,.7071,0xc4a374,1],
-  [-L-.001,.7023,0x967a54,1],[-L+.004,.7013,0x725840,1],
-  [-L+.004,.698,0xeacb9b,1],[-L+.004,.202,0xe2bc84,1],
-  [-L+.035,.202,0xdcb985,1],[-L+.035,.7135,0x7d7576],
-  [L-.004,.7135,0x897d7a],[L-.001,.7144,edge],
-  [L,.717,edge],[L,.7433,0x6d6564],[L,.7446,0x978782],
-  [L,.7486,0xb8adab],[L-.0012,.7513,0xccc1b7],
+  [-L-.004,.7511,0xe3c898,1],[-L-.004,.222,0xd2ad7a,1],
+  [-L-.003,.206,0xb69671,1],[-L+.001,.202,0xb4966d,1],
+  [-L+.031,.202,0x9b784b,1],[-L+.031,.7115,0x5f5352],
+  [L-.005,.7115,0x6e594c],[L-.002,.7133,0x88634c],
+  [L-.001,.716,0x735449],[L-.001,.7391,0x775c51],[L,.7416,0xb48c72],
+  [L,.7486,0xd0ab8e],[L-.0012,.7513,0xd3a986],
   [L-.004,.7525]
  ];
  const P=(x,[z,y])=>deskCurvePoint(q,curve,u,v,Y,x,z,y);
@@ -111,9 +112,17 @@ function curvedTop(q,curve,u,v,Y,d,state){
    if(s<0){const z=z0;z0=z1;z1=z}
    g.quad(P(a,[z0,y0]),P(a,[z0,y1]),P(a,[z1,y1]),P(a,[z1,y0]),c,y1-y0,Math.abs(z1-z0))
   };
-  cap(-L+.014,L-.002,.714,.7522,0x958782,sheet);
-  cap(-L+.004,-L+.035,.202,.713,0xdcb989,wood);
-  cap(-L-.003,-L+.014,.706,.755,0xe9c786,wood);
+  cap(-L-.004,L,.113,.75,0xe0c392,wood);
+  cap(-L-.003,-L+.014,.749,.755,0xe9c786,wood);
+  const b=s*(h-.029),fa=-L-.004,fb=L-.001;
+  const corners=[[fa,.113],[fb,.113],[fb,.717],[fa,.717]];
+  const inside=corners.map(p=>P(b,p));if(s<0)inside.reverse();
+  wood.quad(...inside,0xc8a575,d,.604);
+  for(let j of [0,1,3]){
+   const next=(j+1)%4,p=corners[j],q=corners[next],rim=[P(a,p),P(a,q),P(b,q),P(b,p)];
+   if(s<0)rim.reverse();
+   wood.quad(...rim,0xe4be86,.61,.029);
+  }
  }
 }
 
@@ -124,12 +133,13 @@ export function tierDesk(b,detail,q,u,v,Y,t,w,d,state){
  const white=k==='porcelain',wood=k==='walnut',facing=white?0xf5f5fd:wood?0xb28b61:oak;
  const table=white?0xf6f5f6:wood?0xeacd8d:0x9f9499;
  const lip=-d*.5+.007;
- if(state.curve)curvedTop(q,state.curve,u,v,Y,d,state);
- else{
+ if(state.curve){
+  curvedTop(q,state.curve,u,v,Y,d,state);
+  return tray106(b,detail,P,ang,state,w,d)
+ }
  box(wood?'satin':'enamel',0,0,.733,w,.039,d,table);
  box(white?'punched':'veneer',0,lip+.011,.459,w-.002,.517,.031,facing);
  if(!white)box('veneer',0,lip,.732,w,.055,.021,facing);
- }
  if(white){
   // The welded basket hangs below each work surface.
   for(let j=-1;j<2;j++)detail.rod('satin',P(-w*.391,.038+j*.074,.499),P(w*.391,.038+j*.074,.499),.0042,0xc3c7ca,4,1,false);
@@ -155,10 +165,7 @@ export function tierDesk(b,detail,q,u,v,Y,t,w,d,state){
  if(!white&&state.socket){
   let sx=state.last?-.16:w*.5-.132;
   detail.disk('satin',...P(sx,-.116,.753),.056,.006,0,0xaeb1b1,18,false);
-  if(state.curve){
-    detail.disk('alloy',...P(sx,-.116,.757),.047,.004,0,0xc1bbbc,20,false);
-    detail.box('eduFrame',...P(sx,-.117,.759),.013,.002,.019,ang,0x474449,false,false);
-   }else detail.disk('ink',...P(sx,-.116,.757),.046,.004,0,0xeeeeee,16,false);
+  detail.disk('ink',...P(sx,-.116,.757),.046,.004,0,0xeeeeee,16,false);
   if(!wood&&state.raised){
    detail.disk('eduFrame',...P(sx,-.116,.804),.041,.094,0,0xffffff,16,false);
    detail.disk('aluminium',...P(sx,-.116,.854),.044,.008,0,0xe3e4e5,16,false);
@@ -180,10 +187,11 @@ export function numberPlace(detail,q,x,z,y,t,w,d,index,curve=null){
   const mark=(z,y)=>P(u+.0087,z,y);
   g.quad(mark(b+.062,1.038),mark(b-.062,1.038),mark(b-.062,1.106),mark(b+.062,1.106),0xff914d,...uv)
  }else{
-  const u=-.202*w,b=-d*.5+.063;
+  const u=curve?-0.348*w:-.202*w,b=-d*.5+(curve?.041:.063);
   if(wood)detail.box('white',...P(u,b,.7667),.105,.0018,.052,q.a+t,0xfffcf1,false,false);
   const mark=curve?((a,c)=>deskCurvePoint(q,curve,x,z,y,(a+u)*cs,c+b,.7531)):((x,z)=>P(x+u,z+b,.7681));
-  g.quad(mark(-.058,.031),mark(.058,.031),mark(.058,-.031),mark(-.058,-.031),wood?0x3d3430:k==='porcelain'?0x929fa9:0xffffff,...uv)
+  if(curve)g.quad(mark(-.061,.035),mark(.061,.035),mark(.061,-.035),mark(-.061,-.035),0xffffff,...uv);
+  else g.quad(mark(-.058,.031),mark(.058,.031),mark(.058,-.031),mark(-.058,-.031),wood?0x3d3430:k==='porcelain'?0x929fa9:0xffffff,...uv)
  }
 }
 export function finishNumbers(q,b){
@@ -193,9 +201,9 @@ export function finishNumbers(q,b){
   b.group.add(panel,lip);delete q.tierSheet;delete q.tierLip;
  }
  if(q.interior==='maple')sideDoors(q,b);
- if(q.design?.sweep)waterStation(q,b);
+ if(q.design?.sweep)avRack106(q,b);
  if(!q.placeNumbers)return;
- b.group.add(q.placeNumbers.toMesh('placeTag',false,true));delete q.placeNumbers
+ b.group.add(q.placeNumbers.toMesh(q.design?.sweep?deskNumbers106():'placeTag',false,true));delete q.placeNumbers
 }
 
 
@@ -214,6 +222,7 @@ export function hallCeiling(q,B){
  const {school,ref,mode,l,w,d,h,a,half,interior:k}=q;
  const shape=stripPattern(school,mode,ref,w,d);
  if(!shape)return false;
+ if(room106(q)){detailed106(q,B,wallTime106());return true}
  const [m,n,W,L]=shape;
  let box=(material,x,z,y,dx,dy,dz,c)=>B.box(material,...l(x,z,y),dx,dy,dz,a,c,false,false);
  for(let i=0;i<m;i++)for(let j=0;j<n;j++){
@@ -382,7 +391,7 @@ function wallTime(){
 function sideDoors(q,B){
  const {l,d,h,half,a,design}=q;
  const j=Math.min(design.rows-1,Math.floor((.813*d-2.391)/design.pitch));
- const z=design.sweep?d*.813:2.391+(j+.5)*design.pitch,y=j*design.rise+.038;
+ const z=design.sweep?d*.823:2.391+(j+.5)*design.pitch,y=j*design.rise+.038;
  const box=(m,x,z,h,X,Y,Z,c)=>B.box(m,...l(x,z,h+y),X,Y,Z,a,c,false,false);
  for(const s of [-1,1]){
    if(s<0&&q.interior==='maple')continue;

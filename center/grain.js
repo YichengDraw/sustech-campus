@@ -20,7 +20,8 @@ const surface=`
  if(ysSouth){
   bool ysLid=abs(ysN.y)>.666;
   vec2 ysPlane=ysLid?ysXZ:abs(ysN.x)>abs(ysN.z)?ysPos.zy:ysPos.xy;
-  vec2 ysCoord=ysLid?ysPlane.yx:ysPlane;
+  bool ysRiser=ysMode==1&&ysXZ.x< -178.022&&ysXZ.x> -185.38&&ysXZ.y< -24.39&&ysXZ.y> -34.52&&ysY<1.587;
+  vec2 ysCoord=ysLid||ysRiser?ysPlane.yx:ysPlane;
   vec4 ysA=texture2D(ydFinish,ysPlane*vec2(1.27,1.116))-.5;
   vec4 ysB=texture2D(ydFinish,ysCoord*vec2(1.81,.358))-.5;
   vec4 ysC=texture2D(ydFinish,ysPlane*vec2(.432,.389))-.5;
@@ -48,6 +49,12 @@ const surface=`
    if(ysCabinet){
     roughnessFactor=max(roughnessFactor,.607+.047*ysB.g);
     diffuseColor.rgb*=vec3(.854,.954,1.036);
+    if(ysRiser&&!ysLid){
+     float tread=(ysY-.058)/.166;
+     float lip=1.-smoothstep(.015,.13,abs(fract(tread+.056)-.5-.45));
+     diffuseColor.rgb*=vec3(.768,.846,.882)*(1.-.305*lip);
+     roughnessFactor=.472+.073*ysA.a;
+    }
    }
    metalnessFactor=.012;
    ysShine=board?1.:.59;
@@ -79,6 +86,14 @@ const surface=`
     diffuseColor.rgb*=1.+ysGrain*.163+.052*ysA.g;
     roughnessFactor=.242+ysRough+ysB.a*.074;
     metalnessFactor=.452+.193*ysB.g;
+    if(ysY>9.496&&ysY<10.217&&ysXZ.x> -184.223&&ysXZ.y<1.944){
+     // Powder-coated fascia under the sawtooth. The exposed trim and
+     // skylight stops are protected from a grazing mirror highlight.
+     float f=smoothstep(.168,.541,dot(diffuseColor.rgb,vec3(.21,.72,.07)));
+     roughnessFactor=mix(roughnessFactor,.614+.18*ysA.r,f);
+     metalnessFactor=mix(metalnessFactor,.071,f);
+     diffuseColor.rgb*=1.-f*.342;
+    }
     if(ysGrand&&ysY>15.763&&ysY<16.276){
      metalnessFactor=.631+.128*ysB.g;
      roughnessFactor=.21+ysRough+.052*ysB.a+.068*ysA.g;
@@ -203,6 +218,14 @@ export function sampleFinishes(k){
    old.call(this,s,r);
    if(!s.fragmentShader.includes('vec3 ydPos='))return;
    Object.assign(s.uniforms,{ydFinish:{value:finish},ydSubstrate:{value:mode}});
+   if(id==='veneer')s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
+    #ifdef USE_MAP
+     vec3 veneerP=vCWorld-vec3(-184.966,ydDatum+.058,-34.326);
+     bool treadVeneer=all(lessThan(veneerP,vec3(6.81,1.583,9.67)))&&all(greaterThan(veneerP,vec3(-.133,-.045,-.169)));
+     vec2 veneerUV=vec2(veneerP.y*1.173,dot(veneerP.xz,vec2(.519,-.537)));
+     diffuseColor*=texture2D(map,treadVeneer?veneerUV:vMapUv);
+    #endif
+   `);
    s.vertexShader=blockHead+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+blockVertex);
    s.fragmentShader=entry+blockHead+s.fragmentShader
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+surface)

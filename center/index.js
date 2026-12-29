@@ -41,7 +41,7 @@ export function buildCenter(args){
  k.spawn('一丹图书馆东侧水岸',[-158.034,-26.247],1.948,[-150.957,-43.285],2.993);
  k.spawn('南科大中心 · 方形雕塑',[-195.392,15.898],.035,[-198.39,11.689],1.48);
  for(const args of k.visitsSSC)k.spawn(...args);
- museum(k);northHall(k);westCore(k);westHall(k);illuminate(k,args.data);forumLight(k);westLight(k,args.data);lightExhibition(k);
+ museum(k);northHall(k);westCore(k);westHall(k);illuminate(k,args.data,args.climate);forumLight(k);westLight(k,args.data);lightExhibition(k);
  mealLight(k);serveTables(k);
  const install=centreLight(k);screenReflections(k);const result=install(k.finish());
  result.staff=k.foodStaff;result.restaurant=k.restaurant;

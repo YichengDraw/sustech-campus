@@ -162,9 +162,17 @@ void main(){
  #include <tonemapping_fragment>
  vec3 graded=gl_FragColor.rgb;
  float lum=luma(graded);
- graded=mix(vec3(lum),graded,.968-.041*rain);
- graded=graded*vec3(1.019,1.003,.98)+vec3(.00056,.00084,.00121)*(1.-smoothstep(.0,.19,lum));
- graded*=mix(.886,1.021,smoothstep(.0,.384,lum));
+ // Clear daylight and wet evenings have different shoulder and shadow response.
+ // Anchor the neutral axis through the curve to retain the tint of the source.
+ float dayDensity=(1.-night)*(1.-.78*cloud)*(1.-.55*skyBlend);
+ float chroma=max(max(graded.r,graded.g),graded.b)-min(min(graded.r,graded.g),graded.b);
+ float fidelity=1.-smoothstep(.32,.97,chroma);
+ graded=mix(vec3(lum),graded,1.001+(.041+dayDensity*.086)*fidelity-.047*rain);
+ graded=graded*mix(vec3(1.019,1.003,.98),vec3(.982,1.005,1.058),dayDensity)+vec3(.00047,.00079,.00118)*(1.-smoothstep(.0,.15,lum));
+ float printD=mix(.853,.717,dayDensity);
+ float raised=mix(1.031,1.068,dayDensity);
+ graded*=mix(printD,raised,smoothstep(.0,.339,lum));
+ graded=mix(graded,vec3(lum),.18*smoothstep(.738,1.,lum));
  gl_FragColor=vec4(clamp(graded,0.,1.),1.);
  #include <colorspace_fragment>
  gl_FragColor.rgb+=(noise(gl_FragCoord.yx*1.11)-.5)*.0043;

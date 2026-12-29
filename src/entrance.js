@@ -1,8 +1,10 @@
+import {grain,chisel,crystalFields} from './stoneGrain.js'
 import {cutInscription} from './inscription.js'
 import {T,D,H,V,PI,TAU,textured,signal as U,point,col,standard,rng,spawn,addBox,lightDot,landmarkGroup,edges,clamp,flatMesh} from './base.js';
 import {Batch,Soup,sign,CN,paintTexture,block,billboard,place,pivotDoor,setObjectRange} from './geom.js';
 import {bench,bin,local,crosswalk,stripe} from './streets.js';
 import {firstPass,entranceArm} from './firstPass.js';
+import {verges} from './gateVerge.js';
 import {flowers} from './gateFlowers.js';
 import glyph from './letters.json';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -46,7 +48,11 @@ function landscapeBed(root,loc,a){
  flowers(root,loc);f.group.add(soil.toMesh(leaves,true));
  for(let j=0;j<21;j++){
   let xx=(j-10)*.887+(r()-.5)*.26,zz=-1-r()*.74,[x,y,z]=loc(xx,zz,-.027);
-  (D.extraTrees??=[]).push([x,z,5,1.22+.61*r(),1.157+.166*r(),y,false])
+  (D.extraTrees??=[]).push([x,z,5,(j<10?2.64:1.65)+.28*r(),(j<10?.746:1.083)+.14*r(),y,false])
+ }
+ // The tall clipped return on the left casts a triangular shadow on the slab.
+ for(let [u,v,h,w] of [[-7.512,-.23,2.62,.739],[-7.672,.513,2.33,.851],[-7.182,.754,2.051,.816],[-8.049,-.83,2.345,.812]]){
+  const [x,y,z]=loc(u,v,-.048); (D.extraTrees??=[]).push([x,z,5,h,w,y,false])
  }
  root.add(f.flush())
 }
@@ -65,44 +71,59 @@ function nameStone(parent){
     +.0123*Math.cos(u*15.86+y*7.1-11.871*v)*Math.cos(y*16.98-u*18.75+v*9.32);
   y+=nick*Math.pow(Math.abs(y/1.035),6)-.04*Math.pow(f,6);
   y+=.065*Math.cos(.48*u+.8)+.027*Math.sin(u*1.98)+.055*Math.sin(v*2.3)-f**7*(u>0?.078:.26);
-  u+=.113*y+.017*Math.cos(y*3.78+u);v+=Math.sin(3*u+y*2.53)*.009;
-  const dimple=.011*Math.sin(11*u+4*y)*Math.sin(13*y-8*v)+.026*Math.sin(5.65*u+3.66*y)*Math.sin(3.06*y+2*u);
-  p.setXYZ(i,u,y,v+(dimple*.73+nick)*(.2+.8*clamp((Math.abs(v)-.32)/.35,0,1)));
+  u+=.113*y+.017*Math.cos(y*3.78+u);
+  const variance=grain(u,y,v);
+  p.setXYZ(i,u,y,v+variance*(.2+.8*clamp((Math.abs(v)-.32)/.35,0,1)));
   baseGeo.attributes.uv.setXY(i,u*.482+v*.018,y*.498+v*.44)
  }
- const calligraphy=standard('题字',0x131b1c,.438,.082);
- const names=cutInscription(baseGeo,calligraphy);
+ const calligraphy=standard('题字',0x0d1c23,.316,.117);
+ const names=cutInscription(baseGeo,calligraphy,chisel);
  baseGeo.computeVertexNormals();
  let m=standard('浅色花岗岩',0xffffff,.89,.026,{map:D.tex.plaster,normalMap:textured('pebbleN',1.96,false),normalScale:new T.Vector2(.28,.28)});
- m.normalScale.set(.64,.64);m.color.setRGB(1.64,1.523,1.268);
+ m.normalScale.set(.246,.246);m.color.setRGB(1.701,1.545,1.366);
  m.onBeforeCompile=s=>{
-  s.uniforms.crystals={value:D.tex.pebble};
-  s.fragmentShader='uniform sampler2D crystals;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  s.uniforms.crystals={value:D.tex.pebble};s.uniforms.slabRain=U.wet;
+  s.fragmentShader=crystalFields+'uniform sampler2D crystals; uniform float slabRain;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
    vec3 grain=texture2D(crystals,vMapUv*2.41).rgb;
    float mica=clamp(dot(grain,vec3(.29,.57,.14))-.173,-.19,.38);
    float pepper=texture2D(crystals,vMapUv*5.32+vec2(.54,.32)).b;
    float glint=texture2D(crystals,vMapUv.yx*17.1+vec2(.463,.272)).r;
    float pore=mix(.56,1.,smoothstep(.027,.089,glint));
-   float depth=1.-.085*smoothstep(.27,.43,pepper);
-   diffuseColor.rgb*=(1.+mica*1.677)*(.84+clamp(pepper*1.31,.0,.56))*pore*depth;`)
+   float occlusionChip=1.-.085*smoothstep(.27,.43,pepper);
+   // 4-9 mm speckle in world space. The crystal profile becomes its area
+   // average as the footprint grows beyond one grain.
+   vec2 slabUv=mat2(.823,-.569,.569,.823)*vMapUv*285.;
+   vec2 slabPixel=fwidth(slabUv);
+   float footprint=max(slabPixel.x,slabPixel.y);
+   float slabClose=1.-smoothstep(.52,1.92,footprint);
+   vec2 minerals=inclusions(slabUv,footprint*.63)*slabClose;
+   vec2 salt=inclusions(mat2(.453,.891,-.891,.453)*slabUv*1.83+.535,footprint)*(1.-smoothstep(.183,.893,footprint));
+   float fleck=minerals.y+.77*salt.y;
+   float rootDirt=1.-smoothstep(-.191,.176,vMapUv.y+mica*.167);
+   float slabWet=slabRain*(.837+.14*smoothstep(.05,.28,pepper));
+   diffuseColor.rgb*=(.981+.76*minerals.x+.296*salt.x)*(.976-.268*slabWet);
+   diffuseColor.rgb*=mix(vec3(1.),vec3(.759,.786,.644),rootDirt);
+   diffuseColor.rgb*=(1.055+mica*.892)*(.856+clamp(pepper*.997,.0,.46))*pore*occlusionChip;`).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+     roughnessFactor=clamp(.849-.318*slabWet-.32*fleck+.07*mica,.273,.991);`)
  };
  let rock=new T.Mesh(baseGeo,m);place(rock,a,...l(0,0,1.57));rock.castShadow=rock.receiveShadow=true;obj.add(rock);
  addBox(...l(0,0,1.31),14.71,2.62,1.45,a);
  place(names,a,...l(0,0,1.57));obj.add(names);
- let slab=new RoundedBoxGeometry(5.56,.535,.728,3,.023),pos=slab.attributes.position;
+ let slab=new RoundedBoxGeometry(5.74,.535,.728,4,.026),pos=slab.attributes.position;
  for(let k=0;k<pos.count;k++){
   const j=pos.getY(k)/.535+.5;
   pos.setXYZ(k,pos.getX(k)*(1.-.048*j),pos.getY(k),pos.getZ(k)*(1.-.266*j))
  }
  slab.computeVertexNormals();
- let plinth=new T.Mesh(slab,D.mats.chalk);place(plinth,a,...l(0,6.02,.276));plinth.receiveShadow=plinth.castShadow=true;obj.add(plinth);
- let enamel=standard('校训橙',0xec5e0b,.42,.12,{emissive:0xd94a10,emissiveIntensity:.081});
- let words=letters('motto',5.1,...l(0,6.377,.117),a,enamel,.074);words.rotateX(-.071);words.scale.y=.84;obj.add(words);
- addBox(...l(0,6.08,.51),5.7,1.026,.9,a);
+ const motto=(u,v,h)=>l(u-1.318,v,h);
+ let plinth=new T.Mesh(slab,D.mats.chalk);place(plinth,a,...motto(0,6.02,.276));plinth.receiveShadow=plinth.castShadow=true;obj.add(plinth);
+ let enamel=standard('校训橙',0xdd4803,.346,.087,{emissive:0xd94a10,emissiveIntensity:.011});
+ let words=letters('motto',5.242,...motto(0,6.377,.117),a,enamel,.074);words.rotateX(-.071);words.scale.y=.84;obj.add(words);
+ addBox(...motto(0,6.08,.51),5.76,1.026,.9,a);
  for(let j=-4;j<=4;j++){
-  obj.add(block('darkMetal',...l(j*.598,6.151,.721),.019,.61,.032,a,false));
+  obj.add(block('darkMetal',...motto(j*.612,6.151,.721),.019,.61,.032,a,false));
  }
- landscapeBed(obj,l,a);
+ landscapeBed(obj,l,a); verges(obj,l,a);
  for(let k of [-1,1])for(let i=0;i<7;i++){
   let [u,v,w]=l(k*(i+1)*1.46,4.28,.225);
   addBox(u,v,w,1.41,.53,.61,a)
@@ -118,7 +139,7 @@ function nameStone(parent){
  for(let j of [-1.86,1.86]){
    bb.box('steel',...l(j,7.89,.014),.418,.031,.147,a,0x343739,false,false);
    bb.box(soft,...l(j,7.89,.031),.367,.011,.069,a,0xffffff,false,false);
-   D.lights.push(spot(l(j,7.88,.085),l(.73*j,6.38,.46),2.36,4.26,0xffebdb,.38,.925))
+   D.lights.push(spot(l(j,7.88,.085),motto(.73*j,6.38,.46),2.36,4.26,0xffebdb,.38,.925))
  }
  // Split-arm lighting visible at the right edge of the stone plaza.
  const pr=local(a,-68.93,417.7),top=8.368;
@@ -139,7 +160,7 @@ function nameStone(parent){
  const [px,py,pz]=l(1.26,11.37,1.697);
  spawn('校名石',px,py,pz,...l(-.08,0,2.16),'地标',{desc:'一号桥北侧的校名石，背后是理学院。'});
  spawn('校训花坛',...l(-8.4,13.15,1.66),...l(-.62,1.6,2.03),'地标');
- D.sensors.push({pos:l(0,6.83,1.2),label:'读校训',action:()=> '明德求是 · 日新自强'});
+ D.sensors.push({pos:motto(0,6.83,1.2),label:'读校训',action:()=> '明德求是 · 日新自强'});
  landmarkGroup(obj,x,z,555)
 }
 function spot([x,y,z],aim,intensity,radius,c,cone,inner){return {x,y,z,aim,intensity,radius,c,cone,inner}}

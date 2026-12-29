@@ -1,4 +1,7 @@
-import {amphitheatre,steppedCarpet,highBack} from './zhihuaTier.js';
+import {classSupplies106} from './zhihuaNotes.js';
+import {chalk106} from './lectureNotes.js';
+import {tierChair} from './zhihuaChair.js';
+import {amphitheatre,steppedCarpet} from './zhihuaTier.js';
 import {T,D,V,col,PI,TAU,point,relative,rng,clamp,addBox,addSeat,spawn,standard,signal as U,lerp} from './base.js';
 import {Batch,Soup,sign,block,place,paintTexture,CN} from './geom.js';
 import {local} from './streets.js';
@@ -16,9 +19,11 @@ function furnishing(room,b,detail){
  const monitor=new Batch('工作站显示器'),Y0=room.y;
  const addChair=(u,v,dY,yaw,style,seat,back=seat,scale=1,solid=true)=>{
    let [x,y,z]=l(u,v,.015+dY),t=a+yaw;
-   const chair=seatGeo(style,seat,back);
-   b.put(room.design?.sweep?highBack(chair,dY>=.428):chair,'equipment',x,y,z,scale,1,scale,t,0xffffff,false);
-   if(style==='meshGrey'||style==='meshInk')netback(b,room,x,y,z,t,scale,style);
+   if(room.design?.sweep)tierChair(b,x,y,z,t,scale,dY>=.428?'rear':'front');
+   else{
+    b.put(seatGeo(style,seat,back),'equipment',x,y,z,scale,1,scale,t,0xffffff,false);
+    if(style==='meshGrey'||style==='meshInk')netback(b,room,x,y,z,t,scale,style)
+   }
    if(solid)addBox(x,y+.334,z,.431*scale,.699,.389*scale,t,{group:'椅'});
    addSeat(x,y+.436,z,-t,'坐在 '+code+' 教室');
    detail.contact(x,y,z,.793*scale,.789*scale,t);
@@ -165,7 +170,7 @@ function furnishing(room,b,detail){
         if(!pod){
          let width=m*span/(podium?Math.cos(ang):1)-(podium&&room.interior?.0009:.022),depth=pc?Math.min(.625,.565*pitch):sweep?.511:podium?.414:.463;
          if(group)depth=Math.min(.481,pitch*.526);
-         board(xx,vDesk+arcD(xx),Y,ang,width,depth,pc?'computer':podium?'fixed':oak?'wood':'standard',surfaceTone,{curve,first:!off,last:off===n-m,socket:sweep?off%3===0:off%3===1,raised:!sweep&&(off+j)%4===0});
+         board(xx,vDesk+arcD(xx),Y,ang,width,depth,pc?'computer':podium?'fixed':oak?'wood':'standard',surfaceTone,{curve,first:!off,last:off===n-m,socket:sweep?off%3===0:off%3===1,raised:sweep?(k===1&&off===3&&[3,4,5].includes(j))||(k!==1&&j===0&&off===0):(off+j)%4===0});
          numberPlace(detail,room,xx,vDesk+arcD(xx),Y,ang,width,depth,firstNumber+off,curve)
         }
       }
@@ -202,10 +207,12 @@ function furnishing(room,b,detail){
         }
        }
        const shift=group?((i%2?.098:-.107)*r()):0;
-       const twist=sweep?.021*Math.sin(xx*7.98+3*j):group?(.5-r())*.44:room.interior?.092*Math.sin(j*9.1+xx*56.13):0;
+       const twist=sweep?.047*Math.sin(xx*7.98+3*j):group?(.5-r())*.44:room.interior?.092*Math.sin(j*9.1+xx*56.13):0;
        // Tuck the last three rolling chairs in along the arc. Their backs
        // must stay behind the white outer edge of the stair landing.
        if(sweep){
+         // A few swivel chairs are set to the side under the socket shelf.
+         if(k===1&&(j===2||j===4))xx+=(j===2?[-.015,-.089,-.168,-.221,.026,.068,.042,.012]:[-.015,-.02,-.025,.041,.203,.134,.08,.003])[i];
          xx-=Math.sign(xx)*.168*clamp((Math.abs(xx)-6.08)/1.9,0,1);
          ang=yaw(xx);zz=vDesk+arcD(xx)
        }
@@ -251,6 +258,10 @@ export function classroom(k,school,code,frontCentre,a,w,d,lo,hi,options={}){
  fitRoom(room);orientRoom(room,B,true);lectern(room,F,J);const seat0=D.seats.length;furnishing(room,F,J);
  room.shell=B.flush();room.furnishing=F.flush();room.detail=J.flush();
  k.all.add(room.shell,room.door,room.furnishing,room.detail);
+ if(room.design?.sweep){
+  chalk106(renderBoard(room).canvas,rng(10913));
+  classSupplies106(room)
+ }
  registerRoom(room);tutorial(room,seat0);
  D.classes.push(room);
  let at=room.enter;
@@ -268,9 +279,20 @@ export function classroom(k,school,code,frontCentre,a,w,d,lo,hi,options={}){
 export function renderBoard(room){
  let o=room.board;
  if(o.ink)return o.ink;
- const canvas=document.createElement('canvas');canvas.width=1592;canvas.height=Math.round(canvas.width*o.height/o.width);
+ const canvas=document.createElement('canvas');canvas.width=room.design?.sweep?2388:1592;canvas.height=Math.round(canvas.width*o.height/o.width);
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
- const ink=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,name:'板书'});
+ const material=room.design?.sweep?T.MeshStandardMaterial:T.MeshBasicMaterial;
+ const ink=new material({map,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,name:'板书'});
+ if(room.design?.sweep){
+   // The writing sits two millimetres off the moving chalk plate. Share
+   // its six asymmetric white light pools even when drawing into the canvas.
+   ink.emissive.setHex(0xfffde6);
+   ink.emissiveMap=map;
+   D.updates.push(()=>{
+     const s=room.circuit?.level;
+     ink.emissiveIntensity=s?1.212*s.x*s.w*(1-.798*room.openAmount):.904
+   });
+ }
  const mesh=new T.Mesh(new T.PlaneGeometry(o.width,o.height),ink);place(mesh,room.a,...room.l(o.x,o.z,o.y));room.wall.add(mesh);
  o.ink={canvas,map};return o.ink
 }

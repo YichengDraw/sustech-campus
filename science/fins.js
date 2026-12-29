@@ -24,11 +24,12 @@ export function fins(k){
       float strength=smoothstep(-.178,.457,facing);
       float direct=pow(max(.00001,facing),.8);
       float receive=clear*(1.-.38*abs(finSide.y));
-      vec3 tint=mix(vec3(.476,.648,.891),vec3(1.046,1.061,1.047),strength);
+      vec3 tint=mix(vec3(.452,.61,.919),vec3(1.006,1.065,1.128),strength);
       // Side return decreases toward the gap between adjacent floors.
       float light=.068*front+.404*side+.173*abs(finSide.y);
       outgoingLight*=mix(vec3(1.),tint,receive*.868);
-      outgoingLight+=diffuseColor.rgb*vec3(1.,.969,.863)*light*direct*receive;
+      outgoingLight+=diffuseColor.rgb*vec3(1.,.982,.914)*light*direct*receive;
+      outgoingLight*=mix(vec3(1.),vec3(.866,.947,1.086),clear);
     }
     #include <opaque_fragment>`);
  };

@@ -1,3 +1,4 @@
+import {periodicals,serviceCase} from './periodicals.js';
 import {behindCounter,deskDetails} from './serviceShelf.js';
 import {readingWay,occupiedTables} from './northReading.js';
 import {pictureWall} from './pictureWall.js';
@@ -179,8 +180,8 @@ function reception(k){
  k.action(front,6.31,'查看服务台指引',()=> '二层有教参书、检索电脑与新书展台。沿中庭东侧楼梯可到三、四层。');
  plant(k,P(-1.11,r-.338),6.16,.48);volume(k,P(1.05,r-.268),6.16,angle);
  // A mixed display of new books and small objects behind the desk.
- const display=P(0,-2.542);
- shelf(k,display,5,angle,4.541,{height:2.359,depth:.452,frame:0xa48768,back:0xb3a496,shelves:false});
+ const display=P(-.56,-2.542);
+ serviceCase(k,display,angle);
  k.rand();k.rand(); // Two tint samples used by the standard two-sided stack.
  behindCounter(k,display,angle);deskDetails(k,P,angle,r);
  for(const a of [.746,1.023])chair(k,shift(p,angle+a,0,r+.756),5,angle+a,{label:'坐在服务台旁'});
@@ -191,7 +192,7 @@ function reception(k){
  }
  // Two flat book trucks near the curved windows.
  for(let j=0;j<2;j++){
-  const q=[-207.337-j*.919,-14.767-j*.446],t=-.381;
+  const q=[-206.408+j*.125,-16.039-j*.852],t=1.435;
   const point=(u,v)=>shift(q,t,u,v);
   const tube=(x,y,z,a,b,c,r=.011,col=0xa0a3a0,mat='alum',type='tube')=>
    k.rod(p3(point(x,z),y),p3(point(a,c),b),r,col,mat,type);
@@ -245,12 +246,12 @@ function gallery(k){
 }
 function floorTwo(k){
  carpetArea(k,lower.yidan,5,0xaeb0a9,holes2);
- ceiling(k,lower.yidan,holes3,9.615,{drop:.255,pitch:2.28,base:0xd6d6d0});
+ ceiling(k,lower.yidan,holes3,9.615,{drop:.255,pitch:2.28,base:0xd6d6d0,service:true});
  core(k,5,4.271);reception(k);gallery(k);
  for(const x of [-196.076,-194.399,-192.73])laptopGate(k,x,-15.273);
  kiosks(k,[-199.489,-13.764],5,PI,2);
  for(let j=0;j<3;j++)lounge(k,[-213.47+j*1.249,-20.339-1.474*j],5,-1.862,sets[4-j]);
- for(let j=0;j<2;j++)groupLounge(k,[-198.841-j*1.47,-24.403-j*3.818],5,.42+j*.771,2);
+ periodicals(k);groupLounge(k,[-200.311,-28.221],5,1.191,2);
  // Ten double-sided four-place study desks set parallel to the west facade.
  for(let i=0;i<5;i++)for(let j=0;j<2;j++){
   const p=shift([-203.313,-33.985],-.509,(j-.5)*3.244,(i-2)*2.762);

@@ -1,3 +1,5 @@
+import {fireClay} from './kiln.js';
+import {applySky,exterior} from './towerFinish.js';
 // World-space irradiance. The two grids follow the footprint of the low
 // arcade and the taller library independently. They store sky visibility,
 // short-range geometric visibility and the stationary lamp field.
@@ -66,28 +68,7 @@ const lowE=`
  }
  vec3 coatT=vec3(.725,.897,1.);
  outgoingLight=mix(inner,outgoingLight*coatT+skyTint*daylight*(.036+.073*fresnel),outside);
- // Narrow openings in the east sawteeth are deep. Nearby sky is seen with
- // two bounces through a laminated blue-grey unit and its ceramic returns.
- float ydFold=smoothstep(-200.6,-198.8,vCWorld.x)*(1.-smoothstep(3.3,5.2,vCWorld.z));
- float ydEast=smoothstep(-168.2,-165.1,vCWorld.x);
- float ydRecess=ydFold*outside*daylight;
- float ydLip=fract(vCWorld.y*2.+.203);
- float ydSky=mix(.801,1.,smoothstep(.009,.127,ydLip));
- float ydWarm=smoothstep(.76,.96,li);
- vec3 ydTinted=outgoingLight*vec3(.794,.82,.822);
- float ydPower=max(dot(ydTinted,vec3(.267,.659,.074)),0.);
- ydTinted=mix(vec3(dot(ydTinted,vec3(.2126,.7152,.0722))),ydTinted,.721)/(1.+ydPower*mix(1.47,3.39,ydEast));
- ydTinted+=vec3(.026,.032,.029)*ydWarm*(.877+.104*hue);
- outgoingLight=mix(outgoingLight,ydTinted*ydSky,ydRecess);
- diffuseColor.a=mix(diffuseColor.a,mix(.963,.986,ydEast),ydRecess*(1.-fresnel));
- // Reflect the deeply folded short return as well as the main opening.
- // Its outer face points away from the viewer on alternating reveals.
- float ydSide=smoothstep(-162.41,-160.31,cameraPosition.x)*ydFold*ydEast*daylight;
- float ydDepth=max(.0,dot(outgoingLight,vec3(.296,.633,.071)));
- vec3 ydGlass=outgoingLight*vec3(.825,.861,.901)/(1.+ydDepth*3.144);
- vec3 ydCoat=mix(ydGlass,vec3(.064,.090,.134),.399*li*li);
- outgoingLight=mix(outgoingLight,ydCoat,ydSide);
- diffuseColor.a=mix(diffuseColor.a,.959,ydSide);
+ ${exterior}
  // Fourth-floor east window and stepped ceramic wall as seen from within.
  if(vCWorld.y>38.17 && vCWorld.y<42.655 && vCWorld.z> -23.7 && vCWorld.z<3.011 && vCWorld.x>-194.22){
   float falloff=smoothstep(37.46,39.012,vCWorld.y);
@@ -108,15 +89,29 @@ const glare=`
  // ceiling and the five actual desk fixtures, including dark grid cells.
  vec3 bayP=vCWorld-vec3(0.,bayLevel,0.);
  vec3 bayEye=cameraPosition-vec3(0.,bayLevel,0.);
- // Daylight scattered in the reading gallery glass above the arcade.
- // Only the eye inside the service desk bay sees the sky return.
- if(bayP.y>5.10&&bayP.y<9.498&&bayP.x< -194.66&&bayP.x> -217.929&&bayP.z> -24.) {
-  float inside=smoothstep(-213.9,-210.,bayEye.x)*(1.-smoothstep(-193.,-190.,bayEye.x))
-    *smoothstep(-35.,-23.,bayEye.z)*(1.-smoothstep(-15.05,-13.4,bayEye.z))
-    *smoothstep(4.954,5.516,bayEye.y)*(1.-smoothstep(8.99,9.587,bayEye.y));
-  float skyReturn=inside*(1.-cNight)*(.352+.679*smoothstep(5.18,9.443,bayP.y));
-  outgoingLight+=vec3(.693,.781,.901)*skyReturn;
-  diffuseColor.a=mix(diffuseColor.a,.401,inside*.577);
+ // Daylight from the open arcade beyond the service desk. The two
+ // glass runs meet at the bend in the west wall. Test the plane before
+ // applying the sky term so it cannot spill onto interior partitions.
+ if(bayP.y>5.06&&bayP.y<9.64&&bayP.x< -200.81&&bayP.x> -218.&&bayP.z> -41.&&bayP.z< -13.4){
+  vec2 axis=bayP.z< -34.67?normalize(vec2(6.6,-11.71)):normalize(vec2(9.75,-13.83));
+  vec2 outward=vec2(axis.y,-axis.x);
+  float westPlane=dot(bayP.xz-vec2(-208.09,-34.67),outward);
+  if(bayP.z> -21.042){
+   vec2 bend=normalize(vec2(-7.39,8.12));
+   float corner=dot(bayP.xz-vec2(-217.84,-20.84),bend);
+   if(abs(corner)<abs(westPlane)){westPlane=corner;outward=bend;}
+  }
+  float glazing=1.-smoothstep(.025,.082,abs(westPlane));
+  float inside=smoothstep(.006,.254,-dot(bayEye.xz-bayP.xz,outward))*glazing;
+  float overhang=.519+.372*smoothstep(5.21,6.41,bayP.y)-.55*smoothstep(8.462,9.648,bayP.y);
+  float gallery=(1.-cNight)*inside;
+  outgoingLight+=vec3(.899,.919,1.035)*gallery*overhang;
+  diffuseColor.a=mix(diffuseColor.a,.423,gallery);
+ }
+ if(bayP.y<9.67&&bayP.x> -166.884&&bayP.x< -166.226&&bayP.z> -67.1&&bayP.z< -22.11){
+  float covered=(1.-cNight)*smoothstep(.045,.65,cN.x);
+  outgoingLight*=mix(vec3(1.),vec3(.146,.193,.156),covered);
+  diffuseColor.a=mix(diffuseColor.a,.85,covered);
  }
  if(bayP.y<4.65&&bayP.y>.036&&bayP.x> -201.6&&bayP.x< -166.&&bayP.z> -22.76&&bayP.z< -11.89){
   float inside=(1.-smoothstep(-12.81,-12.14,bayEye.z))*(1.-smoothstep(-167.55,-166.59,bayEye.x))
@@ -148,7 +143,7 @@ const glare=`
  }
  #include <opaque_fragment>
 `;
-export function illuminate(k,data){
+export function illuminate(k,data,climate){
  const raw=data?.['center-light.bin'];
  if(!raw?.byteLength)return;
  const lower=field(raw,0,k.ground);if(!lower)return;
@@ -176,8 +171,10 @@ export function illuminate(k,data){
     vCWorld=(modelMatrix*cPos).xyz;
    `);
    s.fragmentShader=prefix+s.fragmentShader.replace('#include <aomap_fragment>',energy);
+   if(tower)applySky(s,climate);
+   if(name==='clay')fireClay(s);
    if(glazed)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',tower?lowE:glare);
   };
-  m.customProgramCacheKey=()=>tower?'center-irradiance-tower':glazed?'center-irradiance-2-window':'center-irradiance-2';
+  m.customProgramCacheKey=()=>name==='clay'?'yd-kiln-grooves':tower?'center-glazing-air-2':glazed?'center-irradiance-2-window':'center-irradiance-2';
  }
 }

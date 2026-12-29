@@ -4,6 +4,7 @@
 import {D,H,T,TAU,edges,point,rng,standard,signal,nearestEdge,landmarkGroup,lerp} from '../../src/base.js';
 import {Soup} from '../../src/geom.js';
 import {garden} from './garden.js';
+import {crestStone} from './crestStone.js';
 import {pocketIslands} from '../../hydro/isles.js';
 import {mesh,masonry,axis,tint,lerp3} from './kit.js';
 const boundaries=[
@@ -98,15 +99,17 @@ function flowingWater(){
   return mat;
 }
 function crests(b,items,r){
-  const falls=new Soup();
+  const falls=new Soup(),stone=crestStone(b);
   for(let e of items){
     if(e.l<.06)continue;
     const lower=e.z>-114;
     const rim=e.canal||e.z>-60?.027:lower?.084:.037;
     const h=e.y-e.base+rim+.18;
-    b.box('tint',e.x,e.y+rim-h*.5,e.z,e.l+.037,h,lower?.105:.205,e.a,
-      lower?0x563d2f:0x858171,true);
-    b.box('white',e.x,e.y+rim,e.z,e.l+.015,.035,lower?.123:.223,e.a,lower?0x714e36:0xb3ad97,false,true);
+    if(!lower)stone.unit(e,rim,h);
+    else{
+      b.box('tint',e.x,e.y+rim-h*.5,e.z,e.l+.037,h,.105,e.a,0x563d2f,true);
+      b.box('white',e.x,e.y+rim,e.z,e.l+.015,.035,.123,e.a,0x714e36,false,true)
+    }
     if(lower||e.l<.66)continue;
     const dir=e.dx>0?1:-1;
     function spill(u,v,h){
@@ -127,6 +130,7 @@ function crests(b,items,r){
       last+=ds;
     }
   }
+  stone.finish();
   if(falls.i.length){
     const obj=b.mesh(falls.toGeo(),flowingWater(),false,false);
     obj.name='上游水花';

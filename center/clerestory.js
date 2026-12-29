@@ -11,7 +11,7 @@ export function windowMask(k){
     const open=j>0&&code.includes((j-1).toString(36).toUpperCase());
     for(let x=0;x<A;x++){
      const t=offset+i;
-     const weight=x===0?151:x===1?53:open?212:0;
+     const weight=offset===64&&x<2?x===0?167:191:x===0?151:x===1?53:open?212:0;
      for(let y=0;y<B;y++)buf[(j*B+y)*W+t*A+x]=Math.round(weight*(y===0?.87:1))
     }
    }
@@ -37,13 +37,27 @@ export const apertures=`
   float maxH=27.42+.112*(q.z-1.95);
   if(s<0.||s>L||q.y>maxH||q.y<14.83)return vec3(0.);
   float column=count*s/L;
+  // The east return is a glazed 24.6% of each bay. Intersect the
+  // two physical planes before testing the window mask. The oblique sun
+  // shifts both the row and the width of the projected stripe.
+  if(start>63.5){
+   float pitch=L/count,slot=fract(column)*pitch;
+   float along=dot(ydSun.xz,u)/cosine;
+   float rise=.568;
+   float left=slot*rise/max(.0001,pitch*.246-rise*along);
+   float right=(pitch-slot)*rise/max(.0001,pitch*.754+rise*along);
+   float depth=min(left,right);
+   q+=ydSun*(depth/cosine);
+   column+=depth*along/pitch;
+   if(q.y>27.42+.112*(q.z-1.95))return vec3(0.);
+  }
   float row=(q.y-10.)*2.;
   float halfWidth=.022+.009*t;
   float panel=1.;
   if(start>=0.){
    vec2 uv=vec2(column+start,row)/vec2(128.,40.);
    panel=textureLod(ydCutouts,uv,.375+log2(1.+t*.184)).r;
-   panel*=.853+smoothstep(.035,.361,abs(fract(column)-.156))*.147;
+   panel*=.853+smoothstep(.035,.361,abs(fract(column)-(start>63.5?.246:.156)))*.147;
   }else{
    float mullion=abs(fract(column)-.5);
    float bar=abs(fract(q.y)-.5);

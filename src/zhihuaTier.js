@@ -7,14 +7,14 @@ import {Soup,paintTexture,CN} from './geom.js';
 const bend=2.104;
 // The centre block starts one row behind the two wings. The centre cross
 // aisle and rear door landing have a little more depth than the flanking rows.
-const centers=[4.447,5.493,6.631,8.232,9.257,10.306,11.359,12.473];
+const centers=[4.436,5.457,6.777,8.321,9.388,10.497,11.583,12.604];
 const anchor=j=>centers[j];
 export function amphitheatre(room,w){
  if(room.code!=='106'||room.school!=='sj'||room.interior!=='maple')return;
  const half=w*.5,b= bend/(half*half);
  // First derivative is continuous at the joints. The near face of the
  // middle bank sweeps an additional 31 cm between its ends and the peak.
- const z=x=>-b*x*x+.296/(1+.34*x*x)-.234*Math.exp(-.514*(Math.abs(x)-3.36)**2);
+ const z=x=>.308-b*x*x-.335/(1+Math.exp((3.498-Math.abs(x))*2.473));
  const yaw=x=>Math.atan((z(x-.001)-z(x+.001))*500);
  const tread=(x,j)=>anchor(j)-.322+z(clamp(x,-half,half));
  // A wing of one row is not a constant distance from the next. Project
@@ -22,7 +22,8 @@ export function amphitheatre(room,w){
  // of its foremost edge. All dimensions are in local metres.
  function seatOffset(x,j,turn){
    const t=yaw(x),ta=t+turn;
-   let r=.492+.013*Math.sin(41*turn+j);
+   const close=j===2||j===4;
+   let r=(close?.345:.464)+.018*Math.sin(41*turn+j+x*2.92);
    if(j+1===centers.length)return r;
    for(let n=0;n<3;n++){
      for(const dx of [-.242,0,.242]){
@@ -63,48 +64,51 @@ export function steppedCarpet(q,B,curve){
   if(solid)D.colliders.push({mesh:part,group:'讲堂台阶'})
  }
 }
-const raisedMesh=new WeakMap();
-const lowArms=new WeakMap();
-export function highBack(g,low=false){
- const cache=low?lowArms:raisedMesh;let tall=cache.get(g);
- if(!tall){
-  tall=g.clone();
-  const pos=tall.attributes.position;
-  for(let i=0;i<pos.count;i++){
-   const y=pos.getY(i);
-   // The 106 chairs have lower armrests. The front of the arm clears the
-   // under-table shelf even on the narrow ends of the rear terraces.
-   if(y>.586&&y<.656&&pos.getZ(i)<.124)pos.setY(i,y-.061);
-   else if(!low&&y>.644)pos.setY(i,y+.434*(y-.644))
+// SJ106 east rear corner. The upper units are seen through smoked glass,
+// with a wide top vent and short horizontal silver pulls on the four shelves.
+export function avRack106(q,B){
+ const {l,w,d,a,design}=q,edge=w*.5-.466,v=d-.703,base=7*design.rise+.027;
+ const pos=(u,y,z)=>l(edge+u,v+z,base+y);
+ const box=(m,x,y,z,W,H,L,col)=>B.box(m,...pos(x,y,z),W,H,L,a,col,false,false);
+ box('tint',.022,.806,0,.601,1.516,.726,0x2a2627);
+ box('tint',0,1.563,0,.685,.046,.738,0x16171a);
+ box('darkMetal',0,.077,0,.684,.074,.733,0x322d2c);
+ for(const z of [-.347,.347]){
+  box('tint',-.315,.824,z,.089,1.486,.037,0x1f2022);
+  box('satin',-.362,.834,z,.007,1.446,.009,0x7c7772);
+  for(const x of [-.243,.23])box('darkMetal',x,.027,z*.87,.062,.052,.064,0x242322)
+ }
+ for(let j=0;j<12;j++)box('tint',.217-j*.042,1.589,0,.017,.004,.57,0x0c0c0d);
+ // Recessed doors and a powder-coated side panel.
+ box('tint',.02,.823,-.366,.61,1.41,.012,0x272426);
+ for(let i=0;i<13;i++){
+  for(let t of [0,1])box('tint',.033,.164+t*1.138+i*.012,-.373,.498,.005,.001,0x15151a)
+ }
+ for(const [j,y]of [.187,.268,.423,.55,.648,.774,.962,1.068,1.234,1.376,1.504].entries()){
+  const plate=j===3||j===7;
+  box('tint',-.304,y,0,.047,j===6?.113:.065,.62,plate?0x868483:0x343338);
+  box('tint',-.305,y-.042,0,.037,.009,.647,0x848486);
+  for(let t of [-1,1]){
+   box('satin',-.335,y,.27*t,.026,.008,.051,0x969597);
+   box('satin',-.331,y,.29*t,.021,.028,.008,0x969597)
   }
-  tall.computeBoundingSphere();tall.name=g.name+' · 高背';
-  cache.set(g,tall)
+  for(let i=0;i<8;i++)box('tint',-.328,y,.019*i-.21,.002,.031,.008,0x1c1a1c);
+  if(plate){
+   box('tint',-.33,y,0,.006,.027,.103,0x161721);
+   box('luminaire',-.334,y,.044,.002,.006,.009,0x6fd9d7)
+  }else if(j%2===0)box('luminaire',-.329,y,.21,.003,.005,.007,0x63cb67)
  }
- return tall
-}
-export function waterStation(q,B){
- const {l,w,h,d,a,design}=q,edge=w*.5-.441,v=d-.805,base=7*design.rise+.027;
- const box=(m,x,y,z,W,H,L,col)=>B.box(m,...l(edge+x,v+z,base+y),W,H,L,a,col,false,false);
- box('tint',0,.904,0,.606,1.804,.817,0x3c3738);
- box('satin',-.327,1.345,0,.056,.867,.739,0x242327);
- box('enamel',-.366,.43,0,.134,.783,.767,0x302f32);
- box('satin',-.393,.892,0,.177,.066,.791,0xb8b1ac);
- box('satin',-.343,1.44,0,.096,.163,.762,0xa8aca9);
- for(const m of [-1,1]){
-  box('satin',-.368,1.206,m*.36,.107,.531,.029,0x989695);
-  box('enamel',-.381,1.427,m*.121,.024,.086,.095,m>0?0x805656:0x55768a);
-  box('alloy',-.417,1.303,m*.121,.105,.042,.035,0xb2b4b7);
-  box('alloy',-.452,1.257,m*.121,.033,.087,.035,0xb2b4b7)
- }
- for(let i=0;i<6;i++)box('darkMetal',-.413,.273+i*.03,.102,.043,.011,.286,0xb2b4b7);
- const pos=l(edge-.069,v,base+.89);
- D.colliders.push({center:pos,size:[.709,1.78,.826],yaw:a,group:'饮水机'})
+ box('tint',-.371,.819,-.292,.027,.096,.022,0x91928c);
+ const key='智华 · 机柜茶玻璃';
+ const glass=D.mats[key]??=new T.MeshStandardMaterial({name:key,color:0x536073,transparent:true,opacity:.216,roughness:.18,metalness:.14,depthWrite:false});
+ box(glass,-.354,.821,0,.005,1.435,.648,0xffffff);
+ D.colliders.push({center:pos(-.024,.791,0),size:[.698,1.582,.732],yaw:a,group:'讲堂设备柜'})
 }
 export function hallWordmark(positive){
  const name='智华 106 · '+(positive?'校名':'校训');
  if(D.mats[name])return D.mats[name];
  const map=paintTexture(name,1536,284,(c,w,h)=>{
-  c.fillStyle='#f3821f';c.textBaseline='middle';
+  c.fillStyle='#ff8315';c.textBaseline='middle';
   c.save();c.translate(positive?118:760,positive?128:101);c.scale(positive?1.08:.943,positive?1.08:.898);
   c.beginPath();c.moveTo(-57,12);c.bezierCurveTo(-122,-18,-61,-117,39,-106);
   c.quadraticCurveTo(5,-80,12,-46);c.quadraticCurveTo(31,-96,108,-75);
@@ -112,7 +116,7 @@ export function hallWordmark(positive){
   c.fillRect(-43,26,98,14);c.beginPath();c.arc(7,60,39,0,Math.PI);c.strokeStyle='#f89c26';c.lineWidth=16;c.stroke();
   c.restore();
   if(positive){
-   c.fillStyle='#24324e';c.font='bold 159px Arial,sans-serif';c.fillText('SUSTech',236,159,744);
+   c.fillStyle='#283450';c.font='500 168px Arial,sans-serif';c.fillText('SUSTech',218,159,755);
    c.font='500 45px Arial,sans-serif';['Southern University','of Science and','Technology'].forEach((s,i)=>c.fillText(s,1000,99+i*53,520));
   }else{
    c.textAlign='center';c.font='bold 149px '+CN;c.fillStyle='#ff941f';
@@ -120,5 +124,5 @@ export function hallWordmark(positive){
    c.font='bold 69px Arial,sans-serif';c.fillText('V I R T U E    |    T R U T H    |    A D V A N C E',768,239,1328)
   }
  });
- return D.mats[name]=new T.MeshStandardMaterial({map,alphaTest:.265,roughness:.456,name,emissiveMap:map,emissive:positive?0x766351:0xdfbd97});
+ return D.mats[name]=new T.MeshStandardMaterial({map,alphaTest:.265,roughness:.456,name,emissiveMap:map,emissive:positive?0x847460:0xfbe7e3});
 }

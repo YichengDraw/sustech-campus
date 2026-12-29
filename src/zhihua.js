@@ -1,3 +1,4 @@
+import {colonnade,guidance} from './zhihuaArcade.js';
 import {arcadeGlass} from '../library/arcade-glass.js';
 import {schoolOptics} from './zhihuaOptics.js';
 import {hallJoinery} from './studyHall.js';
@@ -157,20 +158,12 @@ export function zhihua(parent,climate){
     }
    }
  }
- // Linear colonnade framing the green-axis elevation.
- for(let i=0;i<=20;i++){
-  let u=1.842+i*2.622;
-  b.disk('white',...para(u,.612,F[2]*.5),.318,F[2],0,0xecece9,23,true);
-  b.disk('satin',...para(u,.612,F[0]+.045),.321,.086,0,0xa0a19e,23,false);
-  b.disk('tint',...para(u,.612,F[2]-.369),.326,.038,0,0x746e65,23,false);
-  D.colliders.push({center:para(u,.612,F[2]*.5),cylinder:[F[2],.323]});
-  box('tint',P(u,3.037),.052,4.987,F[2]-.341,F[2]-.287,0x454a49,a,false,trim,false)
- }
+ const column=colonnade(kit);
  // Continuous soffit over the front columns. The entry is open through two floors.
  box('tint',P(33.86,2.583),42.74,5.36,F[2]-.302,F[2]-.171,0x3f4744,a,false);
  // Ceramic-frit spandrel over the edge of the slab and its two aluminium
  // pressure caps. From the arcade only the dark twin of the cantilever reads.
- box('satin',P(33.331,5.326),43.239,.058,F[1]-.579,F[1]+.113,0x43645d,a,false,b,false);
+ box('tint',P(33.331,5.326),43.239,.058,F[1]-.579,F[1]+.113,0x709886,a,false,b,false);
  for(let y of [F[1]-.578,F[1]+.092])box('tint',P(33.331,5.286),43.239,.036,y,y+.043,0x213937,a,false,b,false);
  for(let [u0,u1,n] of [[11.57,23.098,8],[23.098,40.663,12],[40.663,54.94,10]]){
   for(let j=0;j<n;j++){
@@ -182,8 +175,8 @@ export function zhihua(parent,climate){
  // via a 1.8 percent fall. The same triangles support feet and wheeled traffic.
  {
   const sheet=k.layer('indoorFloor','entrance');
-  const grade=F[0],toe=-1.58,apron=toe-grade/.018,edge=.0026;
-  const stone=col(0xe5e1d9).multiplyScalar(1.89);
+  const grade=F[0],toe=-2.272,apron=toe-grade/.018,edge=.0026;
+  const stone=col(0xe1e3dc).multiplyScalar(1.678);
   function corner(u,v,k=1){
    const y=lerp(edge,grade,clamp((v-apron)/(toe-apron),0,1)*k);
    return para(u,v,y);
@@ -199,15 +192,7 @@ export function zhihua(parent,climate){
    patch(l,A,E);patch(E,L,l);patch(B,r,R);patch(R,C,B)
   }
  }
- // Three strips of tactile paving along the unobstructed edge of the portico.
- for(let j=0;j<79;j++){
-  let u=12.9+j*.527,v=-1.28;
-  const x=P(u,v),lo=H(...x)-ground;
-  if(lo<F[0]-.164||lo>F[0]+.143)continue;
-  const y=Math.max(lo+.009,F[0]+.006);
-  box('tint',x,.523,.321,y-.014,y-.002,0x968d7e,a,false,trim,false);
-  for(let s of [-1,0,1])box('satin',P(u,v+s*.087),.479,.031,y-.003,y+.005,0xafa58f,a,false,trim,false)
- }
+ guidance(kit);
  for(let [i,v] of [0,1,2].entries()){
    if(!i)panel('智华教学楼','ZHIHUA TEACHING BUILDING',point(...P(5.691,2.736),a,0,.198),3.061,3.734,.814,a,{weight:570,color:'#2c5653',pixels:896})
  }
@@ -251,11 +236,7 @@ export function zhihua(parent,climate){
   // The outer line of columns aligns with the teaching-building colonnade,
   // with a wider opening at the centre of the pedestrian route.
   let v=t<5?.652:t;
-  for(let u of [55.416,61.114,66.013,71.025,76.173,81.351]){
-   b.disk('white',...para(u,v,F[2]*.5),.313,F[2],0,0xedece9,23,true);
-   b.disk('satin',...para(u,v,.049),.317,.094,0,0xb1b0ab,23,false);
-   D.colliders.push({center:para(u,v,F[2]*.5),cylinder:[F[2],.313]})
-  }
+  for(let u of [55.416,61.114,66.013,71.025,76.173,81.351])column(u,v,.313)
  }
  floor([rect(bridge0,3.83,bridge1,12.13)],F[2],'indoorFloor',{depth:.519});
  floor([rect(bridge0,3.83,bridge1,12.13)],F[3],'outdoorFloor',{depth:.392});
@@ -295,7 +276,7 @@ export function zhihua(parent,climate){
     }
   });
  }
- const stopGlass=arcadeGlass(panes.values(),P(11.57,5.52),P(54.94,5.52),ground+.041,ground+F[2]-.266,{day:.141,night:.77,power:.152,reach:19});
+ const stopGlass=arcadeGlass(panes.values(),P(11.57,5.52),P(54.94,5.52),ground+.041,ground+F[2]-.266,{day:.186,night:.714,power:.197,reach:21});
  const prior=g.dispose;
  g.dispose=()=>{stopGlass();prior?.()};
  return g

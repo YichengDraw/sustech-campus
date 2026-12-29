@@ -34,8 +34,35 @@ function groundWalls(k){
     if(south&&i===2&&!level)doors={width:3,t:.63,fixed:true,sign:'自选餐厅'};
     if(name==='north'&&i===4&&!level)doors={width:3.4,t:.52,fixed:true,sign:'学生活动'};
     if(name==='north'&&i===3&&!level)doors={width:2.6,t:.55,fixed:true};
-    const ratio=lib&&i<2?.31:lib&&i<=4?.56:lib?.14:south?.21:west?.32:.38;
-    curtain(k,a,b,y,level?4.67:4.64,{ratio,face,pitch:1.58,vertical:true,doors,wallColor:lib?0x9f4e31:0xa75a3e,framing:0x45484a,glaze:lib&&level&&i>=4&&i<14?'centrePane':lib?'glass':south?'centrePane':'glaze',overhead:true});
+    // The second-floor service desk faces a continuous glazed return,
+    // with red fins outside the glass instead of full opaque bays.
+    const deskBay=lib&&level&&(i===15||i<2);
+    const ratio=deskBay?0:lib&&i<2?.31:lib&&i<=4?.56:lib?.14:south?.21:west?.32:.38;
+    curtain(k,a,b,y,level?4.67:4.64,{ratio,face,pitch:1.58,vertical:!deskBay,doors,wallColor:lib?0x9f4e31:0xa75a3e,framing:deskBay?0x7b7872:0x45484a,glaze:lib&&level&&i>=4&&i<14?'centrePane':lib?'glass':south?'centrePane':'glaze',overhead:true});
+    if(deskBay){
+     // Grouped bronze fins and a low rail on the inside face. These
+     // groups are lined up with the bays visible in library photo 3.
+     const sets=i===15?[[.461,.839,9]]:i===0?[[.215,.255,3],[.806,.999,12]]:[[.471,.581,4]];
+     const az=yaw(a,b);
+     for(const [start,end,count] of sets){
+      for(const h of [5.204,8.823])k.wall(at(a,b,start),at(a,b,end),h,.037,.103,0x9f948a,'alum',false,false,-face*.129);
+      for(let j=0;j<count;j++){
+       const u=start+(end-start)*j/(count-1);
+       k.box(at(a,b,u,-face*.115),7.27,.069,4.203,.123,j%3?0x604337:0x674b3e,'wood',az,true);
+       k.box(at(a,b,u,-face*.177),7.27,.038,4.197,.004,0x644638,'alum',az);
+      }
+     }
+     k.wall(a,b,5.94,.043,.069,0xb1ada2,'alum',false,false,-face*.196);
+     const bays=Math.round(L/1.58);
+     for(let j=0;j<=bays;j++){
+      k.box(at(a,b,j/bays,-face*.196),5.555,.038,.846,.038,0x9b968a,'alum',az);
+     }
+     if(i===15){
+      // Opaque inset between the circulation side and the first fin.
+      k.wall(a,at(a,b,.452),5.15,4.18,.118,0xe7dfd0,'read',false,false,-face*.083);
+      k.wall(a,at(a,b,.452),5.009,.151,.132,0x97867a,'alum',false,false,-face*.083);
+     }
+    }
     if(level&&L>5)k.wall(a,b,4.79,.235,.235,0xd3d1c8,'alum');
    }
   });

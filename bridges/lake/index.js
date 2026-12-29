@@ -6,6 +6,8 @@ import {deck,rails,headPlate} from './rail.js';
 import {avenue} from './avenue.js';
 import {park} from './park.js';
 import {stream} from './stream.js';
+import {plantedInlet} from './inlet.js';
+import {lakesideBulletin} from './bulletin.js';
 import {southGrowth,northGrowth} from '../../hydro/rimGrowth.js';
 
 function welcome(b,r){
@@ -151,7 +153,7 @@ export function lakePaints(r){
 
 export function lake(b,s,r){
   switch(r.k){
-    case '533171019':welcome(b,r);southGrowth(b);return true;
+    case '533171019':welcome(b,r);southGrowth(b);plantedInlet(b);lakesideBulletin(b);return true;
     case '974593019':wetland(b,r);return true;
     case '918536119':park(b,r);return true;
     case '533170992':{

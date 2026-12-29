@@ -456,8 +456,8 @@ export function buildTrees(group,renderer,climate){
    push(bike?-172.11:x,bike?185.19:z,5,h,1.69)
  }
  // The royal palms directly behind the university name stone.
- for(let [x,z,h] of [[-90.85,419.38,13.08],[-88.47,417.27,12.62],[-86.22,416.31,13.82],[-84.12,415.8,13.61],[-82.93,414.85,12.04]])push(x,z,4,h);
- for(let [x,z,h] of [[-72.5,416.45,12.62],[-103,418.4,7.35],[-69,414.21,10.72],[-74,413.1,7.41],[-65,415.1,8.93],[-88.1,408.5,6.41],[-94.87,413,8.82]])push(x,z,1,h);
+ for(let [x,z,h] of [[-90.85,419.38,13.33],[-88.47,417.27,13.82],[-86.22,416.31,14.09],[-84.12,415.8,13.98],[-82.93,414.85,12.8]])push(x,z,4,h,.852);
+ for(let [x,z,h] of [[-72.5,416.45,11.777],[-103,418.4,4.21],[-69,414.21,4.518],[-74,413.1,4.61],[-65,415.1,3.871],[-88.1,408.5,2.591],[-94.87,413,2.554]])push(x,z,1,h,.759);
  for(let k=0;k<16;k++){
   let [x,z]=point(-82.1,421.4,.425,(r()-.5)*23.7,-2.5-r()*3);
   push(x,z,5,1.45+r(),1.4);
@@ -470,6 +470,8 @@ export function buildTrees(group,renderer,climate){
  }
  if(D.extraTrees)for(let a of D.extraTrees)push(...a);
  planting?.install(push,trees);
+ if(D.gateShrubs)for(let a of D.gateShrubs)push(...a);
+ if(D.zhiShrubs)for(let a of D.zhiShrubs)push(...a);
  if(modern)pondAccents(own,trees);
  let cutoff={value:85};
  const canopy=modern?connectHills(trees,groveRing()):trees.concat(groveRing());D.forestBand=canopy;

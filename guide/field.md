@@ -10,6 +10,12 @@
 - 新建片区参考[三期建设进展](https://newshub.sustech.edu.cn/html/202412/46035.html)、[教师宿舍规划](https://www.sz.gov.cn/szzt2010/wgkzl/glgk/jgxxgk/gtzy/content/post_12469269.html)和[二期宿舍楼层图](https://mirrors.sustech.edu.cn/site/sustech-online/documents/dormitory-floor-plan/phase2-dorm-floor-plan.pdf)。花木分布和水岸植物对照[校园植物志](https://wszwy.sustech.edu.cn/flowers/)和[校内水景](https://wszwy.sustech.edu.cn/curing-detail/i-52.html)。
 - 智华 106 的四组取景位置参考[教室使用指南全景](https://guide-cr.tao.sustech.edu.cn/sj/dist/quanjing/106/output/index.html)。校园超市的商户变动参考[校方招租资料](https://zcgl.sustech.edu.cn/sfw_cms/e?aid=139163&cid=109538&nextcid=109538&page=cms.detail)。
 - 泳池和屋顶球场按 Sparktour 2019 年 7 月的[风雨操场航拍照](https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_sports_center_of_SUSTech.jpg)核对。图册中的等比缩小转码版本沿用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。泳池西角参考[学工部活动原图](https://classic.osa.sustech.edu.cn/index.php?a=detail&action=zxdt&g=School&id=2218&m=Federation)。
+## 室内与近景
+
+- 理学院前的校名石按[南方科技大学新闻网照片](https://newshub.sustech.edu.cn/uploads/full/2022/11/251669346316872357.jpg)核对取景位置、碑面刻字、花带与幕墙。
+- 一丹图书馆二楼的《南科人》参考[校友会刊物](https://www.sustech.edu.cn/uploads/files/2026/04/03144246_29358.pdf)的刊名和期次，封面校园插画及翻页画面为重绘。
+- 智华 106 的座席、墙面、窗与灯具参照教室四向全景。桌面笔记、琳恩图书馆 G309 挂钟和风雨操场宣传栏内文为场景设计。校历、活动及教室使用安排以学校发布为准。
+
 # 数据、作者和许可
 
 - 地图和路网 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。基于 OpenStreetMap 的派生地理数据库沿用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。地形参考 [Copernicus DEM GLO-30](https://registry.opendata.aws/copernicus-dem/)。

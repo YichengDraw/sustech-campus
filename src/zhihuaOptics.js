@@ -3,7 +3,9 @@
 // start at the centre of the front wall. +Z points towards the clocks.
 import {T,D,PI,TAU,standard,rng,addBox,signal as U} from './base.js';
 import {Batch,sign,paintTexture,CN} from './geom.js';
-import {seatGeo} from './eduFixtures.js';
+import {measuredFinish,lampReturn} from './zhihuaFinishes.js';
+import {console106} from './zhihuaHardware.js';
+import {tierChair} from './zhihuaChair.js';
 
 function roundel(){
  const tag='SJ · 讲台标记';
@@ -111,22 +113,25 @@ export function platform(q,b,detail,whole,by,H,z){
   for(let s of [-1,1])small('satin',x+s*.5*len,.782,hang,.009,.046,.094,0x929a9d)
  }
  // Grey lectern with a separate adjustable projection cart and lapel stand.
- const topDesk=base+1.013;
- box('satin',0,z,topDesk-.039,1.395,.078,.628,0x62666d);
- box('tint',0,z+.299,base+.944,1.394,.663,.068,0x777883);
- box('tint',0,z+.298,base+1.286,1.407,.033,.072,0x777c82);
+ const topDesk=base+1.013,lecternWidth=ref===106?1.726:1.395;
+ box('satin',0,z,topDesk-.039,lecternWidth,.078,.628,0x62666d);
+ box('tint',0,z+.299,base+.944,lecternWidth-.001,.663,.068,ref===106?0x868690:0x777883);
+ box('tint',0,z+.298,base+1.286,lecternWidth+.012,.033,.072,0x777c82);
  for(let s of [-1,1]){
   box('satin',s*.588,z,base+.475,.079,.94,.484,0x76787c);
   box('satin',s*.588,z,base+.048,.099,.081,.573,0xb3b7b8);
-  small('aluminium',s*.658,z+.334,base+.958,.012,.609,.011,0xc7c9ca)
+  small('aluminium',s*(lecternWidth*.5-.0395),z+.334,base+.958,.012,.609,.011,0xc7c9ca)
  }
  d.label(roundel(),...l(0,z+.336,base+.983),.376,.376,a);
  box('satin',0,z+.047,topDesk+.239,.612,.366,.061,0x4f5155,[-.095,a,0]);
  box('smokedTV',0,z+.011,topDesk+.244,.579,.32,.013,0x525461,[-.095,a,0]);
  box('darkMetal',0,z+.094,topDesk+.064,.087,.097,.062,0xffffff);
+ if(ref===106)console106(q,d);
+ else{
  small('satin',0,z-.163,topDesk+.013,.414,.026,.146,0x111317);
  small('satin',.327,z-.169,topDesk+.021,.058,.031,.101,0x292b2d);
- addBox(...l(0,z,base+.564),1.42,1.106,.67,a,{group:'讲台桌'});
+ }
+ addBox(...l(0,z,base+.564),lecternWidth+.025,1.106,.67,a,{group:'讲台桌'});
  if(ref===106){
   // A mobile document demonstrator visible below the monitor in the survey.
   // The wheeled document cart stands just in front of the step.
@@ -168,7 +173,7 @@ export function platform(q,b,detail,whole,by,H,z){
   bar('satin',[-1.841,1.053,1.951],[-1.841,1.193,1.951],.025,0x4d5051);
   addBox(...l(-1.841,1.138,1.052),.086,1.789,.091,a);
   const sx=-whole*.5-.46;
-  d.put(seatGeo('caster',0x8b868e,0x99959b),'equipment',...l(sx,1.112,base+.003),1,1,1,a+PI-.183,0xffffff,false);
+  tierChair(d,...l(sx,1.112,base-.009),a+PI-.183,1.14,'rostrum');
   addBox(...l(sx,1.112,base+.369),.516,.787,.483,a-.183,{group:'椅'});
  }
  b.group.add(g.flush());detail.group.add(d.flush());
@@ -299,6 +304,9 @@ const face=`
     diffuseColor.rgb*=1.-seam;
    }
  }
+ #ifdef SJ_SAMPLES
+ ${measuredFinish}
+ #endif
  #ifdef ZX_BOX
   // Physical face coordinates keep the edge radius stable when the boxes
   // have uneven non-uniform scale. Preserve the stored lightmap normals.
@@ -311,7 +319,7 @@ const face=`
   float zxr=min(zxRadius,.215*min(zxDim.x,zxDim.y));
   vec2 zxAA=max(vec2(zxr),zxPixel*zxDim*.586);
   vec2 zxW=sign(zxQ-.5)*(1.-smoothstep(vec2(0.),zxAA,min(zxQ,1.-zxQ)*zxDim))*min(vec2(.975),zxr/zxAA);
-  vec2 zxM=vec2(zxFine.r+.314*zxFine.g,zxFine.a)*.012;
+  vec2 zxM=vec2(zxFine.r+.314*zxFine.g,zxFine.a)*(zxTrait.y>1.5?.005:.012);
   zxW+=zxM;
   zxN=normalize(zxN+.921*(zxTx*inversesqrt(max(dot(zxTx,zxTx),1.e-24))*zxW.x+zxTy*inversesqrt(max(dot(zxTy,zxTy),1.e-24))*zxW.y));
   normal=normalize(mat3(viewMatrix)*zxN);
@@ -340,7 +348,7 @@ const optics=`
     float up=clamp(zxN2.y+.06,0.,1.);
     float diffuseHouse=1.-smoothstep(.16,1.85,zxSide);
     float dais=zxScore(zxDepth-1.,2.894);
-    float lowLight=zxMaterial==1?.261:zxMaterial==2?.248:zxMaterial==5?.13:.072;
+    float lowLight=zxMaterial==1?.261:zxMaterial==2?.248:zxMaterial==5?.177:.072;
     shade+=lowLight*smoothstep(.33,1.12,zxTop);
     shade+=dais*(.133+.176*up);
     float pitch=zxRoom.w*2./zxGrid.y;
@@ -351,11 +359,11 @@ const optics=`
     shade+=zxScore(zxDepth-zxRoom.w*2.,1.12)*(.256+.382*(1.-zxNight));
     shade+=.288*zxScore(zxBack,1.646)*(1.-smoothstep(.08,1.24,zxTop));
     shade+=.047*zxScore(zxTop,1.434);
-    reflectedLight.indirectDiffuse+=vec3(1.126,.937,1.067)*shade*diffuseColor.rgb*level;
+    reflectedLight.indirectDiffuse+=vec3(1.071,.987,1.096)*shade*diffuseColor.rgb*level;
     float topPlate=(1.-smoothstep(.125,.18,zxTop))*clamp(-zxN2.y,0.,1.);
-    reflectedLight.indirectDiffuse*=1.-vec3(.415,.479,.483)*topPlate;
+    reflectedLight.indirectDiffuse*=1.-(vec3(.233,.387,.392)+smoothstep(8.425,11.34,zxDepth)*.322)*topPlate;
     float wide=zxScore(lateral,.205)*topPlate;
-    reflectedLight.indirectDiffuse+=vec3(1.128,.985,.976)*wide*diffuseColor.rgb*.218*level;
+    reflectedLight.indirectDiffuse+=vec3(1.128,.985,.976)*wide*diffuseColor.rgb*.143*level;
    }
    // Photometric splash from the six hooded narrow optics mounted at 0.78 m.
    if(zxDepth<.59&&abs(zxP.x)<6.91){
@@ -399,11 +407,11 @@ const optics=`
     arc=mix(arc,curve,.94);
     float front=zxDepth-2.391-row*1.115-arc-.321;
     if(amph){
-     float along=zxDepth+.030296*sx*sx-.296/(1.+.34*sx*sx)+.234*exp(-.514*(sx-3.36)*(sx-3.36));
-     float seat=clamp(floor((along-8.232+.322)/1.056+3.),0.,7.);
-     if(along<7.91)seat=clamp(floor((along-4.447+.322)/1.092),0.,2.);
+     float along=zxDepth+.030296*sx*sx-.308+.335/(1.+exp((3.498-sx)*2.473));
+     float seat=clamp(floor((along-8.321+.322)/1.076+3.),0.,7.);
+     if(along<7.999)seat=along<5.135?0.:(along<6.455?1.:2.);
      height=zxP.y-.161*seat;
-     front=along-(seat<3.?4.447+seat*1.092:8.232+(seat-3.)*1.056);
+     front=along-(seat<3.?(seat<1.?4.436:seat<2.?5.457:6.777):8.321+(seat-3.)*1.076);
     }
     float m=1.-smoothstep(.179,.631,abs(front));
     float occl=m*(1.-smoothstep(.092,.648,height));
@@ -423,6 +431,9 @@ const optics=`
    float fresnel=mix(zxReflect,.398,metalnessFactor);
    reflectedLight.directSpecular+=zxLED*(7.77*flux*fresnel*zxLevel);
  }
+ #ifdef SJ_SAMPLES
+ ${lampReturn}
+ #endif
  if(zxMaterial==7){
   // Return of the long ceiling strip in the corridor on the door enamel.
   vec3 ray=zxRefl;
@@ -435,14 +446,15 @@ const optics=`
 
 
 const finishByName=new Map([
- ['enamel',1],['veneer',2],['chalkboard',3],['eduCarpet',4],['equipment',5],['lectureMesh',5],
+ ['enamel',1],['veneer',2],['chalkboard',3],['eduCarpet',4],['equipment',5],['lectureMesh',5],['智华 · 银灰针织',9],
  ['satin',6],['alloy',6],['steel',6],['aluminium',6],['eduFrame',6],['通廊烤漆',7],
  ['教学楼 · 烤漆钢板',7],['white',8],['tint',8],['darkMetal',6],['punched',6]
 ]);
 function fitMaterial(src,room,slot,isBox,setting){
  const m=src.clone(),key=src.customProgramCacheKey();
  const c=room.circuit;
- const prep=isBox?'#define ZX_BOX 1\n':'';
+ const measured=setting.y>1.5;
+ const prep=(isBox?'#define ZX_BOX 1\n':'')+(measured?'#define SJ_SAMPLES 1\n':'');
  m.onBeforeCompile=function(shader,r){
   src.onBeforeCompile.call(this,shader,r);
   Object.assign(shader.uniforms,{zxAnchor:{value:c.origin},zxRoom:{value:c.room},zxLight:{value:c.level},zxGrid:{value:c.grid},
@@ -452,7 +464,7 @@ function fitMaterial(src,room,slot,isBox,setting){
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+face)
    .replace('vec3 totalDiffuse =',optics+'\n vec3 totalDiffuse =');
  };
- m.customProgramCacheKey=()=>key+'-sj-edge-v1-'+(+isBox);
+ m.customProgramCacheKey=()=>key+'-sj-edge-v2-'+(+isBox)+'-'+(+measured);
  return m
 }
 export function schoolOptics(id){

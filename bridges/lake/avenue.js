@@ -5,6 +5,7 @@ import {Soup,CN,paintTexture,sign} from '../../src/geom.js';
 import {axis,mesh,tactile,tiles,tint} from './kit.js';
 import {rails,deck,headPlate} from './rail.js';
 import {garden} from './garden.js';
+import {chaseShade} from './chase.js';
 const yellow=0xe5ae4b;
 function lampSign(){
   const key='lake-speed';
@@ -157,6 +158,7 @@ export function avenue(b,s,road1,road2){
     for(let k of [-.31,.31])g.mound(path.p(u+k,W(u)+1.47,.278),.512,.48,.552,path.at(u).a,0x8a9a3f,12,0,true);
   }
   g.finish();
+  chaseShade(b);
   markings(b,s,path,W,park,entry);
   lamps(b,path,W,29.693,'speed');
   lamps(b,path,W,59.1,'cctv');

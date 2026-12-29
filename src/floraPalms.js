@@ -14,61 +14,79 @@ export function royalPalm(variant,taper){
  let p=palmAxis(-.341,variant),radius=.221;
  let m=0;
  while(p.y<7.788){
-   let y=Math.min(7.817,p.y+.224+.247*r());
+   let y=Math.min(7.817,p.y+.165+.148*r());
    let q=palmAxis(y,variant),w=.163+.059*Math.exp(-((y-.279)**2)/1.319)+.024*Math.sin(.523*y);
    w-=.032*smooth(6.812,7.72,y);
-   let tone=trunk.clone().lerp(neck,smooth(6.611,7.612,y)).multiplyScalar(.892+.146*r());
+   let tone=trunk.clone().lerp(neck,smooth(6.611,7.612,y)).multiplyScalar(.808+.212*r());
    taper(bark,p,q,radius*1.005,w,10,tone,p.y*.76);
    if(y<6.816){
-     let left=q.clone();left.y-=.017+r()*.023;left.x+=.003;
+     let left=q.clone();left.y-=.012+r()*.016;left.x+=.003;
      taper(bark,left,q,w+.004,w+.004,10,trunk.clone().multiplyScalar(.653+.135*r()),y*.757)
    }
    p=q;radius=w;m++
  }
  let collar=palmAxis(7.862,variant);
  taper(bark,p,collar,radius,.123,10,neck);
- let n=18;
+ let n=20;
  for(let j=0;j<n;j++){
    const u=(j+.157+r()*.6)/n,heading=j*2.39996+.524*r()+.31*variant;
    const stem=palmAxis(7.186+.668*u,variant);
    const forward=radial(heading,1),across=radial(heading+PI*.5,1);
-   const az=r()*TAU,arc=1.027+.605*r()+.521*u;
-   const length=(3.62+.476*r())*(1-.532*u**2.51);
-   const terminal=-2.417+4.621*u+.819*(r()-.5);
-   const tilt=(r()-.5)*.76;
+   // Pinnae emerge on several ranks around each rachis. Older, lower
+   // fronds hang down. The newest spears stand above the crown.
+   const az=r()*TAU,arc=1.24+.575*r()+.273*u;
+   const length=(3.13+.619*r())*(1.-.786*u**3.09);
+   const terminal=-2.383+5.104*u+.721*(r()-.5)-(j===0?.358:0);
+   const tilt=(r()-.5)*.91;
    function curve(t){
-     const sway=Math.sin(2.84*t+az)*.216*t+tilt*t*t;
-     const point=stem.clone().addScaledVector(forward,length*(t+.069*Math.sin(PI*t))).addScaledVector(across,sway);
-     point.y+=Math.sin(PI*t)*arc+terminal*t**1.326;
+     const sway=Math.sin(3.31*t+az)*.213*t+tilt*t*t;
+     const point=stem.clone().addScaledVector(forward,length*(t-.041*Math.sin(PI*t))).addScaledVector(across,sway);
+     point.y+=Math.sin(PI*t)*arc+terminal*t**1.153;
      return point
    }
    let prev=stem;
-   const subtle=col(0xabb16f).multiplyScalar(.651+.34*u);
-   for(let l=1;l<=8;l++){
-      const t=l/8,p=curve(t),width=.078*(1.053-t);
-      taper(bark,prev,p,width+.014,width,4,subtle,.7*j+t);prev=p
+   const subtle=col(0x98a95d).multiplyScalar(.475+.54*u);
+   // Share the backbone with every leaflet root to close gaps at the arch.
+   const spine=[stem],bones=13;
+   for(let l=1;l<=bones;l++){
+      const t=l/bones,p=curve(t),width=.066*(1.053-t);
+      taper(bark,prev,p,width+.0076,width,5,subtle,.7*j+t);prev=p;spine.push(p)
    }
-   const tone=col(j===0?0x857449:j<5?0x435629:u>.843?0x677d37:0x4e642c).multiplyScalar(.78+r()*.352);
-   const count=32;
+   function along(t){
+     const x=Math.max(0,Math.min(bones-.00001,t*bones)),i=Math.floor(x);
+     return spine[i].clone().lerp(spine[i+1],x-i)
+   }
+   const tone=col(j===0?0x53512a:j<5?0x324626:u>.87?0x607e37:0x385429).multiplyScalar(.87+r()*.298);
+   const count=Math.round(50+8*r()-13*u**3);
    for(let side of [-1,1]){
+     const phase=r()*TAU;
+     let group=0,angles=0;
      for(let l=0;l<count;l++){
-       // Slots between alternate pinnae open toward the tip. End vertices
-       // taper to a point. The two bends keep the frond readable from below.
-       const t=(l+.181+.186*r())/count*.842+.136;
-       const density=.0129+.0044*r();
-       const a=curve(t-density*.62),b=curve(t+density*.63);
-       const width=(.221+.707*Math.sin(PI*t**.923))*(.851+.253*r())*(.842+.19*u);
-       const sweep=.113+.21*t+.118*r();
-       const sag=width*(.449+.576*r()-.183*u);
-       const curl=.071*Math.cos(17.37*t+az);
-       const l0=a.clone().addScaledVector(across,side*width*.54).addScaledVector(forward,sweep*.413);
-       const r0=b.clone().addScaledVector(across,side*width*.54).addScaledVector(forward,sweep*.532);
-       l0.y+=curl-sag*.234;r0.y+=curl-sag*.193;
-       const tip=curve(t).addScaledVector(across,side*width).addScaledVector(forward,sweep);
-       tip.y+=curl-sag;
-       const color=tone.clone().multiplyScalar(.758+.395*r()+.183*t);
-       f.quad(vec(a),vec(b),vec(r0),vec(l0),color);
-       f.tri(vec(l0),vec(r0),vec(tip),color.clone().multiplyScalar(.911))
+       if(group--<=0){group=1+Math.floor(3*r());angles=r()-.46}
+       const t=(l+.236+.586*r())/count*.849+.137;
+       const center=along(t);
+       const dir=along(t+.008).sub(along(t-.008)).normalize();
+       const up=dir.clone().cross(across).normalize().negate();
+       const wide=across.clone().addScaledVector(dir,-dir.dot(across)).normalize().multiplyScalar(side);
+       const width=(.157+.723*Math.sin(PI*t**.939))*(.82+.356*r())*(.857+.117*u);
+       const sweep=.039+.203*t+.09*r()+.166*t**3;
+       const curl=.16*Math.sin(19.*t+phase)+.32*angles;
+       const emerge=.184+.486*angles+.43*(r()-.5)-.23*t+.24*u;
+       const sag=width*(.97+.535*r()-.321*u-.34*angles);
+       const edge=(.0216+.014*r())*(.731+.257*Math.sin(t*PI));
+       const twist=.47*angles+(r()-.5)*.668;
+       const h=dir.clone().addScaledVector(up,twist).normalize();
+       const strip=(d,w)=>{
+          const p=center.clone().addScaledVector(wide,width*(d-.339*d*d)).addScaledVector(dir,sweep*(.36*d+.64*d*d)).addScaledVector(up,width*emerge*d*(1.-.56*d));
+          p.y+=curl*width*d*d-sag*d*d*(.638+.087*Math.sin(6.25*d+phase));
+          return vec(p.addScaledVector(h,w*edge))
+       };
+       const cc=tone.clone().multiplyScalar((.647+.577*r()+.165*t)*(.95+.12*angles));
+       const A=strip(.0,-.59),B=strip(.0,.59),C=strip(.379,.998),E=strip(.379,-.998);
+       const H=strip(.729,.679),I=strip(.729,-.679);
+       f.quad(A,B,C,E,cc);
+       f.quad(E,C,H,I,cc.clone().multiplyScalar(1.093));
+       f.tri(I,H,strip(1.,0.),cc.clone().multiplyScalar(j===0?1.18:.984));
      }
    }
  }

@@ -63,7 +63,26 @@ export function young(variant,taper){
  const b=new Soup(),l=new Soup(),r=rng(variant?277695:665019),f=rng(variant?61605:591710);
  const wood=col(variant?0xcfb790:0xd8c6a5),theta=r()*TAU;
  const axis=youngAxis(theta,variant);
- const trunk=stem(b,axis,[.25,.168,.143,.129,.125],wood,18,15,true);
+ const trunk=new T.CatmullRomCurve3(axis);
+ // A conical callus surrounds a flat, lighter heartwood disk on a pruning cut.
+ // The outer ring enters the twig. No open end is left when viewed from above.
+ function scar(origin,tip,radius){
+   const axis=tip.clone().sub(origin).normalize(),x=V(0,1,0).cross(axis).normalize(),z=axis.clone().cross(x);
+   const ring=(j,r,h)=>{
+    const t=TAU*j/9,l=r*radius*(.941+.071*Math.cos(3*t));
+    return tip.clone().addScaledVector(x,l*Math.cos(t)).addScaledVector(z,l*Math.sin(t)).addScaledVector(axis,h).toArray()
+   };
+   const rim=wood.clone().multiplyScalar(.96),heart=col(0xdaaf83),cleft=col(0x913f1b);
+   const o=ring(0,0,.012);
+   for(let i=0;i<9;i++){
+     const l=ring(i,1.07,-.014),k=ring(i+1,1.07,-.014);
+     const a=ring(i,.93,.015),t=ring(i+1,.93,.015);
+     const p=ring(i,.727,.011),q=ring(i+1,.727,.011);
+     b.quad(l,k,t,a,rim,.035,.008,.3,.115);
+     b.quad(a,t,q,p,cleft,.036,.013,.3,.289);
+     b.tri(p,q,o,heart,[.36,.21,.398,.22,.387,.263]);
+   }
+ }
  const fork=(a,v,d,w=.012,k=5,c=.745)=>{
    const dir=v.clone().sub(a).normalize();
    taper(b,a.clone().addScaledVector(dir,-.019),v.clone().addScaledVector(dir,.009),d,w,k,wood.clone().multiplyScalar(c),a.y*.65)
@@ -107,16 +126,22 @@ export function young(variant,taper){
    const a=theta+i*TAU/amount+(r()-.5)*.682;
    const y=8.81-.68*i+r()*.832,far=i===0?1.35:1.57+.5*r();
    const p=trunk.getPoint(i===0?.995:i===1?.827:.916),base=p.clone().add(polar(a,.121,.054));
-   const guide=stem(b,[p,base.clone().add(polar(a,.268,.73)),
+   const chain=[p,base.clone().add(polar(a,.268,.73)),
      polar(a+.072,.884,5.783+r()*.337),polar(a+.163,far*.753,y-.903),
-     polar(a-.211,far,y)],[.105,.086,.064,.038,.016],wood.clone().multiplyScalar(.879),18,9);
+     polar(a-.211,far,y)];
+   // The leader keeps the same rings, normals and bark seam from ground to
+   // crown. Branch and support attachment parameters refer to the old half.
+   const guide=i===0?(()=>{
+     const whole=stem(b,[...axis,...chain.slice(1)],[.25,.168,.143,.129,.111,.082,.064,.038,.016],wood,44,14,true);
+     return {getPoint:u=>whole.getPoint(.5+.5*u)}
+   })():stem(b,chain,[.098,.084,.064,.038,.016],wood.clone().multiplyScalar(.913),18,9);
    // Patches of pale end grain stand out on the smooth grey outer bark.
    for(let cut=0;cut<3;cut++){
      const stub=guide.getPoint(.068+cut*.166+r()*.086);
      const ray=polar(a+(cut%2?.682:-1.124),.117+r()*.031,.098);
      const t=stub.clone().add(ray);
      fork(stub,t,.061,.043,7,.926);
-     fork(t,t.clone().addScaledVector(ray,.049),.043,.039,7,1.321)
+     scar(stub,t,.043)
    }
    const arms=variant?5:4;
    for(let j=0;j<arms;j++){

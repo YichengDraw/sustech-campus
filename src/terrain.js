@@ -122,6 +122,24 @@ function terrainMat(k){
     vec3 pale=texture2D(map,axis/vec2(5.,5.1)).rgb;
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(3.48,3.22,2.99),strips);
     detailTex.rgb=mix(detailTex.rgb,.55*pale+vec3(.072),strips);
+    // From the lip of the flowerbed to the gutter the washed pavers are
+    // noticeably paler than the red brick behind the trees.
+    float apron=(1.-smoothstep(14.23,14.51,abs(axis.x)))*smoothstep(.82,.97,axis.y);
+    float edgeFW=max(.006,fwidth(axis.y));
+    float gutter=(1.-smoothstep(.041,.056+edgeFW,abs(axis.y-7.106)));
+    float flanking=smoothstep(7.12,7.18+edgeFW,axis.y);
+    vec2 tile=axis/vec2(.31,.153);
+    tile.x+=.5*mod(floor(tile.y),2.);
+    float sillTint=fract(dot(floor(tile),vec2(.18648,.65593)));
+    vec2 fw=max(vec2(.018),fwidth(tile));
+    vec2 rim=smoothstep(vec2(.014)-fw*.52,vec2(.017)+fw*.52,.5-abs(fract(tile)-.5));
+    float join=(1.-rim.x*rim.y)*(1.-smoothstep(.12,.82,max(fw.x,fw.y)));
+    vec3 blockTone=mix(vec3(.956,.686,.667),vec3(.937,.962,.991),strips);
+    vec3 paverTone=blockTone*(.769+.191*sillTint)*(1.-join*.399);
+    paverTone=mix(paverTone,vec3(.273,.296,.331),flanking);
+    vec3 variance=texture2D(map,axis*.74).rgb;
+    detailTex.rgb=mix(detailTex.rgb,paverTone*(.82+variance*.82)*(.98-.64*gutter),apron);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.449,.455,.476),apron);
    `)
   }
   if(!vegetation){

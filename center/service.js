@@ -1,7 +1,7 @@
 // Circumferential oak veneer, ivory inset and the suspended sign observed in
 // the library's 2F photograph. The individual ornaments use original artwork.
 import {PI,rad,at,p3,shift,yaw,mix} from './kit.js';
-const iron=0x352f2b,satin=0x714432,milk=0xf6f0e1,brass=0xbf7853;
+const iron=0x352f2b,satin=0x81513d,milk=0xf6f0e1,brass=0xbf7853;
 export function counter(k,P,rot,r){
  const A=-19*rad,B=189*rad,sides=96;
  const pt=(s,d)=>{const a=mix(A,B,s/sides);return P((r+d)*Math.cos(a),(r+d)*Math.sin(a));};
@@ -33,53 +33,53 @@ export function counter(k,P,rot,r){
   k.wall(a,b,5.086,1.039,.092,satin,'wood');
   k.wall(a,b,6.118,.041,.101,0x81523a,'wood');
  }
- for(let n=0;n<48;n++){
-  const u=1.641+n*(sides-3.282)/47;
+ for(let n=0;n<54;n++){
+  const u=1.641+n*(sides-3.282)/53;
   const turn=yaw(pt(u+.21,.21),pt(u-.21,.21));
-  const p=pt(u,.218),tint=n%3===0?0xaf281b:0xbf3026;
-  k.primitive('face',p,5.669,.109,.109,1,tint,'read',turn);
-  k.primitive('circle',p,5.669,.122,.122,.142,0x8c2018,'read',turn);
-  k.primitive('circle',pt(u,.221),5.669,.094,.094,.041,0xd39b5c,'read',turn);
-  k.box(p,5.628,.008,.244,.012,tint,'textile',turn);
-  k.box(p,5.552,.025,.06,.024,tint,'textile',turn);
-  for(const d of [-.012,0,.012]){
-   const a=pt(u,.216),b=shift(a,turn,d,.006);
-   k.rod(p3(a,5.583),p3(b,5.503-.008*(n%2)),.0034,tint,'textile');
+  const p=pt(u,.218),tint=[0x8c251e,0x912a1d,0x94241a,0x90272b,0x852421][n%5];
+  k.primitive('face',p,5.669,.088,.088,1,tint,'read',turn);
+  k.primitive('circle',p,5.669,.091,.091,.110,0x641f1a,'read',turn);
+  k.primitive('circle',pt(u,.221),5.669,.064,.064,.029,0xaf753f,'read',turn);
+  k.box(p,5.644,.006,.198,.009,tint,'textile',turn);
+  k.box(p,5.567,.018,.043,.019,tint,'textile',turn);
+  for(const d of [-.008,0,.008]){
+   const a=pt(u,.216),b=shift(a,turn,d+.006*Math.sin(2.29*n),.006);
+   k.rod(p3(a,5.583),p3(b,5.531-.011*(n%2)),.0027,tint,'textile');
   }
   k.box(p,5.587,.028,.014,.027,0xd9a952,'alum',turn);
-  k.sign(pt(u+.294,.229),pt(u-.294,.229),5.669,.038,'福','#dea960','',46);
+  k.sign(pt(u+.294,.229),pt(u-.294,.229),5.669,.034,'福','#ce9958','',46);
  }
  // A dark box profile frames two lines, a folded amber page and the arrow.
- const sign=(x,d=0)=>P(x*.876,r-.355+d);
- for(const t of [-.614,.615])k.box(sign(t),8.802,.017,1.093,.018,iron,'alum',rot);
+ const sign=(x,d=0)=>P(.179+x*.876,r-.355+d);
+ for(const t of [-.614,.615])k.box(sign(t),8.894,.017,.932,.018,iron,'alum',rot);
  // Powder-coated perimeter and hollow lower return at the arrow end.
  for(const u of [-1,1]){
-  k.box(sign(u*.936),8.033,.023,.496,.062,iron,'alum',rot);
-  k.box(sign(0),8.033+u*.234,1.632,.026,.066,iron,'alum',rot);
+  k.box(sign(u*.936),8.199,.023,.496,.062,iron,'alum',rot);
+  k.box(sign(0),8.199+u*.234,1.632,.026,.066,iron,'alum',rot);
  }
- k.box(sign(.652),8.033,.023,.473,.064,iron,'alum',rot);
- k.box(sign(-.762),8.033,.261,.443,.038,0xb35932,'read',rot);
- k.box(sign(.015),8.033,1.092,.443,.031,0xc5a983,'wood',rot);
+ k.box(sign(.652),8.199,.023,.473,.064,iron,'alum',rot);
+ k.box(sign(-.762),8.199,.261,.443,.038,0xb35932,'read',rot);
+ k.box(sign(.015),8.199,1.092,.443,.031,0xc5a983,'wood',rot);
  for(const side of [-1,1]){
   const S=(x,d=.028)=>sign(x,side*d);
   const label=(x,w,y,h,text,col)=>{
    k.sign(S(x-side*w*.5),S(x+side*w*.5),y,h,text,col,'',53);
   };
-  label(.014,.628,8.079,.122,'服 务 台','#362b20');
-  label(.014,.684,7.973,.074,'Service Desk','#352819');
+  label(.014,.628,8.245,.122,'服 务 台','#362b20');
+  label(.014,.684,8.139,.074,'Service Desk','#352819');
   for(let j=0;j<4;j++){
-   const a=S(-.851),b=S(-.766),c=S(-.681),y=8.002+j*.0241;
+   const a=S(-.851),b=S(-.766),c=S(-.681),y=8.168+j*.0241;
    k.rod(p3(a,y),p3(b,y+.028),.006,0xf5ebdf,'read');
    k.rod(p3(c,y),p3(b,y+.028),.006,0xf5ebdf,'read');
   }
-  label(-.766,.216,7.935,.039,'LIBRARY','#ffe9db');
+  label(-.766,.216,8.101,.039,'LIBRARY','#ffe9db');
  }
- k.box(sign(.788),8.032,.218,.022,.061,iron,'alum',rot);
+ k.box(sign(.788),8.198,.218,.022,.061,iron,'alum',rot);
  // A bent copper arrow, seen against the atrium.
  const arrow=(x,y,u,v,r,col)=>k.rod(p3(sign(x),y),p3(sign(u),v),r,col,'alum','round');
- arrow(.891,8.217,.701,8.065,.014,0xb55c3d);
- arrow(.82,8.065,.694,8.065,.011,0xb55c3d);
- arrow(.694,8.065,.694,8.18,.011,0xb55c3d);
+ arrow(.891,8.383,.701,8.231,.014,0xb55c3d);
+ arrow(.82,8.231,.694,8.231,.011,0xb55c3d);
+ arrow(.694,8.231,.694,8.346,.011,0xb55c3d);
  const glow=P(0,r+.046);
  k.light(glow,5.676,1.76,2.473,0xffe3ba);
 }

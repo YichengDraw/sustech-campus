@@ -95,6 +95,8 @@ function fieldCells(){
     const r=rand(),u=rand();
     if(lakeApron(xx,zz)||poolTimber(xx,zz))continue;
     if(administrationApron(xx,zz))continue;
+    // The brick bicycle bay in front of the field house, panorama 610.
+    if(xx> -76&&xx< -66&&zz> -213&&zz< -199){const x=xx+60.947,z=zz+203.526,u=-.53227*x+.84658*z,v=-.84658*x-.53227*z;if(u> -1.97&&u<9.09&&v>8.479&&v<11.42)continue}
     // Grass stops at the outer rim of the paved electric shuttle bay.
     if(xx> -145.931&&xx< -128.33&&zz>265.76+.16697*(xx+180.69)-6.762+.0307*Math.max(0,xx+138.73)&&zz<268.99)continue;
     const campusPatch=campusE?southPatch(xx,zz):0;

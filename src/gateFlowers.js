@@ -2,10 +2,13 @@ import {T,D,rng,V,col,clamp,TAU,signal as U,landmarkGroup} from './base.js';
 
 // The 2022 panorama (347/3) shows an ochre band, red spikes and a
 // wine-coloured border. Flower varieties are an interpretation of the image.
-const swatches=[0xffbb19,0xf9b518,0xffb61d,0xff890b,0xffc935,0xfccb29];
-const reds=[0xff6407,0xf66b0a,0xfb5707,0xef5009,0xe6650c,0xfa490e];
+const swatches=[0xffbf12,0xfbae0b,0xffa619,0xff8b03,0xffd12b,0xffb927];
+const tangerine=[0xff7102,0xff6401,0xff7400,0xff8103,0xff6b04,0xff8009];
+const reds=[0xca3815,0x9e2318,0xbb3511,0xb7270d,0x961d0c,0xb43a10];
 const greens=[0x385323,0x52601b,0x354e24,0x37642e,0x517530,0x345924];
+const cooler=[0x235634,0x315b32,0x2f512b,0x286037,0x28502f,0x214432];
 function plant(species,kind,close){
+ const macro=close===2;
  const rnd=rng((2917+species*553+kind*7991)),P=[],K=[],idx=[],uv=[];
  function hull(n,m,map,c){
   const start=P.length/3,cc=col(c),w=m+1;
@@ -26,29 +29,37 @@ function plant(species,kind,close){
  for(let k=0;k<(close?9:5);k++){
   const a=angle+2.4*k,l=.095+rnd()*.073,d=.091+k*.0094+.024*rnd();
   const y=mag*(.115+k*.06),w=.032+.023*rnd(),turn=rnd()*.031-.015;
-  const c=species===2?(kind%2?0x60842a:0x36531a):greens[kind];
-  hull(close?4:2,2,(u,v)=>{
+  const c=species===2?cooler[kind]:species===1&&k>3?reds[(kind+1)%6]:greens[kind];
+  hull(macro?9:close?5:2,macro?6:2,(u,v)=>{
    let s=Math.sin((.92*u+.028)*Math.PI),h=y+d*u-.073*u*u+.019*s-.014*s*Math.abs(v)+turn*u*v;
-   return [...ring(l*u,h,w*v*s,a,spine(y)),(.248+.486*u+.224*y/mag)*(.947-.123*v),1+.093*u]
+   return [...ring(l*u,h,w*v*s*(1+.052*Math.sin(u*35.2+a+v*2.)*v*v),a,spine(y)),(.248+.486*u+.224*y/mag)*(.947-.123*v),1+.093*u]
   },c)
  }
- if(species===0){
-  const c=swatches[kind],X=spine(mag);
+ if(species===0||species===3){
+  const c=(species===3?tangerine:swatches)[kind],X=spine(mag);
   // Stagger each ring relative to the previous one. Curved tips keep the
   // round outline at petal scale under raking sun.
-  const sizes=close?[12,10,8]:[8,5];
+  const sizes=close?[15,12,9,7]:[10,7];
   for(let [level,N]of sizes.entries())for(let j=0;j<N;j++){
    let q=level/(sizes.length-1),a=angle+TAU*(j+.47*level+rnd()*.084)/N;
-   let R=(.048-.033*q)*(.93+.16*rnd()),w=.014-.004*q,H=.014+.02*q+.009*rnd(),curl=.006+rnd()*.005;
-   hull(close?3:1,close?2:2,(u,v)=>{
-    let e=Math.sqrt(Math.max(.013,1.-(1.-1.33*u)**2)),r=.002+R*(u-.122*v*v);
-    let h=mag+H*u+curl*Math.sin(Math.PI*u)+.005*e*v*v;
-    return [...ring(r,h,v*e*w,a,X),(.42+.57*u+.052*v)*(1-.081*q),.635+.312*u]
+   let R=(.049-.037*q)*(.85+.29*rnd()),w=(.0118-.0055*q)*(.864+.265*rnd()),H=.022+.029*q+.011*rnd(),curl=.007+rnd()*.009;
+   const tilt=(rnd()-.5)*.012,phase=rnd()*TAU,fold=.0013+.0018*rnd();
+   hull(macro?7:close?4:2,macro?8:close?4:2,(u,v)=>{
+    let e=.165+.861*Math.pow(Math.sin(Math.PI*(u*.682+.008)),.787);
+    let shoulder=.081*v*v+.038*v**6+.029*Math.cos(v*10.+phase);
+    let s=u-u*u*shoulder,r=.0018+R*(s+.114*Math.sin(3.018*s));
+    let ripple=Math.sin(v*7.79+phase+.88*s)*fold*s*s;
+    let h=mag+H*s+curl*Math.sin(Math.PI*s)-.0051*s**6+(.0037+.0042*q)*e*v*v+.0015*q+
+       ripple+tilt*v*s;
+    return [...ring(r,h,v*e*w,a,X),(.428+.704*u+.112*v)*(1-.061*q),.616+.44*u]
    },c)
   }
-  if(close)for(let j=0;j<8;j++){
-   const a=2.4*j;
-   hull(1,3,(u,v)=>[...ring(.002+j*.00085,.22+.007*u,v*.0023,a,X),.72+.22*u],0xe6920a)
+  if(close)for(let j=0;j<(macro?32:10);j++){
+   const a=2.4*j,t=Math.sqrt((j+.22)/(macro?32:10)),len=.013+.032*(.85+.126*rnd());
+   hull(macro?4:2,macro?5:3,(u,v)=>{
+     let bulge=(.00094+.00133*Math.exp(-((u-.81)**2)*75.));
+     return [...ring(.0084*t+bulge*Math.cos(v*Math.PI),mag+.028+len*.64*u-t*t*.003,bulge*Math.sin(v*Math.PI),a,X),.35+.824*u]
+   },j%5===1?0xfcbb10:0xe68703)
   }
  }else if(species===1){
   const c=reds[kind];
@@ -62,8 +73,8 @@ function plant(species,kind,close){
    },c)
    if(close)hull(2,2,(u,v)=>[...ring((.68+.49*u)*l,h+.032+.016*f-.008*u+.005*(1.-v*v),w*v,a,spine(h)),.72+.36*u,.81],c)
   }
- }else if(kind%3===0){
-   for(let k=0;k<6;k++)hull(2,2,(u,v)=>[...ring(u*.033,mag+.015*u,.011*v*(1-u*.52),k*1.047,spine(mag)),.723+u*.33],0xe28626)
+ }else if(kind===2){
+   for(let k=0;k<6;k++)hull(2,2,(u,v)=>[...ring(u*.033,mag+.015*u,.011*v*(1-u*.52),k*1.047,spine(mag)),.723+u*.33],0x578444)
  }
  let g=new T.BufferGeometry();
  g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(K,3));
@@ -91,8 +102,13 @@ function shade(depth=false){
    s.vertexShader='varying vec2 corolla;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\ncorolla=uv;');
    s.fragmentShader='varying vec2 corolla;uniform vec3 leafSun; uniform float after;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
      float ridge=1.-smoothstep(.012,.064,abs(corolla.y));
-     float small=sin(abs(corolla.y)*13.51-corolla.x*45.);
-     diffuseColor.rgb*=1.+.096*ridge+.055*small;
+     float living=1.-smoothstep(.86,1.,abs(corolla.y));
+     float organ=smoothstep(.218,.533,diffuseColor.r-diffuseColor.g);
+     float line=sin(abs(corolla.y)*15.51-corolla.x*44.+corolla.y*corolla.y*6.);
+     float barb=pow(max(0.,line),6.)*living;
+     float veins=sin(corolla.y*38.81+corolla.x*2.6+sin(corolla.y*5.56)*1.28);
+     diffuseColor.rgb*=mix(1.+.293*ridge+.179*barb+.028*line,1.+.071*veins+.063*ridge,organ);
+     diffuseColor.g+=organ*max(.0,corolla.x-.34)*(.049+.022*veins);
    `).replace('#include <opaque_fragment>',`
      float back=max(0.,-dot(normal,mat3(viewMatrix)*leafSun));
      float tissue=.082+.119*max(.0,corolla.x)+.25*back*back;
@@ -105,26 +121,30 @@ export function flowers(root,loc){
  const random=rng(65620),P=new T.Matrix4(),a=new T.Quaternion(),e=new T.Euler(),s=V(),pt=V(),cc=new T.Color();
  const rows=[
   // front / back offset, width, height, species, spacing
-  [-.49,1.24,18.36,.87,.727,2,.157],
-  [1.24,1.763,18.946,.755,.63,2,.129],
-  [1.763,2.725,19.69,.601,.484,0,.102],
-  [2.725,4.309,20.11,.429,.209,1,.148],
-  [4.309,4.617,19.28,.232,.147,2,.129]
+  // Low clipped foliage sits between two distinct flower ribbons visible
+  // in the autumn view. The rear mixed planting meets the base of the stone.
+  [-.49,.938,17.64,.84,.807,2,.164],
+  [.938,1.738,18.236,.847,.771,1,.114],
+  [1.738,2.915,18.892,.607,.482,2,.131],
+  [2.915,3.48,19.746,.424,.347,2,.123],
+  [3.48,4.612,19.54,.328,.152,3,.098]
  ];
  let bunches=new Map();
  for(let [u,v,L,h1,h2,t,step]of rows){
   let nx=Math.floor(L/step),nz=Math.round((v-u)/step);
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
-   if(random()<(t===1?.131:.043))continue;
+   if(random()<(t===2?.061:.024))continue;
    let f=2*(i+random()*.63+.18)/nx-1,d=(j+.15+.7*random())/nz;
    let x=f*L*.5,z=u+d*(v-u)+.324-.757*f*f;
    let near=1-Math.abs(f)**8,lift=.014*Math.sin(x*3.53+z*.563)+.022*Math.cos(x*4.28-z*5.124);
    let y=h1+(h2-h1)*d+lift-.032+(random()-.5)*.053;
-   let kind=Math.floor(random()*6),key=t*8+kind;
+   let kind=Math.floor(random()*6);
+   const variety=t===1&&random()<.46+.21*Math.sin(2.26*x+2.28*d)?0:t;
+   let key=variety*8+kind;
    if(!bunches.has(key))bunches.set(key,[]);
-   let scale=.819+random()*.369;
+   let scale=.918+random()*.328;
    const tilt=(random()-.5)*.33;
-   bunches.get(key).push([loc(x,z,y),random()*TAU,tilt,scale,scale*(.81+.281*random()),.68+random()*.41]);
+   bunches.get(key).push([loc(x,z,y),random()*TAU,tilt,scale,scale*(.881+.247*random())*(variety===0?1.27:1),.786+random()*.39]);
   }
  }
  const mat=shade(),depth=shade(true);
@@ -138,7 +158,36 @@ export function flowers(root,loc){
     P.compose(pt,a,s.set(w,h,w));o.setMatrixAt(i,P);o.setColorAt(i,cc.setRGB(b,b,b))
    }
    o.customDepthMaterial=depth;o.castShadow=close;o.receiveShadow=true;
-   o.userData.tinyGarden=true;g.add(o)
+   o.userData.tinyGarden=true;g.add(o);
+   // The front row may be examined at arm's length. Keep one copy of each
+   // matrix and move instances between the two resolutions in small batches.
+   if(close&&D.quality!==0){
+    const m=new T.InstancedMesh(plant(k>>3,k&7,2),mat,list.length);
+    m.userData.tinyGarden=true; m.customDepthMaterial=depth;
+    m.castShadow=m.receiveShadow=true;
+    const A=o.instanceMatrix.array.slice(),C=o.instanceColor.array.slice();
+    m.setColorAt(0,cc);m.count=0;
+    o.computeBoundingSphere();m.boundingSphere=o.boundingSphere.clone();
+    let old=V(1e6,1e6,1e6),active=false;
+    D.updates.push((_dt,_t,cam)=>{
+     if(!g.visible)return;
+     let q=cam.position;
+     if(q.distanceToSquared(old)<.0064)return;
+     let inReach=Math.hypot(x-q.x,z-q.z)<14.1;
+     if(!active&&!inReach)return;
+     old.copy(q);active=inReach;
+     m.count=o.count=0;
+     for(let i=0;i<list.length;i++){
+      const q0=list[i][0],dx=q0[0]-q.x,dy=q0[1]+.175-q.y,dz=q0[2]-q.z;
+      let dst=dx*dx+dy*dy+dz*dz<3.36?m:o;
+      let j=dst.count++;
+      for(let l=0;l<16;l++)dst.instanceMatrix.array[j*16+l]=A[i*16+l];
+      for(let l=0;l<3;l++)dst.instanceColor.array[j*3+l]=C[i*3+l]
+     }
+     for(let a of [m,o])a.instanceMatrix.needsUpdate=a.instanceColor.needsUpdate=true;
+    });
+    g.add(m)
+   }
   }
   root.add(g);landmarkGroup(g,x,z,close?28.5:138,close?0:28.5);
  }

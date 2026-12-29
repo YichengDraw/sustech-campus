@@ -68,55 +68,63 @@ export function third(k,helpers){
 }
 function acousticWall(k,a,b,foot=19.056,side=0){
  const L=distance(a,b),n=Math.ceil(L/1.011);
- const A=(x,d=0)=>at(a,b,x/L,d);
- // Keep the timber tones stable from run to run. Each reveal has a sill,
- // warm inner cheeks, a metal rear frame and a separate daylit surface.
- const colors=Array.from({length:n},()=>k.blend(0xb47b55,.057));
+ const A=(x,d=0)=>at(a,b,x/L,d),P=(x,y,d)=>p3(A(x,d),y);
+ // The coloured inner lining is behind the splayed veneer returns. A
+ // section normal to the east wall is deeper than one through the west.
+ const colors=Array.from({length:n},()=>k.blend(0x966447,.075));
+ const face=[-.187,-.271,-.283][side],glass=.089;
  const block=(x,z,low,top,depth,c,m='wood',off=0)=>{
-  if(z-x>.002&&top-low>.002)k.wall(A(x),A(z),low,top-low,depth,c,m,false,false,off);
+  if(z-x>.001&&top-low>.001)k.wall(A(x),A(z),low,top-low,depth,c,m,false,false,off);
  };
- function plate(x,z,low,y){
-  if(z<x+.002)return;
-  const i=Math.max(0,Math.min(n-1,Math.floor((x+z)*.5/L*n)));
-  const stop=Math.min(y,roofY(...A((x+z)*.5))-.307);
-  block(x,z,low,stop,.242,colors[i]);
-  for(let h of [20.623,22.194,23.78,25.361,26.945])
-   if(h>low+.011&&h<stop-.011)block(x,z,h-.0025,h+.003,.009,0x7d5038,'read',-.124);
+ const holes=[],cuts=[];
+ for(const [x,w,...ys]of slots[side])for(let i=0;i<ys.length;i+=2){
+  const y=ys[i],h=ys[i+1],p=x-.5*w,q=x+.5*w;
+  // The west cheek turns towards the reader. Near the south corner a
+  // pair of openings sit within the same vertical panel at two heights.
+  const left=Math.max(.008,p-[.329,.198,.092][side]);
+  const right=Math.min(L-.007,q+[.065,.142,.387][side]);
+  holes.push({x,w,p,q,y,h,left,right,sill:y-.061,head:h+.064});
+  cuts.push(left,right);
  }
- function strip(x,z){
-  const pieces=Math.ceil((z-x)/.941);
-  for(let i=0;i<pieces;i++){
-   const p=x+(z-x)*i/pieces,q=x+(z-x)*(i+1)/pieces;
-   plate(p,q,foot,28.);
-   if(i)block(p-.003,p+.003,foot,roofY(...A(p))-.325,.006,0x734634,'read',-.125);
+ for(let i=0;i<=n;i++)cuts.push(i*L/n);
+ cuts.sort((x,y)=>x-y);
+ for(let i=1;i<cuts.length;i++){
+  const p=cuts[i-1],q=cuts[i];
+  if(q-p<.0005)continue;
+  const center=(p+q)*.5,idx=Math.min(n-1,Math.floor(center*n/L));
+  const stop=roofY(...A(center))-.309;
+  const gaps=holes.filter(r=>r.left<center&&center<r.right).sort((a,b)=>a.sill-b.sill);
+  function skin(low,high){
+   high=Math.min(high,stop);
+   if(high<=low+.001)return;
+   block(p,q,low,high,.126-face,colors[idx],'wood',.5*(face+.126));
+   // Flush butt joints only. Narrow brass-toned sill returns below.
+   for(const h of [20.623,22.194,23.78,25.361,26.945])
+    if(h>low+.011&&h<high-.011)block(p,q,h-.0015,h+.002,.004,0x724833,'read',face-.002);
+   if(p>.001&&Math.abs(p*n/L-Math.round(p*n/L))<.0001)
+    block(p,p+.003,low,high,.004,0x6b4232,'read',face-.002);
   }
- }
- let v=0;
- for(const [x,w,...heights] of slots[side]){
-  const p=x-.5*w,q=x+.5*w;
-  strip(v,p);
   let low=foot;
-  for(let m=0;m<heights.length;m+=2){
-   const y=heights[m],top=heights[m+1];
-   plate(p,q,low,y);
-   block(p,q,y-.024,y+.015,.359,0xd6a77f,'wood',-.021);
-   block(p,q,top-.011,top+.026,.319,0x825336,'wood',-.016);
-   for(const d of [p,q]){
-    block(d-.016,d+.016,y+.014,top-.006,.326,0xb6835b,'wood',-.014);
-    block(d-.009,d+.009,y+.015,top-.006,.031,0xd9c4ad,'alum',-.168);
-    block(d-.021,d+.021,y+.018,top-.019,.056,0x8b9494,'alum',.091);
-   }
-   block(p,q,y+.012,y+.043,.043,0x9b9c96,'alum',side===0?-.059:.074);
-   if(w>.43&&top-y>1.01&&m>0)block(p,q,y+(top-y)*.488,y+(top-y)*.503,.022,0xb8bfc1,'alum',side===0?-0.058:.075);
-   const recess=side===0?-0.064:.069;
-   k.panel(A(p,recess),A(q,recess),y+.015,y+.015,top-.016,top-.016,0xe2eef6,'daylight');
-   low=top;
-  }
-  plate(p,q,low,28.);
-  v=q;
+  for(const item of gaps){skin(low,item.sill);low=Math.max(low,item.head);}
+  skin(low,stop);
  }
- strip(v,L);
- k.wall(a,b,foot-.127,.129,.256,0xe8dcc7,'desk');
+ const sideUV=[[.08,.13],[.08,.91],[.43,.91],[.43,.13]],trimUV=[[0,0],[0,.22],[1,.22],[1,0]];
+ for(const {x,w,p,q,y,h,left,right,sill,head} of holes){
+  const lb=P(left,sill,face),lt=P(left,head,face),rb=P(right,sill,face),rt=P(right,head,face);
+  const back=glass-.021,bp=P(p,y,back),tp=P(p,h,back),bq=P(q,y,back),tq=P(q,h,back);
+  k.face([lb,lt,tp,bp],0x96684a,'wood',sideUV);
+  k.face([rb,bq,tq,rt],0x855438,'wood',sideUV);
+  k.face([lb,bp,bq,rb],0xb47f53,'wood',trimUV);
+  k.face([lt,rt,tq,tp],0x805637,'wood',trimUV);
+  block(left-.007,right+.007,sill-.015,sill+.006,.037,0xbc835b,'wood',face-.012);
+  block(p,q,y-.011,y+.012,.062,0xe9d1b5,'desk',glass-.038);
+  for(const d of [p,q])block(d-.016,d+.016,y-.031,h+.028,.071,0x978a77,'alum',glass-.006);
+  for(const t of [y,h])block(p,q,t-.018,t+.018,.062,0x969998,'alum',glass);
+  if((side===2&&h-y>1.22)||(side===1&&h>22.1))
+   block(p,q,y+(h-y)*.592,y+(h-y)*.624,.039,0xafb8bc,'alum',glass-.036);
+  k.panel(A(p,glass),A(q,glass),y,y,h,h,0xe2eef6,'daylight');
+ }
+ block(.001,L-.001,foot-.12,foot+.001,.131-face,0xebe7de,'desk',(.131+face)*.5);
 }
 
 function slices(r,z){
@@ -137,12 +145,18 @@ function ceilingBaffles(k){
    if(z>-12.93 && z<.57 && x1> -162.51 && x0< -166.91){
     // The east ceiling return has shallow louvres across the reflected
     // daylight ribbon. Keep the enclosure, lamp rails and roof intact.
-    const lo=x0+.2085,hi=x1-.2085,end=hi-2.287;
+    const lo=x0+.2085,hi=x1-.2085,end=hi-3.97;
     k.box([(lo+end)*.5,z],y,end-lo,.261,.057,stain,'wood');
-    k.box([(end+hi)*.5,z],y-.103,hi-end,.044,.047,stain,'wood');
+    k.box([(end+hi)*.5,z],y-.073,hi-end,.115,.059,stain,'wood');
     k.box([end-.003,z],y-.035,.021,.188,.149,0x57423a,'alum');
-    const t=z+.0785,m=end+1.166;
-    k.box([m,t],roofY(m,t)-.584,2.157,.013,.152,0xc6d6db,'daylight');
+    const t=z+.0785,m=end+1.982;
+    // A shallow glass roof above the timber louvres. At the edge of
+    // the atrium the reflected bay frames are visible through the gaps.
+    const lightY=roofY(m,t)-.497;
+    k.box([m,t],lightY,3.875,.013,.156,0x7f929d,'daylight');
+    if(Math.round((z+74.947)/.157)%11===0)
+     k.box([m,t],lightY-.067,3.885,.121,.091,0x39373a,'alum');
+    for(const u of [-1.837,-.678,.55,1.766])k.box([m+u,t],lightY-.029,.046,.048,.157,0x5b6268,'alum');
    }else k.box([(x0+x1)*.5,z],y,x1-x0-.417,.261,.057,stain,'wood');
   }
  }

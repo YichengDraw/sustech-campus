@@ -185,6 +185,10 @@ export function expose(site,move,j,n,idx){
   c.translateX(dx);c.translateY(dy);
   c.setViewOffset(W,H,sx-dx*shift,sy+dy*shift,W,H)
  }
+ if(move.axis){
+  const view=c.view,sx=view?.enabled?view.offsetX:0,sy=view?.enabled?view.offsetY:0;
+  c.setViewOffset(W,H,sx-W*move.axis[0],sy-H*move.axis[1],W,H)
+ }
  c.updateMatrixWorld(true)
 }
 

@@ -71,6 +71,13 @@ void main(){
  float intensity=dot(radiance,vec3(.213,.715,.072));
  float deficiency=1.-smoothstep(.024,.445,intensity);
  gl_FragColor.rgb+=twilight*deficiency*floorSky;
+ // Direct sky, its image in the water and curtain walls share one radiance
+ // table. Keep a neutral solar aureole and preserve haze close to the horizon.
+ float lateral=1.-smoothstep(.185,.968,abs(nu));
+ float zenith=smoothstep(.042,.89,mu);
+ float polar=zenith*(.416+.584*lateral)*smoothstep(.185,.697,sine)*(1.-smoothstep(.31,.993,profile));
+ gl_FragColor.rgb*=mix(vec3(1.),vec3(.47,.809,1.141),polar);
+ gl_FragColor.rgb+=vec3(.012,.063,.117)*(.52+.48*lateral)*smoothstep(.197,.551,sine)*(1.-smoothstep(.40,.936,profile))*(1.-zenith);
 #endif
 }`;
 export const readSky=`

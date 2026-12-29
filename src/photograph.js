@@ -97,7 +97,7 @@ export function openCamera(S,icon,done,arg='',rackAt=.5,plate=null){
    ;[lecture.on,lecture.openAmount,screen.position.y,screen.scale.y,screen.visible]=a
  }
  function fixed(){
-  return {...fromSphere(room.plate),roll:room.roll||0,exposure:room.exposure||0,wet:room.wet??0,rate:room.rate,mixing:room.mixing,hour:evening?(room.late??18.61):room.hour,day:room.day,wind:room.wind,bearing:room.bearing??236,weather:room.weather||0}
+  return {...fromSphere(room.plate),axis:room.axis,roll:room.roll||0,exposure:room.exposure||0,wet:room.wet??0,rate:room.rate,mixing:room.mixing,hour:evening?(room.late??18.61):room.hour,day:room.day,wind:room.wind,bearing:room.bearing??236,weather:room.weather||0}
  }
  function mark(key,rack){
   if(room)return fixed()

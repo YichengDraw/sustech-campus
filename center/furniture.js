@@ -325,7 +325,14 @@ export function ceiling(k,outline,holes,y,opt={}){
    const free=!opt.pierce||!opt.pierce.some(r=>contains(r,p)||contains(r,[x-width*.47,z])||contains(r,[x+width*.47,z]));
    const inline=opt.northRoom&&x> -194.11&&z> -22.06&&x<(z< -18.?-168.52:z< -16.?-170.91:-173.55);
    const lit=k.rand()<.69&&free;
-   if(inline&&free)trackLight(k,p,y-drop,lit);
+   if(opt.service&&x< -196.5&&z> -35.31&&free){
+    k.box(p,y-drop-.093,width,.038,.144,0x252524,'alum');
+    k.box(p,y-drop-.113,width,.008,.114,0x131414,'rubber');
+    if(lit){
+     k.box(p,y-drop-.122,width*.529,.014,.106,0x585555,'alum');
+     k.box(p,y-drop-.132,width*.492,.009,.081,0xf6f4ec,'lamp');
+    }
+   }else if(inline&&free)trackLight(k,p,y-drop,lit);
    else{
     if(grid&&free)k.box(p,y-drop-.093,width,.038,.109,color,'alum');
     if(lit)k.box(p,y-drop-.112,width*.795,.016,.065,0xf8f6e9,'lamp');

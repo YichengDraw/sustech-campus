@@ -7,7 +7,7 @@ function decode(text,Type){
  for(let i=0;i<b.length;i++)b[i]=s.charCodeAt(i)
  return new Type(b.buffer)
 }
-export function cutInscription(rock,ink){
+export function cutInscription(rock,ink,profile=null){
  const p=rock.attributes.position,uv=rock.attributes.uv,old=rock.index.array
  const [l,r,t,b]=relief.box,face=rock.groups[4],origin=old[face.start]
  const mask=decode(relief.verts,Int32Array),slab=decode(relief.slab,Uint16Array),mark=decode(relief.mark,Uint16Array)
@@ -17,7 +17,7 @@ export function cutInscription(rock,ink){
  let k=base
  for(let i=0;i<size;i++){
   if(i<border){labels[i]=origin+relief.seam[i];continue}
-  const x=mask[3*i]*1e-5,y=mask[3*i+1]*1e-5,z=mask[3*i+2]*1e-5
+  const x=mask[3*i]*1e-5,y=mask[3*i+1]*1e-5,depth=mask[3*i+2]*1e-5,z=profile?profile(x,y,depth):depth
   v[3*k]=x;v[3*k+1]=y;v[3*k+2]=z
   st[2*k]=x*.482+z*.018;st[2*k+1]=y*.498+z*.44
   labels[i]=k++

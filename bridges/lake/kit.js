@@ -1,6 +1,7 @@
 // Shared path coordinates. Miter each bend once so kerbs, pavers, rails and
 // road lines meet at a common section even where the road changes width.
 import {T, D, H, edges, lerp, col, rng, standard, configureTexture, addBox, landmarkGroup, signal} from '../../src/base.js';
+import {rainFinish} from '../../second/rainskin.js';
 import {Soup, paintTexture} from '../../src/geom.js';
 export const tint = (color,r)=>col(color).multiplyScalar(r);
 export const lerp3=(p,q,t)=>p.map((v,i)=>lerp(v,q[i],t));
@@ -66,25 +67,30 @@ export function mesh(b,s,m,name,cast=true,far=0,center) {
 // with per-paver colour and small sandy highlights along the chamfered edges.
 function paverTexture(type,bump){
   const tag='lake-'+type+(bump?'-height':'');
-  let [nx,ny]=({welcome:[20,40],road:[20,40],park:[5,10],deck:[2,26],walk:[6,12],wall:[6,10]})[type];
+  let [nx,ny]=({welcome:[20,40],road:[20,40],park:[4,13],deck:[2,26],walk:[6,12],wall:[6,10]})[type];
   return configureTexture(paintTexture(tag,640,640,(ctx,w,h)=>{
     const r=rng(710),W=w/nx,H=h/ny,wood=type==='deck',stone=type==='park'||type==='walk'||type==='wall';
-    ctx.fillStyle=bump?'#222':wood?'#36251a':stone?'#948e80':'#595044';
+    ctx.fillStyle=bump?'#32312d':wood?'#36251a':stone?'#736d5f':'#554944';
     ctx.fillRect(0,0,w,h);
     for(let j=0;j<ny;j++){
       for(let i=-1;i<nx;i++){
-        const x=W*(i+(j%2)*.5),y=j*H;
-        const base=type==='welcome'?(j%10<2?[162,130,117]:[148,136,123])
-          :type==='road'?(j%14<2?[106,102,97]:[143,91,79])
-          :type==='park'?[213,194,164]:type==='walk'?[214,205,189]:type==='wall'?[191,185,177]:[148,88,61];
-        const f=type==='welcome'?.935+.137*r():stone?.907+.131*r():.81+.297*r();
-        const edge=wood?1.6:stone?.64:type==='welcome'?.362:.45;
-        ctx.fillStyle=bump?'#dedede':'rgb('+base.map(c=>Math.round(c*f)).join(',')+')';
+        const x=W*(i+(j%2)*.5)+r()*.316-.16,y=j*H+r()*.372-.186;
+        const base=type==='welcome'?(j%10<2?[163,123,117]:[143,130,125])
+          :type==='road'?(j%14<2?[92,87,86]:[130,85,75])
+          :type==='park'?[203,184,156]:type==='walk'?[214,205,189]:type==='wall'?[191,185,177]:[148,88,61];
+        const f=type==='welcome'?.901+.196*r():stone?.935+.107*r():.868+.232*r();
+        const edge=wood?1.52:type==='park'?.62+.34*r():stone?.652:.357+.184*r();
+        ctx.fillStyle=bump?'#dadada':'rgb('+base.map(c=>Math.round(c*f)).join(',')+')';
         ctx.fillRect(x+edge,y+edge,W-2*edge,H-2*edge);
         ctx.fillStyle=bump?'#828282':'rgba(26,23,19,.24)';
         ctx.fillRect(x+edge,y+H-edge-1,W-2*edge,1);
         ctx.fillStyle=bump?'#acacac':'rgba(255,246,209,.3)';
-        ctx.fillRect(x+edge,y+edge,W-2*edge,.9);
+        ctx.fillRect(x+edge,y+edge,W-2*edge,.93);
+        if(!wood&&r()<.531){
+          const k=x+(r()<.5?edge:W-edge),v=y+H*(.39+r()*.551);
+          ctx.fillStyle=bump?'#69645d':'rgba(49,44,36,.307)';
+          ctx.beginPath();ctx.ellipse(k,v,(stone?1.378:.489)+.842*r(),r()*1.623+.338,.62,0,Math.PI*2);ctx.fill()
+        }
         if(wood){
           for(let k=0;k<8;k++){
             ctx.fillStyle=k%2?'rgba(247,195,168,.12)':'rgba(71,24,17,.22)';
@@ -98,7 +104,10 @@ function paverTexture(type,bump){
     }
     const pic=ctx.getImageData(0,0,w,h),buf=pic.data;
     for(let i=0;i<buf.length;i+=4){
-      let a=(r()-.5)*(wood?17:stone?29:34);
+      const x=(i/4)%w,y=Math.floor(i/4/w);
+      const pore=r()<.019?(.519-r())*74:0;
+      let a=(r()-.5)*(wood?15:stone?19:37)+pore;
+      if(!bump&&type==='park')a+=1.61*Math.sin(.086*x+.258*y)+1.049*Math.cos(.243*y-.049*x);
       buf[i]+=a;buf[i+1]+=a;buf[i+2]+=a;
     }
     ctx.putImageData(pic,0,0);
@@ -109,8 +118,11 @@ export function masonry(type){
   if(!D.mats[k]){
     const mat=standard(k,0xffffff,.86,.015,{side:T.DoubleSide,vertexColors:true,
     map:paverTexture(type,false),bumpMap:paverTexture(type,true),bumpScale:type==='deck'?.0021:type==='welcome'?.00118:.0029});
-    if(type==='welcome') weatherStone(mat);
-    D.updates.push(()=>{
+    if(type!=='wall'){
+      weatherStone(mat,type);
+      const kind=type==='welcome'||type==='road'?'brick':type==='deck'?'wood':type==='park'?'granite':'slab';
+      rainFinish(mat,{kind,shelter:0});
+    }else D.updates.push(()=>{
       mat.color.setScalar(1-.24*signal.wet.value);
       mat.roughness=.86-.28*signal.wet.value;
     });
@@ -132,37 +144,51 @@ export function tactile(b,path,start,end,v,height,aged=false) {
   const r=rng(911);
   path.parts(start,end,.305,(a,w)=>{
     const h=typeof height==='function'?height((a+w)/2):height;
-    const c=tint(aged?0xa08a69:0xc99c55,.92+r()*.125);
-    s.quad(p(a,-.155,h),p(a,.155,h),p(w,.155,h),p(w,-.155,h),aged?0x867458:0xb28c49);
+    const c=tint(aged?0x988569:0xae925e,.92+r()*.125);
+    s.quad(p(a,-.155,h),p(a,.155,h),p(w,.155,h),p(w,-.155,h),aged?0x7b6852:0x9e8151);
     s.quad(p(a+.003,-.153,h+.002),p(a+.003,.153,h+.002),p(w-.003,.153,h+.002),p(w-.003,-.153,h+.002),c);
     for(let z of [-.114,-.038,.038,.114]){
       const m=h+.0055;
-      s.quad(p(a+.022,z-.016,m),p(a+.022,z+.016,m),p(w-.022,z+.016,m),p(w-.022,z-.016,m),aged?0xb19b78:0xeabb70);
+      s.quad(p(a+.022,z-.016,m),p(a+.022,z+.016,m),p(w-.022,z+.016,m),p(w-.022,z-.016,m),aged?0xa68e6a:0xc4a36a);
       s.quad(p(a+.022,z-.019,h),p(a+.022,z-.016,m),p(w-.022,z-.016,m),p(w-.022,z-.019,h),aged?0x81634b:0xa17739);
       s.quad(p(a+.022,z+.016,m),p(a+.022,z+.019,h),p(w-.022,z+.019,h),p(w-.022,z+.016,m),aged?0x90745b:0xae7f4b);
     }
   });
-  mesh(b,s,'white','盲道砖',false);
+  const stripe=D.mats.lakeTactile||rainFinish(standard('lakeTactile',0xffffff,.781,.009,{vertexColors:true,side:T.DoubleSide}),{kind:'brick',shelter:0});
+  mesh(b,s,stripe,'盲道砖',false);
 }
 
-// Washed aggregate and patchy rain build-up on the entrance bridge.
-function weatherStone(mat){
- mat.customProgramCacheKey=()=> 'yingxin-granite';
- mat.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{paverWet:signal.wet,paverPebble:{value:D.tex.pebble},paverTone:{value:D.tex.concreteN}});
-  shader.vertexShader='varying vec3 granitePoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n granitePoint=position;');
-  shader.fragmentShader='varying vec3 granitePoint;uniform sampler2D paverPebble,paverTone;uniform float paverWet;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
-   #include <map_fragment>
-   vec2 paverPoint=granitePoint.xz;
-   vec3 fine=texture2D(paverPebble,paverPoint*1.728).rgb;
-   float dull=texture2D(paverTone,paverPoint*.296).g;
-   float cloud=texture2D(paverTone,paverPoint*.0801).b;
-   float basin=smoothstep(.398,.579,dull*.62+cloud*.38);
-   float damp=clamp((1.36-.78*basin)*paverWet,0.,1.);
-   diffuseColor.rgb*=clamp(vec3(.543)+fine*.528+.544*dull+.18*cloud,vec3(.724),vec3(1.216))*(1.-.158*damp);
-  `).replace('#include <roughnessmap_fragment>',`
-    #include <roughnessmap_fragment>
-    roughnessFactor=clamp(.742-.56*damp+.152*(fine.g-.3),.137,.824);
-  `)
+// Broad fading from service traffic, mineral grains and splash-darkened
+// mortar. The surface normal follows the joint map only at short distances.
+function weatherStone(mat,type){
+ mat.customProgramCacheKey=()=> 'Yuehu-paving:'+type;
+ mat.onBeforeCompile=s=>{
+  Object.assign(s.uniforms,{yxBoulders:{value:D.tex.pebble},yxWeather:{value:D.tex.concreteN}});
+  s.vertexShader='varying vec3 yxPaving;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n yxPaving=position;');
+  const wear=type==='welcome'?
+   'vec2 yxSpan=yxPaving.xz-vec2(-99.654,-176.679);\n'+
+   'float yxU=dot(yxSpan,vec2(-.36893,-.92946));\n'+
+   'float yxV=dot(yxSpan,vec2(.92946,-.36893));\n'+
+   'float yxEdge=smoothstep(1.552,2.34,abs(yxV)+.28*(yxVein-.581));\n'+
+   'float yxWalk=1.-smoothstep(.25,1.11,abs(yxV-.293+sin(.317*yxU)*.14));\n'+
+   'diffuseColor.rgb*=mix(vec3(1.0),vec3(.513,.591,.645),yxEdge*.781)*(1.+.063*yxWalk);\n':
+   type==='park'?'diffuseColor.rgb*=1.+.147*(yxVein-.5)+.097*(yxGrain-.465);\n':'';
+  s.fragmentShader='varying vec3 yxPaving;\nuniform sampler2D yxBoulders,yxWeather;\n'+s.fragmentShader
+    .replace('#include <map_fragment>',
+      '#include <map_fragment>\n'+
+      'float yxDepth=length(cameraPosition-yxPaving);\n'+
+      'float yxNear=1.-smoothstep(11.,47.,yxDepth);\n'+
+      'vec2 yxS=mat2(.8,-.6,.6,.8)*yxPaving.xz;\n'+
+      'float yxGrain=texture2D(yxBoulders,yxS*1.384).r;\n'+
+      'vec3 yxSmall=texture2D(yxWeather,yxS*.448).rgb;\n'+
+      'float yxVein=texture2D(yxWeather,yxPaving.xz*.0592).g;\n'+
+      'float yxPits=1.-smoothstep(.341,.521,yxSmall.g*.573+yxVein*.301+yxGrain*.126);\n'+
+      'float yxTone=.864+.195*yxSmall.r+.186*yxGrain-.081*yxPits;\n'+
+      'diffuseColor.rgb*=clamp(yxTone,.717,1.144);\n'+wear)
+    .replace('#include <roughnessmap_fragment>',
+      'float yxPowder=.083*(yxGrain-.29)+.063*yxPits;\n'+
+      '#include <roughnessmap_fragment>\n')
+    .replace('#include <normal_fragment_maps>',
+      'roughnessFactor=clamp(roughnessFactor*(.87+yxPowder),.067,.86);\nvec3 yxN=normal;\n#include <normal_fragment_maps>\n normal=normalize(mix(yxN,normal,.12+.82*yxNear));\n');
  }
 }

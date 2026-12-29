@@ -120,6 +120,37 @@ const patches={
    outgoingLight+=min(nearby,vec3(5.17))*filterColor*coefficient*intensity*panelVariation;
    outgoingLight+=vec3(.052,.057,.047)*gain*(.49+.77*scId)*(.43+.57*band);
 
+   // The cobalt insulated glass facing the university stone is distinct from
+   // the bronze return to the north court. Sun on the fins leaves the glazing
+   // cool. The field direction is in the local axes of each pane.
+   float southGlass=smoothstep(167.,171.4,sciP.z);
+   float colonnade=smoothstep(140.9,144.4,sciP.z)*(1.-smoothstep(94.4,96.4,sciP.x))*smoothstep(76.,78.,sciP.x);
+   float rear=highScreens*smoothstep(119.4,121.,sciP.z);
+   float field=max(max(colonnade,southGlass),rear);
+   if(field>.002){
+     float skyView=smoothstep(.05,.32,reflectedDir.y);
+     float facing=clamp(dot(surfaceDir,-eyeDirection),0.,1.);
+     float grazing2=pow(1.-facing,5.);
+     float panelT=.918+.124*scId+.066*sin(floor(scUv.x*panes.x)*42.33+scId*193.2);
+     float clearSky=(1.-scOvercast);
+     vec3 tBlue=mix(vec3(.376,.61,.694),vec3(.58,.817,.937),rear);
+     vec3 tLow=mix(vec3(.19,.383,.493),vec3(.04,.074,.105),gain*.21);
+     float lightShelf=mix(.319,1.,band);
+     vec3 room=outgoingLight*tLow*(.24+.47*lightShelf);
+     vec3 bounce=min(vec3(4.741),nearby)*tBlue;
+     float reflectedFlux=(.14+.53*grazing2)*(.65+.35*scBorder);
+     // Two panes, offset by the small slope difference of the second face.
+     float courtyard=1.-smoothstep(.215,.739,reflectedDir.y);
+     vec3 returnRay=normalize(reflectedDir+vec3(.0031*surfaceDir.z,-.0042,-.0031*surfaceDir.x));
+     if(courtyard>.25)bounce=mix(bounce,min(vec3(4.23),scReadMirror(fieldId,sciP,returnRay,sciNight,.726))*tBlue,.123*courtyard);
+     vec3 reflected=bounce*reflectedFlux*panelT*(.797+.21*lightShelf);
+     vec3 interior=vec3(.012,.021,.029)*(.63+.4*scId)*lightShelf*(.38+.62*clearSky);
+     vec3 insulating=room+reflected+interior;
+     // More sky is visible in the southern tower where the incident sun is oblique.
+     insulating+=rear*clearSky*vec3(.068,.166,.266)*(.53+.7*skyView)*lightShelf;
+     outgoingLight=mix(outgoingLight,insulating,field*(1.-sciNight)*(.954-.117*scOvercast));
+   }
+
  `,
  window:`
    bool covered=viewLocal.y<8.49&&((viewLocal.x>35.86&&viewLocal.x<55.153&&viewLocal.z>63.45&&viewLocal.z<130.61)

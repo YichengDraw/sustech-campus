@@ -3,28 +3,20 @@
 import {T,D,V,PI,TAU,rng,col,point,standard,landmarkGroup} from '../../src/base.js';
 import {Soup,paintTexture} from '../../src/geom.js';
 import {crownCard} from '../../src/vegetation.js';
+import {finishPlant,patch,windMaterial,blade} from './bankLeaf.js';
+import {troughVines} from './bougainvillea.js';
 import {mesh,tint} from './kit.js';
-const green=[0x568739,0x62862e,0x648733,0x496e2d,0x468439,0x31531c,0x3a6420];
-const bracts=[0xd21187,0xc7098c,0xef1891,0xcb0f82,0xc91674,0xe31983,0xd920a5];
 const sin=Math.sin,cos=Math.cos;
 function polar(p,u,v,h,a){return [p[0]+u*cos(a)+v*sin(a),p[1]+h,p[2]+v*cos(a)-u*sin(a)]}
 export function garden(b,center,seed,far=74,baseRange=200){
   const r=rng(seed),mounds=new Soup(),leaves=new Soup(),shoots=new Soup(),petals=new Soup(),heads=new Soup();
-  const pick=array=>array[Math.floor(r()*array.length)];
-  function leaf(P,radius,a,up,c){
-    const width=radius*(.23+.15*r());
-    const A=polar(P,radius*.47,-width,up*.6,a),B=polar(P,radius*.49,width,up*.53,a);
-    const T=polar(P,radius,0,up,a);
-    leaves.tri(P,B,T,c);leaves.tri(P,T,A,tint(c,.91));
-  }
+  const island=new Soup();
+  const vines=troughVines(b,center,seed,far);
   function flower(P,size,bract){
     let a=r()*TAU;
     for(let n=0;n<3;n++){
-      const theta=a+TAU*n/3,w=size*(.86+.46*r());
-      const v1=polar(P,0,w*.56,0,theta),v2=polar(P,0,-w*.56,0,theta);
-      const h=w*(.79+.47*r());
-      const A=polar(P,w,w*.45,h,theta),B=polar(P,w,-w*.45,h,theta);
-      petals.quad(v1,A,B,v2,tint(bract,.94+r()*.44));
+      const theta=a+TAU*n/3,w=size*(1.078+.327*r());
+      blade(petals,P,w,.692*w,theta,.382+.75*r(),.451-.938*r(),12+Math.floor(4*r()),tint(bract,.862+.293*r()));
     }
     const t=size*.117;
     leaves.tri(polar(P,t,t,t*4,a),polar(P,t,-t,t*4,a),polar(P,-t,0,t*7,a),0xffe4be);
@@ -40,6 +32,17 @@ export function garden(b,center,seed,far=74,baseRange=200){
   // Reuse the campus ash atlas. The flower plumes are attached to shoots.
   function mound(P,rx,ry,rz,a,base,leafCount=12,bloom=0,bold=false) {
     const n=6,phase=r()+.1;
+    if(seed===118561&&P[1]>34.41&&P[0]<-106){
+      // The two young trees are open between the ties and lateral branches.
+      // The low clipped bushes on their islands remain a continuous mass.
+      rx*=.723;ry*=.418;rz*=.683;
+      for(let j=0;j<6;j++){
+       const theta=phase+2.399*j,tip=polar(P,rx*cos(theta),rz*sin(theta),ry*(.76+r()),a);
+       patch(island,P,tip,.227+r()*.217,(r()-.5)*2.54,4+Math.floor(3*r()),tint(base,.787+.67*r()));
+      }
+      return;
+    }
+    if(seed===118561&&P[0]>-105)return;
     const shade=tint(base,.305+r()*.094);
     const apex=polar(P,rx*.056,0,ry*.26,a);
     const K=[],root=polar(P,0,0,-ry*.89,a);
@@ -92,64 +95,33 @@ export function garden(b,center,seed,far=74,baseRange=200){
         b.box('steel',...p(z,.452,.723),.044,.415,.026,a,0x8d8a7d);
         b.box('steel',...p(z,.103,.741),.044,.42,.026,a,0x8d8a7d);
       }
-      const count=Math.ceil(pitch/(rich?.185:.23));
-      let bloom=rich?pick(bracts):pick([0xd94033,0xd42039,0xf26246,0xb61f57]);
-      const burst=rich?.843:.152;
-      const top=rich?.134+r()*.178:.115+r()*.105;
-      for(let t=0;t<count;t++){
-        if(r()<.27)bloom=pick(bracts);
-        const pos=p(x+pitch*((t+.5)/count-.5),.277+(r()-.5)*.231,1.045+r()*.104);
-        mound(pos,.166+r()*.083,top+r()*.12,.16+r()*.14,a,pick(green),rich?16:11,r()<burst?bloom:0);
-        if(rich){
-          // Long, irregular inflorescences rise above the handrail.
-          // The outer shoots hang towards the water, like the survey.
-          for(let u=0,N=r()<.643?1+Math.floor(r()*3):0;u<N;u++){
-            const ex=polar(pos,r()*.278-.132,side*(r()*.435-.217),top+.178*r(),a);
-            const branch=polar(pos,(r()-.5)*.108,side*.033,top*.59,a);
-            stem(pos,branch);stem(branch,ex);
-            for(let j=0;j<6;j++){
-               const t=.35+.123*j,P=ex.map((v,i)=>v*t+branch[i]*(1-t));
-               const F=polar(P,(r()-.5)*.12,side*(r()-.5)*.12,r()*.041,a);
-               stem(P,F);flower(F,.027+r()*.019,bloom);
-               leaf(P,.045+.04*r(),a+2.39*j,.026,pick(green))
-            }
-          }
-        }
-        if(r()<(rich?.636:.22)){
-          const front=r()<.41,inner=front?.073:.505;
-          const Q=p(x+pitch*((t+.4)/count-.5),inner,1.097+r()*.15);
-          const end=polar(Q,.07*r(),side*(front?-.103:.147),-.13-r()*.22,a);
-          stem(pos,Q);stem(Q,end);
-          sprig(Q,end,.141,0xcfe5a9,Q);
-          for(let k=1;k<=3;k++){
-            const point=Q.map((v,i)=>v+(end[i]-v)*k/3);
-            leaf(point,.031+r()*.027,a+(k%2)*Math.PI,-.02-.056*r(),pick(green));
-          }
-          if(r()<burst)flower(end,.034,bloom);
-        }
-      }
+      vines.shrub(p,a,x,pitch,side,rich);
     }
   }
   // The tall water-edge foliage behind the two bins (node 543) and
   // immediately upstream of the Lixin bridge plate (node 601).
   function reeds(P,rx,rz,height,count,colour=0x6e853e){
     const phase=r()*PI;
+    const north=seed===212652;
+    // Node 600 looks through a gap between the two reed clumps. Anchor
+    // the tips to the observed horizon, even over the elevated apron.
+    if(north)height=Math.min(height*.831,37.197-P[1]);
     for(let i=0;i<count;i++){
       const t=2.4*i+phase,q=Math.sqrt((i+.5)/count),a=t+r()*.51;
       const root=polar(P,rx*q*cos(t),rz*q*sin(t),-.04,0);
-      const h=height*(1-q*q*.463)*(.839+r()*.328),lean=(.045+q*.13)*h;
+      const h=height*(1-q*q*.415)*(.808+r()*.316),lean=(.077+q*.182)*h;
       const stem=t=>polar(root,lean*t*t,0,h*t,a);
       const tip=stem(1),cut=t=>polar(stem(t),0,.024-t*.011,0,a);
-      const shade=tint(colour,.71+r()*.74);
+      const shade=tint(i%6===2?0x9b8857:colour,.631+r()*.67);
       leaves.quad(root,cut(0),cut(.51),stem(.51),tint(shade,.539));
       leaves.quad(stem(.51),cut(.51),cut(1),tip,shade);
       for(let j=0;j<8;j++){
         const base=stem(.185+j*.096+r()*.079),ang=a+2.654*j;
-        const c=tint(shade,.659+.061*j+r()*.42);
-        const len=(.61+r()*.323)*(.91-.29*j/8);
-        const w=.023+r()*.021,turn=(r()-.5)*.34;
-        const ext=.8+r()*.54,bend=1.07+r()*.55;
-        const pt=(t,side)=>polar(base,len*t,(.25+Math.sin(t*3))*side*w+turn*t*t,len*(ext*t-bend*t*t),ang);
+        const c=tint(j<2&&r()<.54?0x9e8756:shade,.518+.054*j+r()*.412);
+        const len=(.527+r()*.386)*(.973-.416*j/8);
+        const w=.013+r()*.019,turn=(r()-.5)*.341;
+        const ext=.731+r()*.723,bend=.725+r()*.839;
+        const pt=(t,side)=>polar(base,len*t,(.25+Math.sin(t*3))*side*w+turn*t*t,len*(ext*t-bend*t*t*(.84+.17*t)),ang);
         let A=base,B=base;
         for(let k=1;k<4;k++){
           let J=pt(k*.25,-1),K=pt(k*.25,1);
@@ -159,11 +131,11 @@ export function garden(b,center,seed,far=74,baseRange=200){
         }
         leaves.tri(A,pt(1,0),B,tint(c,1.26));
       }
-      if(q<.56||r()<.23){
-        const H=polar(tip,.09+r()*.124,0,.34+r()*.357,a);
-        const c=tint(0xdfbd84,.774+r()*.48);
+      if(q<.293||r()<.096){
+        const H=polar(tip,.117+r()*.178,0,.21+r()*.251,a);
+        const c=tint(0xdac28a,.686+r()*.416);
         for(let turn of [0,PI*.5]){
-          const w=.067+r()*.048;
+          const w=.049+r()*.035;
           heads.quad(polar(tip,0,-w,-.056,a+turn),polar(tip,0,w,-.056,a+turn),
                      polar(H,0,w,0,a+turn),polar(H,0,-w,0,a+turn),c);
         }
@@ -172,6 +144,8 @@ export function garden(b,center,seed,far=74,baseRange=200){
     mound([P[0],P[1]+.27,P[2]],rx,.477,rz,0,tint(colour,.749),14,0,true);
   }
   function finish(){
+    vines.finish();
+    finishPlant(b,island,'跌水花园 · 枝梢',center,baseRange-41);
     const mat=standard('lake-garden',0xffffff,.912,.008,{vertexColors:true,side:T.DoubleSide});
     // The low hull only stands in for fine branches beyond the close view.
     const range=Math.min(145,far+44);
@@ -179,7 +153,10 @@ export function garden(b,center,seed,far=74,baseRange=200){
     if(base)landmarkGroup(base,...center,baseRange,range-17);
     const card=standard('lake-sprigs',0xffffff,.91,0,{map:D.tex.ash,alphaTest:.33,side:T.DoubleSide,vertexColors:true});
     mesh(b,shoots,card,'沿岸枝叶',true,range,center);
-    mesh(b,leaves,mat,'枝条与花芯',false,far,center);
+    if(leaves.i.length){
+      const reeds=windMaterial(standard('lake-emergent',0xffffff,.726,0,{vertexColors:true,side:T.DoubleSide}),false);
+      mesh(b,leaves,reeds,'近岸细芦',false,far,center);
+    }
     if(heads.i.length){
       const map=paintTexture('lake-plume',128,288,(c,w,h)=>{
         const rand=rng(5431);
@@ -193,25 +170,9 @@ export function garden(b,center,seed,far=74,baseRange=200){
         }
       });
       const plume=standard('lake-plume',0xffffff,.91,0,{map,alphaTest:.318,side:T.DoubleSide,vertexColors:true});
-      mesh(b,heads,plume,'桥岸芦穗',false,far,center);
+      mesh(b,heads,windMaterial(plume,false),'桥岸芦穗',false,far,center);
     }
-    if(petals.i.length){
-      const map=paintTexture('lake-bract',128,128,(c,w,h)=>{
-        const grad=c.createLinearGradient(0,0,w,h*.34);
-        grad.addColorStop(0,'#a9a1a0');grad.addColorStop(.48,'#faf6f3');grad.addColorStop(1,'#fff');
-        c.fillStyle=grad;c.beginPath();c.moveTo(0,67);
-        c.bezierCurveTo(32,57,80,-28,124,18);
-        c.bezierCurveTo(121,69,92,114,71,114);
-        c.quadraticCurveTo(36,125,0,67);c.fill();
-        c.strokeStyle='rgba(255,248,224,.57)';c.lineWidth=1.48;c.beginPath();
-        c.moveTo(5,67);c.quadraticCurveTo(68,60,121,19);c.stroke();
-      });
-      const blossom=standard('lake-flower',0xffffff,.82,.012,{map,alphaTest:.32,side:T.DoubleSide,vertexColors:true});
-      blossom.onBeforeCompile=s=>{
-        s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*.216;');
-      };
-      mesh(b,petals,blossom,'簕杜鹃花苞',false,Math.min(112,far+23),center);
-    }
+    finishPlant(b,petals,'岸边簕杜鹃花苞',center,Math.min(112,far+23));
   }
   return {mound,trough,reeds,finish};
 }

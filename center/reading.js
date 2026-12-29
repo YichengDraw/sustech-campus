@@ -1,3 +1,4 @@
+import {ceilingFinish} from './serviceLight.js';
 import {groupStudyLight} from './studyLight.js';
 import {sampleFinishes,cabinetEdges} from './grain.js';
 import {arcadeGlass} from '../library/arcade-glass.js';
@@ -207,6 +208,13 @@ const local=`
    // window light. Include the low-angle reflection from the glazing.
    vec2 roomPillar=ydPlan-vec2(-171.349,-7.738);
    float pillar=1.-smoothstep(.447,.502,length(roomPillar));
+   // Diffuse skylight reflected by the open oak desk fronts and the
+   // translucent ribbon below the acoustic lining. The back rows blend
+   // into the adjacent, lower reading zone.
+   float lower=1.-smoothstep(15.32,16.515,ydY);
+   float hall=lower*smoothstep(-17.99,-15.11,ydPlan.y)*smoothstep(-183.84,-179.71,ydPlan.x);
+   float bounceFloor=.462+.282*max(.0,cN.y)+.253*max(.0,-cN.z);
+   ydFill+=vec3(.999,.901,.798)*ydDay*hall*bounceFloor;
    float wrapped=.537+.241*cN.z+.133*cN.x;
    ydFill+=vec3(1.146,1.054,.903)*ydDay*(.284+.873*wrapped)*pillar;
    // The window band ends below the clerestory. Feather this transition
@@ -255,15 +263,35 @@ const local=`
    }
    if(ydY>18.81&&abs(cN.y)<.6){
     vec2 a=vec2(-183.83,-14.315),b=vec2(-172.189,1.019),c=vec2(-162.265,1.681),d=vec2(-162.511,-14.946);
-    float gap=min(ydPanel(ydPlan,a,b,ydY),min(ydPanel(ydPlan,b,c,ydY),ydPanel(ydPlan,c,d,ydY)));
-    float lip=exp(-gap*13.912)*.932+exp(-gap*2.616)*.267;
+    vec3 panelGap=vec3(ydPanel(ydPlan,a,b,ydY),ydPanel(ydPlan,b,c,ydY),ydPanel(ydPlan,c,d,ydY));
+    float gap=min(panelGap.x,min(panelGap.y,panelGap.z));
+    float lip=exp(-gap*10.448)*1.138+exp(-gap*2.616)*.198;
     float dh=26.966+.112*ydPlan.y-ydY;
     float u=mod(ydPlan.x+194.37+1.42,2.84)-1.42;
     float radius=.164+.253*max(dh,0.);
     float pool=exp(-1.29*u*u/(radius*radius))*smoothstep(.07,.661,dh)*(1.-smoothstep(1.263,5.175,dh));
     float wallLight=1.-smoothstep(1.131,3.17,gap);
-    ydFill+=vec3(.764,.883,1.)*ydDay*lip+vec3(.843,.569,.371)*pool;
-    ydFill+=vec3(.928,.89,.868)*(.537*ydDay+.051)*wallLight;
+    // Reduce direct sky at the underside of the continuous roof.
+    float ceilingShade=1.-.412*exp(-.95*max(.0,dh))*wallLight;
+    reflectedLight.indirectDiffuse*=ceilingShade;
+    totalEmissiveRadiance*=ceilingShade;
+    ydFill+=vec3(.771,.899,1.)*ydDay*lip+vec3(.978,.614,.366)*pool;
+    ydFill+=vec3(.936,.89,.868)*(.195*ydDay+.047)*wallLight;
+    // The projection of the face normal along the wall distinguishes a
+    // splayed cheek from the surrounding wall, even when a joint falls
+    // immediately next to the aperture. The aperture cools one return.
+    vec2 along=gap==panelGap.y?normalize(c-b):gap==panelGap.z?normalize(d-c):normalize(b-a);
+    float cut=abs(dot(cN.xz,along));
+    float fringing=abs(dot(cN.xz,vec2(-along.y,along.x)));
+    float soffit=smoothstep(22.53,24.28,ydY)*(1.-smoothstep(24.85,26.373,ydY));
+    float accent=exp(-3.36*(ydPlan.x+167.88)*(ydPlan.x+167.88)/(1.116+(ydY-24.747)*(ydY-24.747)));
+    ydFill+=vec3(1.808,1.373,.812)*soffit*accent*fringing*(1.-smoothstep(.132,.883,abs(dot(ydPlan-b,vec2(-.06656,.99778)))));
+    // A thin line of exposed oak on the window-side lip catches
+    // grazing light even at overcast solar angles.
+    float reveal=smoothstep(.26,.82,cut)*(1.-smoothstep(.081,1.012,gap));
+    reflectedLight.indirectDiffuse*=1.-.404*reveal;
+    totalEmissiveRadiance*=1.-.418*reveal;
+    ydFill+=vec3(1.012,1.093,1.236)*ydDay*lip*smoothstep(.19,.61,cut)*.783;
     float narrowY=clamp(ydY-20.,0.,5.);
     float crossing=1.-smoothstep(.95,1.685,abs(ydPlan.y+.584));
     float lowBand=exp(-.094*narrowY)*crossing*smoothstep(-166.,-163.,ydPlan.x);
@@ -441,6 +469,12 @@ const local=`
   float north=max(.0,cN.z-.297*cN.x),west=max(.0,-cN.x-.284*cN.z);
   float pane=(.051+.176*west+.124*north+.082*max(.0,cN.y));
   ydFill+=vec3(.794,.964,1.149)*office*ydDay*(.482+wall)*pane;
+  float column=(1.-smoothstep(.474,.49,r))*(1.-abs(cN.y));
+  if(column>.001){
+   float satin=(.091-.024*cN.x+.073*cN.z)*smoothstep(5.06,6.612,ydY);
+   ydFill+=vec3(1.,.88,.637)*column*(.007+ydDay*satin);
+   reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(.863,.799,.622),column);
+  }
   // Warm light under the overhanging lip falls along the curved ivory inlay.
   if(abs(ydY-5.521)<.241){
    float reach=1.-smoothstep(.033,.127,abs(r-2.636));
@@ -452,6 +486,27 @@ const local=`
 `;
 function highlights(k){
  const mm=k.mm;
+ if(mm.wallbox){
+  const m=mm.wallbox,old=m.onBeforeCompile,key=m.customProgramCacheKey();
+  m.onBeforeCompile=function(s,r){
+   old.call(this,s,r);
+   if(!s.fragmentShader.includes('vec3 cN='))return;
+   s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+    // The opal lining has a softer centre between the bottom rail and the
+    // ash ledge above it. Only expose the emitter through the front face.
+    vec3 panel=vCWorld-vec3(-184.966,bayLevel+.058,-34.326);
+    bool side=panel.z<panel.x;
+    vec2 pitch=vec2(side?1.04483:1.02456,.387);
+    vec2 q=vec2(max(panel.z,panel.x)-.356,panel.y-1.511);
+    vec2 edge=abs(fract(q/pitch)-.5)*pitch;
+    float fall=smoothstep(.332,.522,edge.x)*.159+smoothstep(.114,.191,edge.y)*.091;
+    float scatter=.045*cos(panel.y*2.124+.916*q.x);
+    outgoingLight*=vec3(.918,.966,1.032)*(1.+scatter-fall);
+    #include <opaque_fragment>
+   `);
+  };
+  m.customProgramCacheKey=()=>key+'-opal-well';
+ }
  // Woven microprisms, two staggered diode strips and the darker
  // perimeter of each shade. Integrate the small ribs at long range.
  for(const m of [mm.taskOpal,mm.taskDiffuser]){
@@ -525,7 +580,7 @@ function highlights(k){
  }
  const shared={ydFilm:k.cinemaColour??{value:new T.Vector4()},ydCutouts:{value:windowMask(k)},ydDatum:{value:k.ground},ydTask:k.taskLamp??{value:1},ydProj:{value:new T.Vector4()},ydSun:U.sun,ydCloud:U.cloud};
  k.updaters.push(()=>{const o=k.displays||{};shared.ydProj.value.set(o['放映机']?.visible?1:0,o['报告厅投影']?.visible?1:0,0,0);});
- for(const id of ['floor','read','desk','wood','veneer','carpet','solid','seat','textile','filmLeather','stone','acoustic','granite','alum','fieldNotes','jackets','boundCopy','boardScreen']){
+ for(const id of ['floor','read','desk','wood','veneer','carpet','solid','seat','textile','filmLeather','stone','acoustic','granite','alum','fieldNotes','jackets','boundCopy','newsprint','aisleLabel','boardScreen']){
   const m=mm[id];if(!m?.isMeshStandardMaterial)continue;
   const old=m.onBeforeCompile,cache=m.customProgramCacheKey();
   m.onBeforeCompile=function(s,r){
@@ -566,6 +621,7 @@ function highlights(k){
    }
    `);
    s.fragmentShader=header+s.fragmentShader.replace('vec3 totalDiffuse =',local+'\nvec3 totalDiffuse =');
+   if(m===mm.read)ceilingFinish(s);
   };
   m.customProgramCacheKey=()=>cache+(m===mm.carpet?'-yd-carpet':m===mm.alum?'-yd-satin':'-yd-light9');
  }

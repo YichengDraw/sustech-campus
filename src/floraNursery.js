@@ -91,53 +91,86 @@ export function nursery(kind,secondary,taper){
 // ribbons past two thirds of their radius. Their visible tips curl down.
 function silverFan(secondary,taper){
  const bark=new Soup(),f=new Soup(),r=rng(secondary?251337:351036);
- const top=V(.056,4.871,0);
- for(let j=0;j<17;j++){
-  const t=j/17,p=top.clone().multiplyScalar(t),q=top.clone().multiplyScalar((j+1)/17);
-  const w=.318+.069*Math.cos(t*4.86)+.057*r();
-  taper(bark,p,q,w*.932,w,12,col(j>13?0x879275:0xb89973),j*.12);
+ const top=V(secondary?.032:.073,5.061,secondary?-.139:.031);
+ const trunk=t=>top.clone().multiplyScalar(t).add(V(.086*Math.sin(t*PI),0,.053*Math.sin(2*t*PI)));
+ // The old petiole bases wrap round the trunk below the live crown. Keep
+ // the upper part of the trunk inside the rosette, even from below.
+ for(let j=-1;j<21;j++){
+  const t=j/21,p=trunk(t),q=trunk(t+1/21);
+  const w=.331+.058*Math.cos(t*4.86)+.051*r();
+  taper(bark,p,q,w*.947,w,12,col(j>13?0x879275:0xb89973),j*.123);
   if(j>5){
-    const ch=j*2.39996;
-    taper(bark,p,q.clone().add(radial(ch,w*1.6,.16)),.145,.062,5,col(0xbca278))
+   const a=j*2.39996;
+   const cut=q.clone().add(radial(a,w*(1.51+.36*r()),.154+r()*.09));
+   taper(bark,p,cut,.147,.075,5,col(0xbca278));
+   taper(bark,cut,mix(p,cut,1.026),.078,.068,5,col(0xe1bd88))
   }
  }
- const n=24;
+ const n=30,shades=[0x879e92,0x829789,0x92a699,0x97afa6,0x768f83];
+ const hub=top.clone().add(V(0,1.219,0));
+ taper(bark,top,hub,.391,.117,10,col(0x969867));
+ const lighten=(c,w)=>c.clone().multiplyScalar(w);
  for(let j=0;j<n;j++){
-   const u=(j+r()*.32)/n,theta=j*2.39996+(r()-.5)*.72;
-   const el=-.493+u*1.935+(r()-.5)*.216,radius=2.57+.747*r();
-   const axis=radial(theta,Math.cos(el),Math.sin(el)),across=radial(theta+PI*.5,1,0);
+   const u=(j+r()*.38)/n,a=j*2.39996+(r()-.5)*.497;
+   const el=-.391+u*1.893+(r()-.5)*.209;
+   const base=top.clone().add(radial(a,.16-.083*u,1.218*u-.261));
+   const girth=1.-.713*Math.abs(u-.45);
+   const reach=1.772+.642*r()+.133*girth;
+   const neck=base.clone().add(radial(a,reach*Math.cos(el),reach*Math.sin(el)));
+   const petiole=lighten(col(0xbcc7a4),.867+.373*u);
+   const knuckle=mix(base,neck,.42).add(radial(a+.611,.044,.151*(1-u)));
+   taper(bark,base,knuckle,.108,.058,6,petiole);
+   taper(bark,knuckle,neck,.059,.034,6,lighten(petiole,1.14));
+
+   // In the west abutment panorama the lower fronds face out, exposing a
+   // broad silver fan. The upper ones cup the growing point. Let the fan
+   // turn away from the petiole and roll independently around its own axis.
+   const tilt=el-.529*(1-smooth(.071,.55,u))+.173+(r()-.5)*.485;
+   const axis=radial(a,Math.cos(tilt),Math.sin(tilt));
+   const across=radial(a+PI*.5,1,0).applyAxisAngle(axis,(r()-.5)*1.484);
    const up=V().crossVectors(across,axis).normalize();
-   const start=top.clone().add(radial(theta,.097,u*1.471));
-   const neck=start.clone().addScaledVector(axis,1.846+r()*.571);
-   const c=col(0xbfc495).multiplyScalar(.827+.23*u);
-   taper(bark,start,neck,.104,.052,5,c);
-   const tones=[0x729082,0x677f75,0x849d91,0x879d8c,0x96a99e];
-   const tint=col(tones[Math.floor(r()*tones.length)]).multiplyScalar(.568+.481*u);
-   const sweep=1.62+r()*.58,fold=.096+.075*r(),sag=.099+.276*r();
-   const ribbons=19;
-   for(let k=0;k<ribbons;k++){
-     const shine=tint.clone().multiplyScalar(.843+.239*r());
-     const bend=.072+.21*r(),drop=sag+.16*r();
+   const R=(1.612+.48*r()+.321*girth)*(1.-.142*smooth(.84,1,u));
+   const ao=.464+.531*u;
+   const silk=lighten(col(shades[Math.floor(r()*shades.length)]),ao);
+   const sweep=3.448+r()*.738,fold=.054+.028*r(),sag=.062+.095*r();
+   const twist=r()*.167-.093,wobble=r()*.226+.083;
+   const ribs=50+Math.floor(13*r()),tip=[.885,.953,.738,.946];
+   const ridge=mix(neck,neck.clone().addScaledVector(axis,R),.438).addScaledVector(up,.053);
+   taper(bark,neck,ridge,.037,.009,5,lighten(petiole,1.24));
+   const origin=vec(neck);
+   for(let k=0;k<ribs;k++){
+     const q=(k+.5)/ribs,age=(1-u)*.41+Math.abs(q-.5);
+     const hue=lighten(silk,.921+r()*.168);
+     const gap=.117+.587*r(),dist=.892+.131*r();
+     const split=.425+.205*r(),droop=.049+.134*r()+age*.144;
+     const tear=r()<.188?tip[k%4]:1;
+     const worn=age>.591&&r()<.294,irregular=.012*Math.sin(3.79*k+4.8*j)+.01*Math.sin(k*6.149+1.78*j);
+     // Half-ribs join exactly until the opening of the natural blade split.
+     // Each folds out to a sharp tip of its own length and curvature.
      function point(i,t){
-       const strip=(k+i)/ribbons, split=smooth(.522,.959,t);
-       const a=(strip-.5)*sweep+(.5-i)*split*.031;
-       const radius0=radius*(1-.259*Math.abs(strip-.5)*2)*t;
-       const p=neck.clone().addScaledVector(axis,radius0*Math.cos(a)).addScaledVector(across,radius0*Math.sin(a));
-       p.addScaledVector(up,radius0*(fold*Math.sin(PI*i)*(.762+.17*t)+.089*Math.cos((strip-.49)*5.1)));
-       p.y-=radius0*(drop*t*t+bend*split);
+       const segment=(k+i)/ribs;
+       const loose=smooth(split,1,t);
+       const b=segment+(.5-i)*loose*gap/ribs+.277*loose*irregular;
+       const theta=(b-.5)*sweep+.079*Math.sin(7.51*b)*wobble;
+       const rr=R*t*(1.-.264*Math.pow(Math.abs(2*b-1),1.83))*
+          (1.-loose*(1.-dist*tear)+.033*Math.sin(32.34*b+a)*smooth(.46,1,t));
+       const p=neck.clone().addScaledVector(axis,rr*Math.cos(theta)).addScaledVector(across,rr*Math.sin(theta));
+       const cup=.242*(1.-Math.cos(1.37*theta))-.071*t+twist*(b-.5)+.027*Math.sin(15*b+a);
+       const flute=fold*(i===.5?.66:0.)*(1.-.67*loose)+loose*irregular;
+       p.addScaledVector(up,rr*cup+flute*t);
+       p.y-=rr*(sag*t*t+droop*loose*loose);
        return vec(p)
      }
-     const rail=[.0,.55,.803,1];
-     for(let i of [0,.5]){
-       let tone=shine.clone().multiplyScalar(i===0?1.06:.798);
-       f.tri(vec(neck),point(i,.55),point(i+.5,.55),tone);
-       for(let m=2;m<rail.length;m++){
-         const t=rail[m-1],v=rail[m];
-         f.quad(point(i,t),point(i,v),point(i+.5,v),point(i+.5,t),tone)
-       }
-     }
+     const inner=lighten(hue,.799),outer=lighten(hue,1.017),end=worn?lighten(col(0xc6aa7c),ao*.921):lighten(hue,1.139);
+     const mid=point(.5,.417),rim=point(.5,.639),tooth=point(.5,.845),last=point(.5,1.03);
+     let P=point(0,.417),Q=point(1,.417),B=point(0,.639),C=point(1,.639),Y=point(0,.845),Z=point(1,.845);
+     f.tri(origin,P,mid,inner);f.tri(origin,mid,Q,lighten(inner,1.034));
+     f.quad(P,B,rim,mid,outer);f.quad(mid,rim,C,Q,lighten(hue,.952));
+     f.quad(B,Y,tooth,rim,hue);f.quad(rim,tooth,Z,C,outer);
+     const Y1=point(0,.962),Z1=point(1,.962),endRib=point(.5,.962);
+     f.quad(Y,Y1,endRib,tooth,hue);f.quad(tooth,endRib,Z1,Z,outer);
+     f.tri(Y1,last,endRib,end);f.tri(endRib,last,Z1,end);
    }
  }
  return {bark:bark.toGeo(),leaves:f.toGeo(),key:null}
 }
-

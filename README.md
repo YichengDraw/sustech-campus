@@ -4,6 +4,10 @@
 
 [![南方科技大学校园](docs/landscapes/03.webp)](https://yichengdraw.github.io/sustech-campus/)
 
+## 走进校园
+
+从[校名石](https://yichengdraw.github.io/sustech-campus/play.html?frame=~sciGate)看理学院的玻璃幕墙，沿阅湖骑到迎新桥，再去一丹图书馆二楼翻开《南科人》。智华 106 的讲台和阶梯座位可以近看，桌上的笔记与保温杯可以拿起。琳恩图书馆 G309 的挂钟跟随场景时间走动。
+
 ## 校园导览
 
 [一号桥](https://yichengdraw.github.io/sustech-campus/play.html?walk=eaves&leg=1)　·　[一丹图书馆](https://yichengdraw.github.io/sustech-campus/play.html?at=一丹图书馆%20·%20翻书阅读桌)　·　[阅湖](https://yichengdraw.github.io/sustech-campus/play.html?at=阅湖)　·　[工学院弧幕体验室](https://yichengdraw.github.io/sustech-campus/play.html?at=力航%20·%20弧幕体验室)

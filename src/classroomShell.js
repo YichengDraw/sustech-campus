@@ -1,5 +1,7 @@
 import {platform} from './zhihuaOptics.js';
 import {passage} from './studyHall.js';
+import {optics106} from './zhihuaHardware.js';
+import {room106} from './zhihuaHall.js';
 import {doorleaf} from './visionDoor.js';
 import {accessDetails,hasTransom,firstModes,firstTrim} from './firstDetails.js';
 import {T,D,V,col,PI,TAU,point,rng,clamp,addBox,addSeat,spawn,standard,signal as U,lerp} from './base.js';
@@ -123,7 +125,7 @@ function partitions(room,B,solid){
    if(!sliced)B.box('tint',...l(sign*(half-.081),d/2,h-.397),.02,.226,d-.126,a,theme,false,false);
  }
  if(back==='inside')wall(-half,half,0,h,d,'white',0xdfdfdf,.156);
- if(back==='window'||back==='glazed'||back==='inside'){
+ if(!room106(room)&&(back==='window'||back==='glazed'||back==='inside')){
    let n=Math.max(2,Math.round(w/1.88));
    for(let j=0;j<n;j++){
     let W=(w-.182)/n,x=-half+.091+W*(j+.5),len=(h-.49)*(.24+.66*room.rand());
@@ -171,6 +173,17 @@ export function orientRoom(room,B,solid=true){
  }
  }
  if(first)return firstTrim(room,B);
+ if(room106(room)){
+  // Return the cladding into the jamb of the smaller leaf. It used to
+  // span across the sidelight and the operable leaf beside it.
+  const edge=half-.984-1.041*.5-.572-.043,clear=half-2.743;
+  wall(-clear,clear,.028,h-.15,.091,'veneer',0xf2cc9a,.031);
+  for(let s of [-1,1]){
+   const parts=(x1,x2,y0)=>wall(s<0?-x2:x1,s<0?-x1:x2,y0,h-.15,.092,'tint',0xf8ab48,.032);
+   parts(clear,edge,.029);parts(edge,half-.086,2.414);parts(half-.412,half-.086,.029)
+  }
+  return
+ }
  const shelf=room.mode==='pc'?0x9f6c47:room.interior==='maple'?0xe6bd88:theme;
  wall(-half+.057,half-.057,h-.719,h-.19,.094,room.interior==='walnut'||room.interior==='maple'?'veneer':'tint',shelf,.042,false);
  if(room.interior==='maple'||room.interior==='walnut'){
@@ -233,16 +246,19 @@ export function lectern(room,b,detail){
  room.panel=panel;b.group.add(panel);
  b.box('tint',...l(0,.365,h-.702),proj+.173,.089,.135,a,0xffffff,false,false);
  let projZ=Math.min(d*.532,4.91),projX=maple?3.793:0;
+ if(room106(room))optics106(room,b,detail,material);
+ else{
  b.box('alloy',...l(projX,projZ,h-.344),.054,.413,.056,a,0xffffff,false,false);
  b.box('tint',...l(projX,projZ,h-.598),.47,.154,.317,a,0xf0efed,false,false);
  b.disk('ink',...l(projX+.12,projZ-.162,h-.572),.043,.057,[PI/2,a,0],0xffffff,8,false);
+ }
  D.sensors.push({pos:l(lectX,z,1.146),label:()=>room.on?'收起投影幕':'开启投影',reach:2.41,action:()=>{
   if(room.tutorial)room.tutorial.auto=false;
   room.on=!room.on;D.sound?.projector?.(room.on);return room.on?'投影已开启 · 斜抛运动':'投影已关闭'
  }});
  let wall=room.wall=new T.Group();b.group.add(wall);
  let boardArea=Math.max(1.04,n===3?whole*.303:whole-.223);
- room.board={x:0,z:maple?.323:.283,y:by,width:boardArea,height:H-.126,chalk};
+ room.board={x:0,z:room106(room)?.261:maple?.323:.283,y:by,width:boardArea,height:H-.126,chalk};
  D.sensors.push({pos:l(-boardArea*.29,.335,1.763),reach:2.47,label:chalk?'在黑板上写字':'使用白板',when:()=>!room.on&&mode!=='pc',action:()=>D.ui?.writeBoard(room)});
  if(mode==='pc'){
   D.sensors.push({pos:l(-half+.772,1.175,1.05),reach:2.075,label:()=>room.monitor?.visible?'关闭电脑':'开启电脑',action:()=>{

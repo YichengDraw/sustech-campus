@@ -1,3 +1,4 @@
+import {coatedLite} from './zhihuaArcade.js';
 // Future Plaza elevation. Reference: SUSTech campus gallery 28163332_63343.jpg.
 // The two nameplates follow the January 2026 renaming on the original mounts.
 import {T,PI,standard,col} from './base.js';
@@ -28,7 +29,7 @@ export function stamp(content,width,height,depth=.134,vertical=false) {
 export function gardenFront(kit,west=true){
  const {a,F,para,P}=kit;
  const bat=new Batch(west?'智华 · 未来广场立面':'商学院 · 未来广场立面');
- const paint=standard('冠名牌 · 搪瓷蓝',0x019ab6,.274,.236,{emissive:0x02465a,emissiveIntensity:.19,envMapIntensity:1.1});
+ const paint=west?standard('智华 · 孔雀蓝搪瓷',0x04899f,.359,.209,{envMapIntensity:1.083}):standard('冠名牌 · 搪瓷蓝',0x019ab6,.274,.236,{emissive:0x02465a,emissiveIntensity:.19,envMapIntensity:1.1});
  const cap401=standard('玻璃廊道 · 冷白氟碳铝翼',0xffffff,.387,.232);
  const frame=standard('竖向翼板 · 喷砂铝',0xffffff,.49,.332);
  const ivory=0xe3e6e3,edge=0x3e484c,charcoal=0x263538;
@@ -84,10 +85,16 @@ export function gardenFront(kit,west=true){
    post(34.33,-.268,F[5]-.051,41.91,.267,.894,0xeeeee9);
    box(13.503,-.429,F[4]-.046,.972,.366,8.75,ivory,'white');
    // The roof of the connecting gallery carries a glass guard above the fins.
-   const guard=standard('智华 · 无色夹胶栏板',0xcddcd7,.089,.183,{transparent:true,opacity:.162,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,envMapIntensity:.843});
-   box(46.927,-.862,F[3]+.756,67.546,.038,1.173,0xe2ecec,guard);
-   for(let i=0;i<=53;i++)box(13.485+1.263*i,-.89,F[3]+.808,.044,.066,1.326,edge);
-   box(46.945,-.896,F[3]+1.434,67.482,.09,.072,edge);
+   const guard=coatedLite(true);
+   const step=67.546/53;
+   for(let i=0;i<53;i++){
+    const u=13.154+step*(i+.5);
+    box(u,-.862,F[3]+.648,step-.007,.019,1.031,0xe2f0ed,guard,a,false);
+    box(u+.5*step,-.877,F[3]+.655,.012,.029,1.026,0x6f8581,frame,a,false);
+    for(let s of [-1,1])box(u+s*.432,-.886,F[3]+.181,.116,.047,.106,0x536260,frame,a,false)
+   }
+   box(46.937,-.884,F[3]+1.182,67.545,.068,.05,0x596661,frame);
+   box(46.937,-.883,F[3]+.115,67.545,.089,.084,0x374946,frame);
    box(55.219,-.441,F[3]+.72,.056,.94,1.336,0xdbdbdf,'tintedGlass');
    // The recessed original corridor lies behind the continuous projecting sunshade.
    box(68.427,1.716,F[3]-.178,26.671,5.218,.351,0x435358);
@@ -104,32 +111,33 @@ export function gardenFront(kit,west=true){
     box(68.427,-.471,v,26.646,.051,.041,0x253536);
     box(68.427,-.504,v+.011,26.646,.017,.017,0x738283);
    }
-   const returnGlass=standard('智华 · 连廊外片',0x637e81,.117,.44,{transparent:true,opacity:.423,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,envMapIntensity:1.207});
+   const returnGlass=coatedLite();
    box(68.427,-.421,F[2]+2.195,26.62,.031,4.01,0xe1ebe9,returnGlass,a,false);
+   box(34.131,-.465,F[2]+2.195,41.787,.029,4.01,0xb1d2d0,returnGlass,a,false);
    // Edge mullion on the diagonal return of the clerestory. The deep
    // canopy abuts it instead of leaving the sky visible around the column.
    post(55.124,.127,F[4]+2.347,.467,.855,5.418,0xedece7);
    box(54.988,.879,F[3]+1.837,.077,1.861,3.373,0x34514e,'tintedGlass');
    box(54.924,1.74,F[3]+1.895,.096,.092,3.669,edge);
    for(const u of [13.33,55.248,81.392])box(u,-.363,F[3]-2.18,.149,1.942,4.48,edge);
-   name('智华教学楼',25.412,-1.794,F[2]+2.784,8.76,1.638,.214);
-   name('ZHIHUA TEACHING BUILDING',25.414,-1.747,F[2]+1.066,8.83,.731,.119);
-   for(let h of [.837,1.294,2.2,2.94,3.33])box(25.41,-1.638,F[2]+h,9.019,.054,.061,charcoal);
+   name('智华教学楼',24.171,-1.794,F[2]+2.784,8.76,1.638,.214);
+   name('ZHIHUA TEACHING BUILDING',24.173,-1.747,F[2]+1.066,8.83,.731,.119);
+   for(let h of [.837,1.294,2.2,2.94,3.33])box(24.17,-1.638,F[2]+h,9.019,.054,.061,charcoal);
  }else{
    name('商学院',98.16,-1.798,F[2]+1.638,5.86,2.042,.202);
    name('SCHOOL OF BUSINESS',107.336,-1.767,F[2]+1.048,11.797,.848,.141);
    for(let h of [.765,1.23])box(104.337,-1.624,F[2]+h,18.156,.057,.059,charcoal);
    box(98.2,-1.618,F[2]+2.221,6.11,.057,.059,charcoal)
  }
- const L=west?13.127:81.683,R=west?81.683:115.41,W=R-L,N=west?45:Math.round(W/.961);
+ const L=west?13.127:81.683,R=west?81.683:115.41,W=R-L,N=west?48:Math.round(W/.961);
  const floor=F[2],height=F[3]-floor;
  // Alternating silver faces and dark gaps preserve self-shadow when viewed along the lawn.
  for(let j=0;j<N;j++){
    let u=L+(j+.5)*W/N;
-   if(west){
+   if(west||u<96.07){
     const h=floor+height*.5;
-    box(u,-1.003,h,.183,.93,height-.476,u>55?0xe0e5df:0x9babab,u>55?cap401:frame,a);
-    box(u,-1.482,h,.179,.028,height-.47,0xf4f4ec,cap401,a);
+    box(u,-1.003,h,west?.183:.154,.93,height-.476,u>55?0xe0e5df:0xc7d1cf,u>55?cap401:frame,a);
+    box(u,-1.482,h,west?.208:.194,.028,height-.47,0xf5f7f2,cap401,a);
     box(u,-.535,h,.221,.116,height-.41,0x2b393d);
     for(const y of [floor+.281,F[3]-.255])box(u,-1.006,y,.208,.945,.039,0x566661);
     if(u>55.1&&u<81.49){
@@ -140,6 +148,12 @@ export function gardenFront(kit,west=true){
    box(u,-1.125,floor+height*.5,.689,.127,height-.498,0xf2f4f1,cap401,a-.708);
    box(u+.152,-1.362,floor+height*.5,.062,.16,height-.485,edge,frame,a-.161);
    box(u-.122,-.764,floor+height*.5,.076,.431,height-.428,0x38484e)
+ }
+ if(!west){
+  const centre=(L+96.078)*.5;
+  box(centre,-.421,floor+2.195,96.078-L,.031,4.01,0xe1ebe9,coatedLite(),a,false);
+  for(let y of [floor+1.092,floor+2.418,F[3]-.354])
+   box(centre,-.471,y,96.078-L,.051,.041,0x253536)
  }
  for(let y of [floor+.087,F[3]-.054]){
   box((L+R)*.5,-.873,y,W+.033,1.34,.37,0x343f45);
