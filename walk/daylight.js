@@ -243,7 +243,7 @@ void main(){
   if(vKind==6||vKind==26||vegetation){
     if(usesSigns==0.)discard;
     vec4 icon=texture2D(signs,vUV);
-    if(icon.a<.43)discard;
+    if(icon.a<(vegetation?.43:.265))discard;
     albedo*=icon.rgb;
     if(vegetation)nl=.37+abs(dot(n,sun))*.38;
   }

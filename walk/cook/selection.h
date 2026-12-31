@@ -12,6 +12,7 @@ static int selectTier(Tri& t,const Surface&s,Sighting vis){
  const V p=t.p();
  float area=.5f*t.N().len(), span=sqrtf(t.span2());
  float distance=abs(vis.d)*.01f;
+ if(vis.sky==254)return 1; // carved stone and the tunnel below the roadway
  if(vis.sky==255)return area>.25f||span>3?0:1;
  bool secondary=distance>327.5f;
  float importance=1;

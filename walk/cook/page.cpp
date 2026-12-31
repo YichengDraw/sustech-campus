@@ -6,7 +6,13 @@
 #include <sstream>
 using namespace std;
 static const string folder="docs/walk/world/";
-struct Rect{int x,z,id;float u,v,w,h;};
+struct Rect{
+ int x,z,id;
+ float u,v,w,h,left,top,right,bottom;
+ bool contains(UV p)const{
+  return p.x>=left-1e-5f&&p.y>=top-1e-5f&&p.x<=right+1e-5f&&p.y<=bottom+1e-5f;
+ }
+};
 struct Vertex{
  int16_t x,y,z;
  H style;
@@ -30,13 +36,13 @@ static B tone(float x){return B(clamp(int(sqrtf(max(0.f,x))*206+.5f),0,255));}
 struct Image{
  Mapped urban{"bake/urban.raw"};
  Swatch *sw;
- map<tuple<int,int,int>,Rect> rect;
+ map<tuple<int,int,int>,vector<Rect>> rect;
  set<int> windows;
  set<int> skyglass;
  set<int> rails;
  Image(Swatch *s,bool inside=false):sw(s){
   ifstream src(inside?"bake/roomRect.raw":"bake/rect.raw",ios::binary);
-  Rect x;while(src.read((char*)&x,sizeof(x)))rect[{x.x,x.z,x.id}]=x;
+  Rect x;while(src.read((char*)&x,sizeof(x)))rect[{x.x,x.z,x.id}].push_back(x);
   int i; char ch;
   ifstream kind("bake/special.txt");
   while(kind>>ch>>i){
@@ -70,7 +76,14 @@ void append(const Image& image,vector<Vertex>& out,const Tri& t,const Surface& m
  if(stamp){
   auto i=image.rect.find({room?int(room):part(center.x,128),room?0:part(center.z,128),m.tex});
   if(i==image.rect.end())stamp=false;
-  else {rect=i->second;extended=true;}
+  else {
+    bool found=false;
+    for(auto &r:i->second)if(r.contains(graphic(t.a.uv,m))&&r.contains(graphic(t.b.uv,m))&&r.contains(graphic(t.c.uv,m))){
+      rect=r;found=true;break;
+    }
+    if(!found)throw runtime_error("Missing sign UV for material "+to_string(t.material));
+    extended=true;
+  }
  }
  if(!stamp&&m.tex>=0)base=base*image.sw[m.tex].c;
  // A texture's UV is needed only by panels, signs and cut-outs. Vertices on
@@ -94,9 +107,8 @@ void append(const Image& image,vector<Vertex>& out,const Tri& t,const Surface& m
  auto transform=[&](const Pt& a,Lighting q){
   float u=0,v=0;
   if(stamp){
-    auto x=a.uv.x,y=a.uv.y;
-    float xx=cap(x*m.mat[0]+y*m.mat[3]+m.mat[6]),yy=cap(x*m.mat[1]+y*m.mat[4]+m.mat[7]);
-    u=rect.u+xx*rect.w;v=rect.v+(m.flip?1-yy:yy)*rect.h;
+    auto q=graphic(a.uv,m);
+    u=rect.u+q.x*rect.w;v=rect.v+q.y*rect.h;
   }
   if(kind==WINDOWS){u=a.uv.x*(1024.f/32767.f);v=a.uv.y*(1024.f/32767.f);}
   if(kind==31){u=a.uv.x*(256.f/32767.f);v=a.uv.y*(256.f/32767.f);}

@@ -1,10 +1,11 @@
 import {DataTexture,RGBAFormat,UnsignedByteType,TextureLoader,SRGBColorSpace} from 'three'
+import {tagged} from './version.mjs'
 import sizes from '../docs/walk/world/sizes.json'
 export const $=id=>document.getElementById(id)
 export const base=new URL('./walk/',document.baseURI)
 export const path=p=>new URL(p,base).href
 export const variant=(name,quality=2)=>(sizes[name]&(1<<quality))?name.slice(0,-5)+'-q'+quality+'.webp':name
-const opening=fetch(path('banyan.pack?v=10025'),{priority:'high'}).then(async r=>{
+const opening=fetch(path(tagged('banyan.pack')),{priority:'high'}).then(async r=>{
   if(!r.ok)return null
   const data=await r.arrayBuffer(),bytes=new Uint8Array(data),end=bytes.indexOf(10)
   const entries=JSON.parse(new TextDecoder().decode(bytes.subarray(0,end)))
@@ -36,7 +37,7 @@ export async function paint(src,srgb=false) {
 }
 export async function inflated(name) {
   const chunk=await prime(name)
-  const res=chunk?new Response(chunk):await fetch(path(name))
+  const res=chunk?new Response(chunk):await fetch(path(tagged(name)))
   if(!res.ok)throw Error('校区数据未送达 '+res.status)
   if(typeof DecompressionStream!=='undefined'&&res.body){
     return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
@@ -46,7 +47,7 @@ export async function inflated(name) {
 }
 export async function json(name){
   if((await opening)?.(name))return JSON.parse(new TextDecoder().decode(await inflated(name)))
-  const res=await fetch(path(name))
+  const res=await fetch(path(tagged(name)))
   if(!res.ok)throw Error('缺少地图 '+res.status)
   return res.json()
 }

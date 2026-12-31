@@ -1,5 +1,6 @@
 // Extract once from the public, data-driven scene. Expand only offline.
 #include "campus.h"
+#include <meshoptimizer.h>
 #include <nlohmann/json.hpp>
 using J=nlohmann::json;
 struct Matrix{
@@ -33,7 +34,7 @@ Surface read(const J& m,const J& tx,int i){
 }
 int main(int argc,char**argv){
  bool focus=argc>1;
- Mapped filter("bake/focus.flag");
+ Mapped filter("bake/focus.flag"),carved("bake/carved.raw");
  Mapped buf("bake/shapes.bin");
  J meta;ifstream("bake/shapes.json")>>meta;
  vector<Surface> ms;
@@ -47,7 +48,7 @@ int main(int argc,char**argv){
  auto flush=[&](){w.write((char*)stash.data(),stash.size()*sizeof(Tri));total+=stash.size();stash.clear();if(!w)throw runtime_error("write error");};
  int obj=-1;
  for(auto& o:meta["objects"]){
-  obj++;if(focus&&filter.data[obj]!=2)continue;
+  obj++;if(o.value("preview",false))continue;if(focus&&filter.data[obj]!=2)continue;
   const auto &g=meta["shapes"][o["mesh"].get<int>()];
   const string path=o["path"].dump();
   if(anyOf(path,{"场景倒影","车轮反光","车灯投射","肩上","跟拍","人物投影","鸟瞰边图","点位引导","行人剪影","校车车身引导","非渲染区"}))continue;
@@ -57,6 +58,15 @@ int main(int argc,char**argv){
   auto *inst=(Matrix*)(buf.data+o["inst"][0].get<size_t>());
   auto end=inst+o["inst"][1].get<U>()/15;
   U first=g["range"]["start"], last=min(count,g["range"]["count"].is_null()?count:first+g["range"]["count"].get<U>());
+  // The inscription is cut into the slab. Simplify the continuous stone
+  // surface before culling, keeping the contours around the recessed ink.
+  vector<U> slab;
+  if(carved.data[obj]==1&&idx&&o["materials"].size()==1&&!first){
+   slab.resize(last);
+   size_t reduced=meshopt_simplify(slab.data(),idx,last,&pos[0].x,n,sizeof(V),3*6500,.0019f);
+   cerr<<"stone: "<<last/3<<" -> "<<reduced/3<<" faces\n";
+   idx=slab.data();last=reduced;
+  }
   auto enter=[&](U a,U b,U id){
    U mi=o["materials"][id];
    const auto &surf=ms[mi];auto &m=meta["mats"][mi];
@@ -68,7 +78,7 @@ int main(int argc,char**argv){
    const bool useCol=col&&m["colors"].get<bool>();
    float least=surf.ground()||water?0.f:surf.kind==SIGN?.00012f:surf.kind==PLANT?.0025f:.00038f;
    if(anyOf(name,{"花坛 · 微风","垂藤 · 末梢","privet","lakeAnnual","lake-sprigs"}))least=.006;
-   least=focus?1e-14f:least*least*4;
+   least=(focus||carved.data[obj])?1e-14f:least*least*4;
    for(auto mat=inst;mat<end;mat++){
      for(U j=a;j+2<b;j+=3){
        auto v=[&](U k)->Pt{

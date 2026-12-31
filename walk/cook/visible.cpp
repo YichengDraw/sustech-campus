@@ -52,12 +52,16 @@ int main(){
     double a=j*6.28318530718/(i==1?6:10)+i*.53746;
     dirs[i][j]={(float)cos(a)*radii[i],0,(float)sin(a)*radii[i]};
  }
+ Mapped carved("bake/carved.raw");
  Data all;Trace scene(all);Footpaths nav;
  vector<Sighting> result(all.n);
  #pragma omp parallel for schedule(dynamic,2048)
  for(size_t i=0;i<all.n;i++){
    Tri& t=all.f[i];
-   if(!all.skip.data[t.object])result[i]=check(t,all.m[t.material],scene,nav);
+   if(!all.skip.data[t.object]){
+     result[i]=check(t,all.m[t.material],scene,nav);
+     if(carved.data[t.object])result[i]={int16_t(result[i].d<0?-100:100),254,128};
+   }
  }
  save("bake/sight.raw",result);step("saved");
  U cells[8][8]={},sums[8]={};

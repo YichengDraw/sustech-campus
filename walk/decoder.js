@@ -1,4 +1,5 @@
 // Keep download, inflate, geometry decoding and spatial indexing off the main thread.
+import {ranges} from './ranges.js'
 import { loadSurface, unpack } from './paths/unpack.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { gunzipSync } from 'fflate'
@@ -74,9 +75,10 @@ async function tile(m,signal){
     }
     i+=3
   }
+  const span=ranges(v,idx,glassStart,m.id.startsWith('library'))
   const [bucket,list]=collision(v,idx)
   if(signal.aborted)return
-  self.postMessage({id:m.id,v,idx,bucket,list,glassStart,water,size:Number(response.headers.get('Content-Length'))||wanted.byteLength},[v.buffer,idx.buffer,bucket.buffer,list.buffer])
+  self.postMessage({id:m.id,v,idx,span,bucket,list,glassStart,water,size:Number(response.headers.get('Content-Length'))||wanted.byteLength},[v.buffer,idx.buffer,bucket.buffer,list.buffer,span.buffer])
 }
 self.onmessage=({data:m})=>{
   if(m.navigation&&m.seed){

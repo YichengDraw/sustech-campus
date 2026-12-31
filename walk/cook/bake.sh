@@ -12,7 +12,7 @@ run() { compile "cook/$1" -lembree3 -lz; "bake/$1"; }
 "$py" walk/cook/maps.py data
 "$py" walk/cook/palette.py
 "$py" walk/cook/special.py
-compile cook/unfold
+compile cook/unfold -lmeshoptimizer
 bake/unfold
 bake/unfold --focus
 

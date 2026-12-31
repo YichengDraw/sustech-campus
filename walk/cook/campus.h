@@ -99,4 +99,9 @@ static const V spawn={-187.14f,23.4f,83.52f};
 static bool contains(const string& s,const string& needle){return s.find(needle)!=string::npos;}
 static bool anyOf(const string& s,initializer_list<const char*> words){for(auto w:words)if(contains(s,w))return true;return false;}
 static float cap(float x){return clamp(x,0.f,1.f);}
+static UV graphic(UV q,const Surface& m){
+ float u=cap(q.x*m.mat[0]+q.y*m.mat[3]+m.mat[6]);
+ float v=cap(q.x*m.mat[1]+q.y*m.mat[4]+m.mat[7]);
+ return {u,m.flip?1-v:v};
+}
 static int levelOf(float area){return area<.0002f?0:area<.001f?1:area<.005f?2:area<.02f?3:area<.10f?4:area<.5f?5:area<2?6:7;}

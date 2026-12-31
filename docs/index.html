@@ -9,9 +9,33 @@
 <meta property="og:title" content="南方科技大学 · 校园漫游">
 <meta property="og:image" content="https://yichengdraw.github.io/sustech-campus/walk/morning.webp">
 <link rel="icon" href="seal.png">
-<link rel="preload" href="walk/banyan.pack?v=10025" as="fetch" crossorigin>
+<link rel="preload" href="walk/banyan.pack?v=10026" as="fetch" crossorigin>
+<script>
+// Begin only this device's textures and meshes while the main program is on its way.
+if(location.hash==='#paths')location.replace('guide.html#paths')
+else {
+  const small=matchMedia('(pointer: coarse)').matches||navigator.hardwareConcurrency<=4||
+    navigator.deviceMemory<5||navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'')
+  const preset=small?0:1
+  document.documentElement.dataset.preset=preset
+  let mode
+  try{mode=localStorage.getItem('sustech.graphics')}catch{}
+  const q=['0','1','2'].includes(mode)?Number(mode):preset
+  const grade=q===2?'':'-q'+q,body=['-lite','','-hd'][q]
+  for(const name of ['avatar/walk'+body+'.bin','avatar/cloth'+body+'.webp',
+      'green/canopy'+Math.min(q,1)+'.bin','green/sprig'+grade+'.webp','green/bark'+grade+'.webp',
+      'green/grove.webp','green/stands/0_0.bin','green/roots'+grade+'.webp','world/grain'+grade+'.webp']){
+    const link=document.createElement('link')
+    link.rel='preload'
+    link.as=name.endsWith('.webp')?'image':'fetch'
+    link.href='walk/'+name
+    link.crossOrigin='anonymous'
+    document.head.append(link)
+  }
+}
+</script>
 <link rel="stylesheet" href="walk/view.css?v=10025">
-<script defer src="walk/main.js?v=10025" onerror="addEventListener('DOMContentLoaded',()=>{document.getElementById('recovery').hidden=false;document.getElementById('stage').textContent='校园程序未能载入，请重试'})"></script>
+<script defer fetchpriority="high" src="walk/main.js?v=10026" onerror="addEventListener('DOMContentLoaded',()=>{document.getElementById('recovery').hidden=false;document.getElementById('stage').textContent='校园程序未能载入，请重试'})"></script>
 </head>
 <body>
 <svg class="library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">

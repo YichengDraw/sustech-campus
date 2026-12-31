@@ -91,6 +91,18 @@ async function extractCampus(vault,site) {
      if(size>14e6)await flush()
    }
  }
+ // The full client packs faculty by the live camera. At the banyan its
+ // instance buffers contain no outside walls. Keep the known material IDs,
+ // but export the building layers before any view-dependent packing.
+ if(groups.size && D.modules?.faculty?.buildFaculty){
+   const block=D.modules.faculty.buildFaculty({
+     THREE:T,H:site.H,assets:D.assets,textures:D.tex,data:D.data,climate:site.climate,
+     land:D.land,streams:false
+   })
+   for(const o of objects)if(o.district==='faculty')o.preview=true
+   block.group.updateMatrixWorld(true)
+   gather(block.group,[],'faculty')
+ }
  await flush()
  window.walkTextures=assets;
  const meta={objects,shapes,mats,textures,length};

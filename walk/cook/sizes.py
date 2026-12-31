@@ -11,7 +11,9 @@ def variants(f):
     choices=(640,1024) if name.startswith(('library','s')) else {'grain':(768,1152),'roots':(640,896),'weave':(384,576)}[name]
     tag=0
     for i,n in enumerate(choices):
-        if max(im.size)<n*1.17:continue
+        if max(im.size)<n*1.17:
+            f.with_name(f'{name}-q{i}.webp').unlink(missing_ok=True)
+            continue
         s=im.copy()
         s.thumbnail((n,n),Image.Resampling.LANCZOS)
         s.save(f.with_name(f'{name}-q{i}.webp'),quality=76 if not name.startswith(('s','library')) else 81,method=5)

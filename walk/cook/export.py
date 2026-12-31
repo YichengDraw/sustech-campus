@@ -15,6 +15,20 @@ allowed = {'shapes.json', 'shapes.bin', 'paint.bin', 'field.gz', 'heights.gz',
 
 
 class Local(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        # Use the dev archive directly. Parsing a second 500 MB base64 string
+        # competes with geometry and the large canvases needed for extraction.
+        if self.path.partition('?')[0] != '/':
+            return super().do_GET()
+        body = (source / 'index.html').read_bytes().replace(
+            b'<script src="pack.js"></script>',
+            b'<script>window.campusDirect=fetch("sent.zip").then(r=>r.arrayBuffer())</script>')
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/html; charset=utf-8')
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_POST(self):
         name = self.path.removeprefix('/export/')
         if name not in allowed or self.headers.get('Origin') != origin:
@@ -30,10 +44,17 @@ class Local(SimpleHTTPRequestHandler):
 
 def extract(browser):
     page = browser.new_page(viewport={'width': 1216, 'height': 764}, locale='zh-CN')
+    def console(msg):
+        if msg.type == 'error' or msg.text.startswith(('progress ', 'ready ')):
+            print(msg.text[:220], flush=True)
+    page.on('console', console)
     page.on('pageerror', lambda e: print(e, flush=True))
     page.goto(origin + '/?still&q=0&time=10.6&wind=1&at=大榕树',
               wait_until='domcontentloaded', timeout=180000)
-    page.wait_for_function("window.site && document.body.dataset.ready==='1'", timeout=690000)
+    page.wait_for_function("""(window.site && document.body.dataset.ready==='1')
+        || document.querySelector('#loader.failed')""", timeout=690000)
+    if page.locator('#loader.failed').count():
+        raise RuntimeError(page.locator('#stage').inner_text())
     page.evaluate("""() => {
         site.pause()
         site.scene.updateMatrixWorld(true)
@@ -54,7 +75,7 @@ def extract(browser):
 
 
 if __name__ == '__main__':
-    if not (source / 'pack.js').is_file():
+    if not (source / 'sent.zip').is_file():
         raise SystemExit('Run npm run restore and npm run dev first.')
     out.mkdir(exist_ok=True)
     handler = partial(Local, directory=str(source))

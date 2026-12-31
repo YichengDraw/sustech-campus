@@ -1,3 +1,4 @@
+import {plantView,measure} from './clip.js'
 import {nearReadingRoom} from './reading.js'
 import {bedsAlongPath,oldTrees} from './beds.js'
 import {meadow} from './meadow.js'
@@ -55,7 +56,7 @@ async function branches(level){
  if(typeof Worker!=='undefined'){
   let job,url
   try{
-   const source='self.onmessage=e=>{const t=('+grow.toString()+')(e.data);postMessage(t.meshes,t.buffers)}'
+   const source='self.onmessage=e=>{const t=('+grow.toString()+')(e.data);('+measure.toString()+')(t);postMessage(t.meshes,t.buffers)}'
    url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}))
    job=new Worker(url)
    return await new Promise((resolve,reject)=>{
@@ -66,7 +67,9 @@ async function branches(level){
   }catch{ /* Some embedded browsers prohibit blob workers. */ }
   finally{job?.terminate();if(url)URL.revokeObjectURL(url)}
  }
- return grow(level).meshes
+ const result=grow(level)
+ measure(result)
+ return result.meshes
 }
 
 function pool(T,group,count,entries,name){
@@ -77,6 +80,7 @@ function pool(T,group,count,entries,name){
  const objects=entries.map(([mesh,material])=>{
   cost+=mesh[2].length/3
   const g=meshGeometry(T,mesh,buffer)
+  g.userData.plant=mesh[3]
   const obj=new T.Mesh(g,material)
   obj.name=name
   obj.renderOrder=material.defines.BARK?4:material.defines.SPRIG?5:7
@@ -97,6 +101,7 @@ function pool(T,group,count,entries,name){
     const o=objects[i]
     o.geometry.dispose()
     o.geometry=meshGeometry(T,meshes[i],buffer)
+    o.geometry.userData.plant=meshes[i][3]
     this.cost+=meshes[i][2].length/3
    }
   },
@@ -365,5 +370,5 @@ export async function createGreen({THREE:T,root,url,quality=1,height,ground,shad
   stats.cells=stands.regions.size
  }
  update(0,{x:X,y:y0,z:Z,yaw:0,quality:q0})
- return {update,dispose,stats,shade}
+ return {update,dispose,stats,shade,...plantView(T,group)}
 }

@@ -1,8 +1,13 @@
+import {revision} from './version.mjs'
 import {build} from 'esbuild'
 import fs from 'node:fs/promises'
 import {fileURLToPath} from 'node:url'
 import {resolve,dirname} from 'node:path'
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..')
+const htmlPath=resolve(root,'docs/index.html')
+const html=await fs.readFile(htmlPath,'utf8')
+const current=html.replace(/(walk\/(?:banyan\.pack|main\.js)\?v=)\d+/g,(_,url)=>url+revision)
+if(html!==current)await fs.writeFile(htmlPath,current)
 const cfg={absWorkingDir:root,bundle:true,charset:'utf8',format:'iife',legalComments:'inline',
   target:['es2020','safari15'],minify:true,logLevel:'warning',define:{__WALK_DEV__:String(process.argv.includes('--dev'))}}
 await Promise.all(['main','decoder'].map(name=>

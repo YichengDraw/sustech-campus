@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {entrances} from './arrivals.js'
 import {groundContact} from './paths/contact.js'
 import {clamp,dist,face,ease,turn} from './shared.js'
 
@@ -7,7 +8,7 @@ const targetHeight=1.65
 const WALK=1.62,RUN=4.12,CYCLE=5.42
 // End an automatic walk facing the entrance, shelves or reading room.
 const arrivalCamera={
-  lynn:[-Math.PI/2,.012],yidan:[0,.036],ystudy:[-1.43,-.052],
+  ...entrances,ystudy:[-1.43,-.052],
   yhall:[.129,.137],ybooks:[.91,.032],ywest:[-2.799,-.058],
   lhall:[1.82,-.052],lpress:[-.75,-.047],lstudy:[-1.318,-.031]
 }
@@ -151,7 +152,7 @@ export function player(nav,region,camera,actor,inputs,notify){
     p.speed=ease(p.speed,v,18,dt)
     p.moving=p.speed>.07
     if(p.moving)p.distance+=v*dt
-    const direction=p.first||p.look<0?p.yaw:p.automatic?baseAngle:v>.03?Math.atan2(-p.vx,-p.vz):p.body
+    const direction=p.first||p.look<0&&!p.bike?p.yaw:p.automatic?baseAngle:v>.03?Math.atan2(-p.vx,-p.vz):p.body
     p.body=turn(p.body+turn(direction-p.body)*(1-Math.exp(-dt*(p.bike?11:16))))
     if(p.first)p.body=p.yaw
     p.phase+=v*dt*(p.bike?3.11:p.running?2.56:4.66)
@@ -200,9 +201,11 @@ export function player(nav,region,camera,actor,inputs,notify){
     if(p.look>=0)p.look=Math.max(0,p.look-dt)
     else if(p.arrived&&!inputs.power){
       const [aim,tilt]=arrivalCamera[p.destination.id]
-      p.yaw+=turn(aim-p.yaw)*(1-Math.exp(-dt*3.1))
-      p.pitch=ease(p.pitch,tilt-(p.first?0:.032),3.8,dt)
-      if(Math.abs(turn(aim-p.yaw))<.008&&Math.abs(p.pitch-tilt)<.038)p.look=0
+      const turnRate=p.first?1.93:2.32
+      const lift=tilt-(p.first?0:.032)
+      p.yaw+=clamp(turn(aim-p.yaw)*(1-Math.exp(-dt*3.9)),-turnRate*dt,turnRate*dt)
+      p.pitch=ease(p.pitch,lift,3.8,dt)
+      if(Math.abs(turn(aim-p.yaw))<.01&&Math.abs(p.pitch-lift)<.01)p.look=0
     }else p.look=0
     if(inputs.horizontal||inputs.vertical)orient(inputs.horizontal*dt*1.91,inputs.vertical*dt*1.55)
     const active=inputs.power>.015

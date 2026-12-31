@@ -9,7 +9,7 @@
 ```sh
 npm ci
 npm run restore
-npm run dev
+npm run dev -- --separate
 python3 walk/cook/export.py
 bash walk/cook/bake.sh
 ```
@@ -23,6 +23,8 @@ bash walk/cook/bake.sh
 ## 网页在什么时候下载
 
 - 地面和建筑分为 128 米和 64 米的方格，远处保留轮廓，近处补窗框、铺面和标牌。入口包内含树下五块几何、步行区、平面图、地形和水面可见范围。
+- `letters.cpp` 按 128 米方格收集门牌、楼名等实际用到的纹理区域，`atlas.py` 给文字留出边距再打包。`page.cpp` 同步修改网格里的取样坐标。改动地块、贴图坐标或步道网格时，在 `walk/version.mjs` 递增版本号再构建，以免浏览器混用新旧资源。
+- `ranges.js` 和 `green/clip.js` 把已加载的建筑和树木进一步分组。转动相机时，只绘制可能出现在画面里的部分。
 - `stream.js` 根据人所在位置、行进方向和画质为请求排序。浏览器工作线程解包，主线程分帧提交。相邻分区共用贴图，人在边界附近来回走时保留刚经过的地块。走远后释放几何与贴图。
 - 到馆前才加载一丹与琳恩的室内层。水面进入视野时才绘制镜像。打开设置或校园地图时暂停场景绘制，原地不动时逐步降低刷新频率。切到后台时停止绘制。
 - `node walk/build.mjs --dev` 会额外公开本地调试对象 `window.ctx`。可用 `ctx.stats()` 查看当前地块、贴图和绘制状态，用 `performance.getEntriesByName('banyan-ready')` 读取第一帧的提交时间。发布时使用 `npm run walk`。

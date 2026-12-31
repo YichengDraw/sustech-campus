@@ -91,8 +91,11 @@ export function guide({scene,nav,walker,camera,onSelect,heightAt}){
     if(!next||!nav.indoor?.length)return null
     return nav.indoor.find(a=>a.id===next)||nav.poi.find(a=>a.id===next)
   }
-  function updatePlaces(){
-    sorted.sort((a,b)=>dist(p,a)-dist(p,b))
+  const location={x:Infinity,z:Infinity}
+  const proximity=a=>(p.x-a.x)**2+(p.z-a.z)**2
+  function updatePlaces(active){
+    location.x=p.x;location.z=p.z
+    sorted.sort((a,b)=>proximity(a)-proximity(b))
     const interior=nav.inside?.(p.x,p.z)
     const room=interior?nav.indoor.filter(t=>t.library===interior).sort((a,b)=>dist(p,a)-dist(p,b)):null
     const nearest=room?.[0]||sorted[0]
@@ -100,6 +103,8 @@ export function guide({scene,nav,walker,camera,onSelect,heightAt}){
     const loc=dist(p,place)<22?place.name:place.name+'附近'
     if($('district').textContent!==loc)$('district').textContent=loc
     arrival=dist(p,nearest)<3.85?nearest:null
+    // During navigation only the destination is shown. Keep the district and
+    // map list current without solving six extra paths at every intersection.
     const within=dist(p,nav.start)<25
     if(room){
       near=room.filter(t=>dist(p,t)>2.3).slice(0,2)
@@ -107,6 +112,7 @@ export function guide({scene,nav,walker,camera,onSelect,heightAt}){
       if(near.length<2||dist(p,outside)<7)near[1]=outside
     }
     else if(within)near=primary
+    else if(active)near=sorted.filter(t=>proximity(t)>40).slice(0,2)
     else {
       const group=sorted.filter(t=>dist(p,t)>6.3&&nav.covers(t.x,t.z)).slice(0,6)
       const paths=nav.routes(p.x,p.z,group)
@@ -115,7 +121,7 @@ export function guide({scene,nav,walker,camera,onSelect,heightAt}){
       near=candidates.slice(0,2).map(e=>e.t)
     }
   }
-  function refresh(t){
+  function refresh(t,force){
     const current=p.destination
     const moving=dist(last,p)
     const reset=target!==current||auto!==p.automatic||wasArrived!==p.arrived
@@ -123,7 +129,7 @@ export function guide({scene,nav,walker,camera,onSelect,heightAt}){
     if(!reset&&t-previousTime<.107)return
     previousTime=t
     target=current;auto=p.automatic;wasArrived=p.arrived
-    if(changed===0||moving>2.6||reset||dist(p,place)<10||Math.abs(dist(p,place)-25)<1||!current)updatePlaces()
+    if(reset||!current||dist(location,p)>=1.9||nav.inside(p.x,p.z)!==(place.library||null))updatePlaces(current)
     if(current&&p.arrived)arrival=current
     last={x:p.x,z:p.z}
     tracked=[]
@@ -151,11 +157,14 @@ export function guide({scene,nav,walker,camera,onSelect,heightAt}){
     document.body.classList.toggle('navigating',!!current&&!p.arrived)
     indoorGoal=nextRoom(current)
     if(current){
+      const label=distanceLabel(p.remaining)
+      if($('remaining').textContent!==label)$('remaining').textContent=label
+    }
+    if(current&&(reset||force)){
       $('enterHall').hidden=!indoorGoal
       $('visit').hidden=!!indoorGoal
       if(indoorGoal)$('enterHall').textContent=current.library?indoorGoal.library?'去'+indoorGoal.name.replace(/一丹|琳恩/g,''):'出馆':'进馆看看'
       $('goal').textContent=current.name
-      $('remaining').textContent=distanceLabel(p.remaining)
       $('follow').textContent=p.automatic?'暂停跟随':'自动前往'
       $('follow').dataset.playing=p.automatic?'1':'0'
       $('arriveName').textContent=current.name
@@ -164,8 +173,8 @@ export function guide({scene,nav,walker,camera,onSelect,heightAt}){
     changed++
   }
   function markers(t,force=false){
-    if(force)last.x=Infinity
-    refresh(t);trail.tick(t)
+    if(force){last.x=Infinity;location.x=Infinity;previousTime=-10}
+    refresh(t,force);trail.tick(t)
     const w=innerWidth,h=innerHeight,mobile=w<690
     for(let i=0;i<signs.length;i++){
       const s=signs[i],a=tracked[i]

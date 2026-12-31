@@ -2,8 +2,10 @@
 // added to the scene in small batches and evicted with a distance hysteresis.
 import * as T from 'three'
 import {clamp,json,paint,path,canSaveData,prime,variant} from './shared.js'
+import {tagged} from './version.mjs'
 import {sun} from './daylight.js'
 import {reflections} from './reflection.js'
+import {visibleRanges} from './frustum.js'
 
 const key=(x,z)=>x+'_'+z
 const toCell=(x,z)=>key(Math.floor(x/128),Math.floor(z/128))
@@ -18,15 +20,20 @@ function lookup(texture,n){
   for(let i=0;i<table.length;i++)table[i]=data[i*4]
   return (u,v)=>u<0||v<0||u>=1||v>=1?0:table[(v*n|0)*n+(u*n|0)]/255
 }
-function createLayer(scene,light,page,{v,idx,bucket,list,glassStart,water}){
+function createLayer(scene,light,page,{v,idx,span,bucket,list,glassStart,water}){
   const buf=new T.InterleavedBuffer(v,8)
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.InterleavedBufferAttribute(buf,3,0))
   geo.setAttribute('style',new T.InterleavedBufferAttribute(buf,1,3))
   geo.setAttribute('detailData',new T.InterleavedBufferAttribute(buf,4,4))
   geo.setIndex(new T.BufferAttribute(idx,1))
-  geo.computeBoundingBox()
+  geo.boundingBox=new T.Box3(new T.Vector3().fromArray(span),new T.Vector3().fromArray(span,3))
   geo.boundingSphere=geo.boundingBox.getBoundingSphere(new T.Sphere())
+  for(let i=0;i<span.length;i+=8){
+    for(let j=i;j<i+6;j+=3){
+      span[j]+=page.x*256;span[j+1]+=84*256;span[j+2]+=page.z*256
+    }
+  }
   const mat=light.material()
   mat.uniforms.shelf.value.set(Math.floor(page.x/128)*128,Math.floor(page.z/128)*128)
   let thin
@@ -44,7 +51,8 @@ function createLayer(scene,light,page,{v,idx,bucket,list,glassStart,water}){
     e.box=new T.Box3(new T.Vector3(page.x+e.x0,e.h-.04,page.z+e.z0),
       new T.Vector3(page.x+e.x1,e.h+.04,page.z+e.z1))
   }
-  const mesh=new T.Mesh(geo,thin?[mat,thin]:mat)
+  if(!thin)geo.addGroup(0,idx.length,0)
+  const mesh=new T.Mesh(geo,thin?[mat,thin]:[mat])
   mesh.position.set(page.x,84,page.z)
   mesh.scale.setScalar(1/256)
   mesh.name=page.name
@@ -54,7 +62,7 @@ function createLayer(scene,light,page,{v,idx,bucket,list,glassStart,water}){
   mesh.updateMatrixWorld()
   mesh.renderOrder=page.level
   scene.add(mesh)
-  return {v,idx,bucket,list,mesh,mat,water,bytes:v.byteLength+idx.byteLength+bucket.byteLength+list.byteLength,
+  return {v,idx,bucket,list,mesh,mat,water,span,glassStart,pool:[],visible:[],all:geo.groups,bytes:span.byteLength+v.byteLength+idx.byteLength+bucket.byteLength+list.byteLength,
     dispose(){mesh.removeFromParent();geo.dispose();mat.dispose();thin?.dispose()}}
 }
 export async function createStream({scene,renderer,light,quality,origin,onError,worker}){
@@ -64,7 +72,7 @@ export async function createStream({scene,renderer,light,quality,origin,onError,
     json('world/world.json'),json('green/shade/index.json').catch(()=>[])
   ])
   const shaded=new Set(available)
-  let time=0,lastScan=0,epoch=0,rev=0,bytes=0,discarded=0,active=0,arrivals=0
+  let time=0,lastScan=0,epoch=0,rev=0,bytes=0,arrivals=0
   const pages=new Map(),shelves=new Map(),resident=new Set(),loading=new Set()
   const queue=[],incoming=[]
   const visited=new Set(),hist={requested:0,success:0,errors:0,evicted:0,cancelled:0,received:0}
@@ -77,7 +85,7 @@ export async function createStream({scene,renderer,light,quality,origin,onError,
   for(const [level,i,j,size,tris,decals] of manifest){
     const step=level?64:128,x=(i+.5)*step,z=(j+.5)*step
     const name=level+'_'+key(i,j),cell=toCell(x,z)
-    const page={level,i,j,name,cell,size,tris,decals,x,z,half:step/2,ticket:0,miss:0,failures:0}
+    const page={level,i,j,name,cell,size,tris,decals,x,z,half:step/2,ticket:0,failures:0}
     pages.set(name,page)
     const d=squareDistance(x-origin.x,z-origin.z,step/2)
     if((level===0&&d<19)||(level===1&&d<13)||(level===2&&d<5))central.add(page)
@@ -90,7 +98,7 @@ export async function createStream({scene,renderer,light,quality,origin,onError,
   function shelf(id){
     let block=shelves.get(id)
     if(!block){
-      block={id,seen:time,owners:new Set()}
+      block={id,owners:new Set()}
       shelves.set(id,block)
     }
     return block
@@ -104,7 +112,8 @@ export async function createStream({scene,renderer,light,quality,origin,onError,
   function addPaint(block,which,uri,sign){
     const prop=which+'Task'
     if(block[prop])return
-    block[prop]=paint(variant(uri,quality),sign).then(t=>{
+    const image=variant(uri,quality)
+    block[prop]=paint(sign?tagged(image):image,sign).then(t=>{
       if(block.closed){t.dispose();return}
       const cap=[640,1024,1536][quality]
       if(sign&&Math.max(t.image.width,t.image.height)>cap){
@@ -158,7 +167,6 @@ export async function createStream({scene,renderer,light,quality,origin,onError,
     resident.delete(page)
     page.data.dispose()
     page.data=null
-    discarded++
     hist.evicted++
     rev++
   }
@@ -167,13 +175,12 @@ export async function createStream({scene,renderer,light,quality,origin,onError,
       const page=queue.shift()
       if(page.data||loading.has(page)||page.waiting||page.seen!==epoch||page.retry>time)continue
       page.ticket++
-      active++
       loading.add(page)
       hist.requested++
       const file='world/'+page.name+'.bin',ticket=page.ticket
       const post=seed=>{
         if(page.ticket!==ticket)return
-        worker.postMessage({id:page.name+'@'+ticket,path:path(file),seed,
+        worker.postMessage({id:page.name+'@'+ticket,path:path(tagged(file)),seed,
           priority:central.has(page)?'high':page.level===2?'low':'auto'},seed?[seed]:[])
       }
       if(central.has(page))prime(file).then(post)
@@ -323,6 +330,7 @@ export async function createStream({scene,renderer,light,quality,origin,onError,
   function dispose(){worker.terminate();shadow.dispose();water.dispose();for(const p of resident)remove(p)}
   scan()
   return {ready:()=>ready,stats,update,shade,ground,relight,shore:water.shore,
+    draw:camera=>visibleRanges(renderer,scene,camera,resident),
     obstruction:(from,to)=>obstruction(resident,from,to),dispose,scenePages:pages}
 }
 

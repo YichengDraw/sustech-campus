@@ -1,3 +1,5 @@
+import {revision} from '../version.mjs'
+
 // One offset per 32 consecutive samples. Entirely empty strips share slot zero.
 // The upper nibble is traversal cost, low 12 bits hold the walking elevation.
 export function unpack(bytes) {
@@ -38,7 +40,7 @@ async function read(url, file) {
   // The bootstrap pack embeds surface.bin. Use the same release tag for
   // its direct fallback, the complementary campus strips and the hall map.
   const fileURL = new URL(file, url)
-  fileURL.searchParams.set('v', '10025')
+  fileURL.searchParams.set('v', revision)
   const response = await fetch(fileURL)
   if (!response.ok) throw Error('校园步道加载失败 ' + response.status)
   let raw

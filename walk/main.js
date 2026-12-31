@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {tagged} from './version.mjs'
 import {createDoors} from './doors/index.js'
 import {createGreen} from './green/index.js'
 import {createWalker} from './avatar/index.js'
@@ -11,7 +12,7 @@ import {foley} from './sound.js'
 import {controls} from './input.js'
 import {guide} from './guidance.js'
 import {campusMap} from './map.js'
-import {$,path,prime,clamp,getPlan,canSaveData} from './shared.js'
+import {$,path,prime,getPlan} from './shared.js'
 
 const args=new URLSearchParams(location.search)
 const stage=(label,f)=>{$('stage').textContent=label;$('bar').style.transform='scaleX('+f+')'}
@@ -46,15 +47,14 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const touch=matchMedia('(pointer: coarse)').matches
 const readMode=()=>{try{return localStorage.getItem('sustech.graphics')||'a'}catch{return 'a'}}
 function preset(){
-  if(canSaveData()||touch||navigator.hardwareConcurrency<=4||navigator.deviceMemory<5)return 0
-  return 1
+  return document.documentElement.dataset.preset==='1'?1:0
 }
 async function enter(){
   const canvas=$('world')
   let mode=readMode()
   if(!['a','0','1','2'].includes(mode))mode='a'
   let quality=mode==='a'?preset():+mode
-  const worker=new Worker(path('decoder.js?v=10025'),{name:'校园地块与步道'})
+  const worker=new Worker(path(tagged('decoder.js')),{name:'校园地块与步道'})
   const pathsReady=paths(worker)
   const planReady=getPlan().catch(()=>null)
   stage('正在铺设校园步道',.18)
@@ -321,7 +321,9 @@ async function enter(){
       react()
     }
     hud.markers(elapsed);map?.miniMap(elapsed)
-    renderer.render(scene,camera)
+    green.crop(camera)
+    region.draw(camera)
+    green.restore()
     count++
     if(!displayed){
       primed.then(()=>{primer.geometry.dispose();primer.material.dispose()})
