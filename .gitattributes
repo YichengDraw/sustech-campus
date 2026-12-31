@@ -2,3 +2,7 @@ docs/program.js linguist-generated=true -diff
 docs/play.html linguist-generated=true -diff
 docs/bridge.html linguist-generated=true -diff
 *.bin binary
+docs/walk/main.js linguist-generated=true -diff
+docs/walk/decoder.js linguist-generated=true -diff
+docs/walk/banyan.pack binary
+docs/walk/world/*.json linguist-generated=true

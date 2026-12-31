@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#003f43">
+<title>南方科技大学 · 校园漫游</title>
+<meta name="description" content="南方科技大学三维校园地图、校巴线路与校园导览。">
+<meta property="og:title" content="南方科技大学 · 校园漫游"><meta property="og:image" content="https://yichengdraw.github.io/sustech-campus/landscapes/03.webp">
+<link rel="icon" href="seal.png"><link rel="stylesheet" href="home.css?v=5">
+</head>
+<body>
+<main>
+<section class="scene" aria-label="南方科技大学校园">
+<img id="still" src="landscapes/03.webp" fetchpriority="high" alt="沿大沙河俯瞰南科大校园">
+<header>
+<a href="./" aria-label="回到大榕树下"><img class="logo" src="sustech.png" alt="南方科技大学 Southern University of Science and Technology" width="440" height="111"></a>
+<nav><button id="how">操作指南</button><a href="https://github.com/YichengDraw/sustech-campus">GitHub ↗</a></nav>
+</header>
+<div class="copy">
+<p class="eyebrow"><i></i> 深圳　 /　校园漫游</p>
+<h1>南方科技大学</h1>
+<p class="tag">明德求是　日新自强</p>
+<div class="actions"><a class="play" href="play.html" title="首次约 394 MB">进入全景版 <span>→</span></a></div>
+
+</div>
+<div class="foot">
+<button id="watch"><svg width="45" height="45" viewBox="0 0 46 46"><circle cx="23" cy="23" r="22" fill="none" stroke="currentColor"/><path d="M19 15L31 23 19 31Z" fill="currentColor"/></svg> 校园短片　01:09</button>
+<a class="down" href="#paths">选择出发点 <svg width="28" height="14" viewBox="0 0 28 14"><path d="M2 1L14 12 26 1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+<div class="steps"><span aria-live="polite" id="caption">01　/　大沙河</span><button id="prev" aria-label="上一景">←</button><button id="next" aria-label="下一景">→</button></div>
+</div>
+</section>
+<section id="paths" class="paths">
+<div class="pathsTitle"><h2 class="eyebrow"><i></i> 选择出发点</h2><a href="play.html?at=力航%20·%20弧幕体验室">工学院 · 校徽浮雕 ↗</a></div>
+<div class="tiles">
+<a href="play.html?walk=eaves&amp;leg=1"><img decoding="async" src="landscapes/gate.jpg" alt="桥对面的一号门"><h2>一号桥 <span>↗</span></h2><p>校园导览 · 16 站</p></a>
+<a href="play.html?at=一丹图书馆%20·%20翻书阅读桌&amp;time=17.2"><img decoding="async" src="landscapes/28.webp" alt="午后的阅览室"><h2>一丹图书馆 <span>↗</span></h2><p>阅览室</p></a>
+<a href="play.html?at=阅湖&amp;time=15"><img decoding="async" src="landscapes/51.webp" alt="棕榈树下的湖面"><h2>阅湖 <span>↗</span></h2><p>湖畔步道</p></a>
+</div>
+<footer><svg class="torch" role="img" aria-label="SUSTech" viewBox="140 225 571 108"><image href="torch.png" width="842" height="595"/></svg><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a><a href="https://github.com/YichengDraw/sustech-campus/blob/main/NOTICE.md">来源与许可 ↗</a></footer>
+</section>
+</main>
+<dialog id="guide"><button class="close" aria-label="关闭">×</button><img class="guideLogo" src="vertical.png" alt="南方科技大学"><h2>操作指南</h2>
+<p>在地图里选「校巴」前往站台，按 E 上下车。</p>
+<dl><dt>W A S D</dt><dd>走动，拖动画面环视</dd><dt>B</dt><dd>骑车或下车</dd><dt>M　/　J</dt><dd>打开地图、选择导览路线</dd><dt>[　] </dt><dd>切换导览站点</dd><dt>E</dt><dd>开门、落座、翻书</dd><dt>F</dt><dd>飞行，空格上升，C 下降</dd><dt>T</dt><dd>调整时间和天气</dd></dl>
+<p>触屏时，用左下角的摇杆移动，在右侧滑动环视。</p></dialog>
+<dialog id="cinema"><button class="close" aria-label="关闭短片">×</button><video controls playsinline preload="none" poster="landscapes/68.webp" aria-label="南方科技大学校园短片"></video></dialog>
+<script src="home.js?v=5"></script>
+</body></html>
